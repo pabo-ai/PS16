@@ -1370,8 +1370,7 @@ function scrRun(s,oL,oR,t0){const n=oL.length,Ls=s.L;if(!Ls){oL.fill(0);if(oR)oR
      const sl=(xb-xa)/h,ma=k>0?(xb-P[2*k-1])/(tb-P[2*k-2]):sl,mb=k+2<m?(P[2*k+5]-xa)/(P[2*k+4]-ta):sl,u=(T-ta)/h,u2=u*u,u3=u2*u;
      xt=(2*u3-3*u2+1)*xa+(u3-2*u2+u)*h*ma+(-2*u3+3*u2)*xb+(u3-u2)*h*mb}}
    const acc=w2*(xt-s.x)-2*w*s.v;s.v+=acc*dt;s.x+=s.v*dt}
-  else if(s.back){const want=-Math.min(8,Math.max(1.6,s.x*5));s.v+=(want-s.v)*s.bk;s.x+=s.v*dt;if(s.x<=0){s.x=0;s.v=0;s.back=false}}
-  else{const want=s.motor?1:0;s.v+=(want-s.v)*(s.motor?s.up:s.dn);s.x+=s.v*dt}
+  else{const w=s.motor?1:0,af=(s.motor?s.fm:s.ff)*dt,d=w-s.v;s.v+=d>af?af:d<-af?-af:d;s.x+=s.v*dt}
   const dur=(len-3)/ssr;if(s.x<0){s.x=0;if(s.v<0)s.v=0}else if(s.x>dur){s.x=dur;if(s.v>0)s.v=0}
   const r=s.v<0?-s.v:s.v,ip=s.x*ssr;let l=0,rr=0;
   if(ip>=1&&ip<len-2&&r>1e-4){const k=ip|0,f=ip-k;
@@ -1385,11 +1384,11 @@ function scrRun(s,oL,oR,t0){const n=oL.length,Ls=s.L;if(!Ls){oL.fill(0);if(oR)oR
   oL[i]=scrSc(s.lp1);if(oR)oR[i]=scrSc(s.lp2)}}
 function scrH(X,k,f){const y0=X[k-1],y1=X[k],y2=X[k+1],y3=X[k+2],c1=.5*(y2-y0),c2=y0-2.5*y1+2*y2-.5*y3,c3=.5*(y3-y0)+1.5*(y1-y2);return((c3*f+c2)*f+c1)*f+y1}
 function scrSc(v){const a=v<0?-v:v;return a<.8?v:(v<0?-1:1)*(.8+.2*Math.tanh((a-.8)/.2))}
-function scrState(sr){return{L:null,sr,ssr:sr,x:0,v:0,drag:false,motor:false,dly:.02,w:2*Math.PI*38,up:1-Math.exp(-1/(sr*.05)),dn:1-Math.exp(-1/(sr*.18)),pts:new Float64Array(256),np:0,k:0,back:false,bk:1-Math.exp(-1/(sr*.07)),ns:12345,ck:0,lp1:0,lp2:0,lpa:1-Math.exp(-2*Math.PI*16000/sr)}}
+function scrState(sr){return{L:null,sr,ssr:sr,x:0,v:0,drag:false,motor:false,dly:.02,w:2*Math.PI*38,up:1-Math.exp(-1/(sr*.05)),dn:1-Math.exp(-1/(sr*.18)),pts:new Float64Array(256),np:0,k:0,ff:4.5,fm:14,ns:12345,ck:0,lp1:0,lp2:0,lpa:1-Math.exp(-2*Math.PI*16000/sr)}}
 function scrMsg(s,d,now){if(d.L){s.L=d.L;s.ssr=d.ssr}if(d.seek!=null){s.x=d.seek;s.v=0;s.np=0}
- if(d.drag===true){s.drag=true;s.np=0;s.k=0;s.back=false}
+ if(d.drag===true){s.drag=true;s.np=0;s.k=0}
  if(d.pt){const P=s.pts;if(s.np>=P.length/2){P.copyWithin(0,P.length/2);s.np=P.length/4;s.k=0}if(s.np&&d.pt[0]<=P[2*(s.np-1)])d.pt[0]=P[2*(s.np-1)]+1e-4;P[2*s.np]=d.pt[0];P[2*s.np+1]=d.pt[1];s.np++}
- if(d.drag===false){s.drag=false;if(d.v!=null)s.v=d.v;s.back=!!d.back}if(d.dly!=null)s.dly=d.dly;if(d.motor!=null)s.motor=d.motor}
+ if(d.drag===false){s.drag=false;if(d.v!=null)s.v=d.v}if(d.dly!=null)s.dly=d.dly;if(d.motor!=null)s.motor=d.motor}
 async function scrMakeNode(){
  const out=ctx.createGain();out.gain.value=1;
  try{if(!ctx.audioWorklet)throw 0;
@@ -1455,8 +1454,8 @@ function scrAttach(el,start,delta){const hist=[];const push=(t,x)=>{hist.push([t
  el.addEventListener('pointermove',e=>{if(!scrDrag||scrDrag.id!==e.pointerId)return;const evs=e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e];
   for(const q of evs){scrTgt=Math.max(0,Math.min(scrDur,scrTgt+delta(q)));const t=scrT(q);push(q.timeStamp/1000,scrTgt);scrMode.send({pt:[t,scrTgt]})}});
  const up=e=>{if(!scrDrag||scrDrag.id!==e.pointerId)return;scrDrag=null;const t=e.timeStamp/1000;let v=0;const last=hist[hist.length-1];
-  if(last&&t-last[0]<.08){let j=hist.length-1;while(j>0&&last[0]-hist[j-1][0]<.08)j--;const a=hist[j];if(last[0]-a[0]>.004)v=(last[1]-a[1])/(last[0]-a[0])}
-  v=Math.max(-8,Math.min(8,v));const back=v<-1.5&&scrTgt>.02;scrMode.send({drag:false,motor:scrMotor,v,back});if(back){$('iMsg').textContent='REWIND ↺ TO START';setTimeout(()=>{if(scrOn)$('iMsg').textContent='DRAG RECORD OR TRACK'},1500)}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+  if(last&&t-last[0]<.06){let j=hist.length-1;while(j>0&&last[0]-hist[j-1][0]<.05)j--;const a=hist[j];if(last[0]-a[0]>.004)v=(last[1]-a[1])/(last[0]-a[0])}
+  v=Math.max(-12,Math.min(12,v));scrMode.send({drag:false,motor:scrMotor,v})};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 {const c=$('vin');let la=0;
  const ang=e=>{const r=c.getBoundingClientRect(),w=c.clientWidth,h=c.clientHeight,R=Math.max(w*1.02,h*.62),cx=w-8-R,cy=h/2;return Math.atan2(e.clientY-r.top-cy,e.clientX-r.left-cx)};
  scrAttach(c,e=>{la=ang(e)},q=>{const a=ang(q);let d=a-la;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;la=a;return d/(2*Math.PI)*RPM_T})}
