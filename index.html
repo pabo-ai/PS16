@@ -503,7 +503,18 @@ let playing=false,rec=false,erase=false,edit=false,t0=0,cursor=0,timer=null,clrA
 const undo=[],voices=[],flashT=[];
 const spb=()=>60/seq.bpm,L=()=>seq.bars*4;
 
-const unlock=()=>{if(ctx.state!=='running'){ctx.resume();const b=ctx.createBuffer(1,1,SR),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start()}};
+/* Audio wake-up: iOS suspends or "interrupts" Web Audio when the app goes to the background; on return the first touch re-opens the audio session. */
+let audioWake=false,wakeT=0;
+const audioSess=()=>{try{if(navigator.audioSession&&!(typeof mcStream!=='undefined'&&mcStream))navigator.audioSession.type='playback'}catch(e){}};
+const blip=()=>{try{const b=ctx.createBuffer(1,1,SR),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start()}catch(e){}};
+const unlock=()=>{
+ if(audioWake){audioWake=false;audioSess();const st=ctx.state;
+  (st==='running'?ctx.suspend().catch(()=>{}):Promise.resolve()).then(()=>ctx.resume()).catch(()=>{}).then(()=>{blip();const c0=ctx.currentTime;clearTimeout(wakeT);
+   wakeT=setTimeout(()=>{if(ctx.state!=='running'||ctx.currentTime===c0){audioWake=true;try{msg('TAP ANY PAD TO WAKE SOUND',true)}catch(e){}}},600)});return}
+ if(ctx.state!=='running'){audioSess();ctx.resume().catch(()=>{});blip()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{if(typeof playing!=='undefined'&&playing)stop()}catch(e){}try{ctx.suspend()}catch(e){}}else{audioWake=true;audioSess();ctx.resume().catch(()=>{})}});
+addEventListener('pageshow',e=>{if(e.persisted){audioWake=true;ctx.resume().catch(()=>{})}});
+try{ctx.addEventListener('statechange',()=>{if(ctx.state==='interrupted'||ctx.state==='suspended')audioWake=true})}catch(e){}
 ['pointerdown','pointerup','touchend','keydown'].forEach(t=>document.addEventListener(t,unlock,{capture:true,passive:true}));
 
 /* ---------- storage (per-device convenience) ---------- */
