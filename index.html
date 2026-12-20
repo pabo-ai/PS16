@@ -188,6 +188,11 @@ body.rq #rateQ{display:grid}body.rq #bStep,body.rq #bRate,body.rq #bMix,body.rq 
 #rateQ .tb.sel{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
 body.ei .brand b{display:none}
 #sPlay{display:none;flex:0 0 auto;min-width:96px;font-size:14px;padding:0 12px}body.scr #sPlay{display:block}#sPlay.on{background:linear-gradient(#7fd36a,#4fa83e);color:#132010}
+#ptP{display:none;flex-direction:column;gap:8px}
+body.pt.ei #ptP{display:flex}body.pt.ei #ip{display:none!important}
+#ptR{width:100%;height:36px;accent-color:#e8a23a}
+.ptB{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.ptB .tb{height:46px;font-size:13px;padding:0}
+.ptB2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ptB2 .tb{height:46px;font-size:14px}
 #scrP{display:none;flex-direction:column;gap:8px;min-height:0}
 body.scr #scrP{display:flex;flex:1 1 auto}
 body.scr #ip,body.scr #grps,body.scr #pads{display:none!important}
@@ -345,7 +350,12 @@ body.mix .pad{cursor:ns-resize}
  <div id="ip">
   <button class="tb nl" id="iS">START</button><button class="tb nl" id="iE">END</button><button class="tb nl" id="iL" aria-label="Nudge left">◀</button><button class="tb nl" id="iR" aria-label="Nudge right">▶</button><button class="tb light nl" id="iPrev">▶ PLAY</button><button class="tb nl" id="iScr">SCRATCH</button>
   <button class="tb nl" id="iOut">ZOOM −</button><button class="tb nl" id="iIn">ZOOM +</button><button class="tb nl" id="iFit">ZOOM ALL</button><button class="tb nl" id="iStem">STEMS</button><button class="tb nl" id="iSlice">SLICE</button><button class="tb nl" id="iAuto">AUTO START</button>
-  <label class="tb nl lbl" id="iLoad">LOAD<input type="file" id="iFile" accept="video/*,audio/*"></label><button class="tb nl" id="iMic">RECORD</button><button class="tb nl" id="iMore">MORE</button><button class="tb nl" id="iNorm" style="grid-column:span 2">NORMALIZE</button><button class="tb light nl" id="iDone">DONE</button>
+  <label class="tb nl lbl" id="iLoad">LOAD<input type="file" id="iFile" accept="video/*,audio/*"></label><button class="tb nl" id="iMic">RECORD</button><button class="tb nl" id="iMore">MORE</button><button class="tb nl" id="iNorm" style="font-size:9px;letter-spacing:-.02em">NORMALIZE</button><button class="tb nl" id="iPitch">PITCH</button><button class="tb light nl" id="iDone">DONE</button>
+ </div>
+ <div id="ptP" aria-label="Pitch">
+  <input type="range" id="ptR" min="-24" max="24" step="0.01" value="0" aria-label="Pitch in semitones">
+  <div class="ptB"><button class="tb nl" data-d="-12">−12</button><button class="tb nl" data-d="-1">−1</button><button class="tb nl" data-d="-0.1">−FINE</button><button class="tb nl" data-d="0">RESET</button><button class="tb nl" data-d="0.1">+FINE</button><button class="tb nl" data-d="1">+1</button><button class="tb nl" data-d="12">+12</button></div>
+  <div class="ptB2"><button class="tb light nl" id="ptPlay">▶ PLAY</button><button class="tb light nl" id="ptDone">DONE</button></div>
  </div>
  <div id="scrP" aria-label="Scratch">
   <div id="scrBar"><button class="tb nl" id="sCue">CUE</button><button class="tb nl on" id="sMot">MOTOR ON</button><button class="tb nl" id="sCut">CUT</button><button class="tb light nl" id="sDone">DONE</button></div>
@@ -476,7 +486,7 @@ body.mix .pad{cursor:ns-resize}
   <button class="tb light nl" id="prev" style="height:52px;font-size:16px">▶ PREVIEW</button>
   <div class="kn"><span>NORMALIZE<small>max level</small></span><div class="row"><button class="tb nl" id="nOn">ON</button><button class="tb nl" id="nOff">OFF</button></div><span></span></div>
   <div class="kn"><label for="enh">ENHANCE<small>depth & punch</small></label><input type="range" id="enh" min="0" max="100" value="0"><output id="enhV">0</output></div>
-  <div class="kn"><label for="tune">TUNE<small>semitones</small></label><input type="range" id="tune" min="-12" max="12" value="0"><output id="tuneV">0</output></div>
+  <div class="kn"><label for="tune">TUNE<small>semitones</small></label><input type="range" id="tune" min="-24" max="24" step="0.01" value="0"><output id="tuneV">0</output></div>
   <div class="kn"><label for="vol">LEVEL<small>volume</small></label><input type="range" id="vol" min="0" max="100" value="85"><output id="volV">85</output></div>
   <p class="hint">Tap the waveform to place the selected marker. Drag S or E to move them. Two fingers: zoom. One finger away from a marker: scroll.</p>
   <button class="tb nl" id="edMove" style="height:48px">MOVE PADS</button>
@@ -1085,13 +1095,14 @@ function loadEd(i){
  cur=i;prevOn=false;$('edT').textContent='PAD '+pname(i);$('msg').textContent='';
  const p=pads[i];$('nm').value=p?p.name:'';iTitle();
  view={a:0,b:p?p.data.length/p.sr:1};setSel('s');syncKnobs();
+ if(document.body.classList.contains('pt'))setTimeout(ptShow,0);
 }
 function iTitle(){const p=pads[cur];$('iT').textContent=pname(cur)+' '+(p?p.name:'EMPTY')}
 function toSheet(){$('ed').querySelector('.tm').before(wv);$('ed').hidden=false;drawW()}
 function toLcd(){$('lcdW').appendChild(wv);drawW()}
 function openEd(i){loadEd(i);toSheet()}
 function openIn(i){if(mixOn){mixOn=false;ui()}loadEd(i);ein=true;document.body.classList.add('ei');fitPads();toLcd();if(!pads[i])$('msg').textContent='EMPTY PAD · LOAD OR RECORD'}
-function closeEd(){if(scrOn)scrExit();if(mrec)mrec.stop();ein=false;document.body.classList.remove('ei');$('ed').hidden=true;$('ed').querySelector('.tm').before(wv);updPads();ui()}
+function closeEd(){document.body.classList.remove('pt');if(scrOn)scrExit();if(mrec)mrec.stop();ein=false;document.body.classList.remove('ei');$('ed').hidden=true;$('ed').querySelector('.tm').before(wv);updPads();ui()}
 $('edDone').onclick=()=>{if(ein){$('ed').hidden=true;toLcd();syncKnobs();updPads()}else closeEd()};
 $('iDone').onclick=closeEd;$('iMore').onclick=toSheet;
 [['iS','mS'],['iE','mE'],['iL','nL'],['iR','nR'],['iOut','zOut'],['iIn','zIn'],['iFit','zFit'],['iPrev','prev']].forEach(([a,b])=>$(a).onclick=()=>$(b).click());
@@ -1109,7 +1120,7 @@ new MutationObserver(()=>{$('iMsg').textContent=$('msg').textContent||'TAP PAD =
 $('edMove').onclick=()=>{closeEd();edit=true;ui()};
 function syncKnobs(){const p=pads[cur];const en=p?Math.round(p.enh*100):0,tu=p?p.tune:0,vo=p?Math.round(p.vol*100):85;
  $('enh').value=en;$('enhV').textContent=en;$('tune').value=tu;$('tuneV').textContent=(tu>0?'+':'')+tu;$('vol').value=vo;$('volV').textContent=vo;
- ['enh','tune','vol','prev','nm','zOut','zIn','zFit','zSel','mS','mE','nL','nR','edClr','mOne','mHold','nOn','nOff','iS','iE','iL','iR','iPrev','iOut','iIn','iFit','iStem','iSlice','iScr','iNorm','iAuto','aS'].forEach(id=>$(id).disabled=!p);times();syncMode();iTitle()}
+ ['enh','tune','vol','prev','nm','zOut','zIn','zFit','zSel','mS','mE','nL','nR','edClr','mOne','mHold','nOn','nOff','iS','iE','iL','iR','iPrev','iOut','iIn','iFit','iStem','iSlice','iScr','iNorm','iPitch','iAuto','aS'].forEach(id=>$(id).disabled=!p);times();syncMode();iTitle()}
 function syncMode(){const p=pads[cur];$('mOne').classList.toggle('sel',!!p&&p.mode!=='hold');$('mHold').classList.toggle('sel',!!p&&p.mode==='hold');$('nOn').classList.toggle('sel',!!p&&p.norm!==false);$('nOff').classList.toggle('sel',!!p&&p.norm===false)}
 const setMode=m=>{const p=pads[cur];if(!p)return;p.mode=m;syncMode();savePad(cur)};
 function times(){const p=pads[cur];$('iTm').textContent=p?'S '+p.s.toFixed(2)+' E '+p.e.toFixed(2):'';$('tS').textContent='S '+(p?p.s.toFixed(3):'0.000');$('tE').textContent='E '+(p?p.e.toFixed(3):'0.000');$('tL').textContent=(p?(p.e-p.s).toFixed(3):'0.000')+' s'}
@@ -1132,7 +1143,18 @@ const nudge=dir=>{const p=pads[cur],step=Math.max(.001,(view.b-view.a)/200);setM
 $('nL').onclick=()=>nudge(-1);$('nR').onclick=()=>nudge(1);
 $('enh').oninput=e=>{const p=pads[cur];p.enh=e.target.value/100;$('enhV').textContent=e.target.value;reproc(false)};
 $('enh').onchange=()=>preview();
-$('tune').oninput=e=>{const p=pads[cur];p.tune=+e.target.value;$('tuneV').textContent=(p.tune>0?'+':'')+p.tune;savePad(cur)};
+$('tune').oninput=e=>{const p=pads[cur];p.tune=Math.round(+e.target.value*100)/100;$('tuneV').textContent=(p.tune>0?'+':'')+p.tune;savePad(cur)};
+/* ---------- PITCH (speed up / slow down the sample, like MPC tune) ---------- */
+let ptT=0;
+function ptShow(){const p=pads[cur],t=p?p.tune||0:0,sp=Math.pow(2,t/12)*100;$('ptR').value=t;
+ $('iMsg').textContent='PITCH '+(t>0?'+':t<0?'−':'')+Math.abs(t).toFixed(2)+' ST';$('iTm').textContent='SPEED '+Math.round(sp)+'%'}
+function ptSet(v,aud){const p=pads[cur];if(!p)return;p.tune=Math.max(-24,Math.min(24,Math.round(v*100)/100));savePad(cur);ptShow();syncKnobs();
+ if(aud){clearTimeout(ptT);ptT=setTimeout(()=>{if(!playing)preview()},140)}}
+$('iPitch').onclick=()=>{if(!pads[cur]){$('iMsg').textContent='LOAD A SOUND FIRST';return}document.body.classList.add('pt');ptShow()};
+$('ptDone').onclick=()=>{document.body.classList.remove('pt');$('iMsg').textContent='TAP PAD = EDIT IT';times()};
+$('ptPlay').onclick=()=>{unlock();preview()};
+$('ptR').oninput=e=>ptSet(+e.target.value,false);$('ptR').onchange=()=>{if(!playing)preview()};
+document.querySelector('.ptB').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;unlock();const d=+b.dataset.d,p=pads[cur];if(!p)return;ptSet(d===0?0:(p.tune||0)+d,true)};
 $('tune').onchange=()=>preview();
 $('vol').oninput=e=>{const p=pads[cur];p.vol=e.target.value/100;$('volV').textContent=e.target.value;savePad(cur)};
 $('nm').oninput=e=>{const p=pads[cur];if(!p)return;p.name=e.target.value.toUpperCase()||'SAMPLE';iTitle();p.demo=false;savePad(cur);updPads()};
