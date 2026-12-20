@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--red);outline-offset:2px}
 #app{height:100%;max-width:560px;margin:0 auto;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr);gap:10px;background:linear-gradient(var(--ch),var(--ch2));padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px))}
 @media(min-width:600px) and (min-height:700px){#app{height:calc(100% - 32px);margin:16px auto;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}}
-.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:13px;color:#4a4740}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13px;color:#4a4740}
 .brand b{font-size:17px;color:var(--ink);letter-spacing:.01em}
 .brand i{font-style:normal;display:flex;gap:3px}
 .brand i s{display:block;width:18px;height:4px;background:var(--red);text-decoration:none}
@@ -150,9 +150,11 @@ body.ei #ip{display:grid}
  #pads:not(.p16) .pn{left:9px;top:7px}#pads:not(.p16) .nm{left:9px;right:9px;bottom:7px;font-size:13px}#pads:not(.p16) .led{right:9px;top:9px}
 }
 @media(orientation:landscape) and (max-height:540px){.lcd .wv{height:96px}body.ei #ip{grid-column:1}}
-.bx{display:flex;gap:5px;flex:none;margin-left:auto}
+.bx{display:flex;gap:5px;flex:0 1 auto;min-width:0;margin-left:auto}.bx .tb{min-width:0;flex:0 1 auto;white-space:nowrap}
+.brand b{display:flex;flex-direction:column;line-height:1}
+.brand b span{display:block;font:800 8px/1.05 "Archivo Narrow",Arial,sans-serif;letter-spacing:.1em;margin-top:2px;color:#5a564d;white-space:nowrap}
 #rateQ{display:none;flex:1 1 auto;align-self:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0}
-body.rq #rateQ{display:grid}body.rq .brand b,body.rq #bStep,body.rq #bRate,body.rq #bMix,body.rq #bKit{display:none}
+body.rq #rateQ{display:grid}body.rq #bStep,body.rq #bRate,body.rq #bMix,body.rq #bKit{display:none}
 #rateQ .tb{font:700 15px "Archivo Narrow",sans-serif;padding:0;height:auto;align-self:stretch}
 #rateQ .tb.sel{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
 body.ei .brand b{display:none}
@@ -194,7 +196,7 @@ body.mix .pad{cursor:ns-resize}
 #grps .tb.sel{background:linear-gradient(#ec5a4e,#c42f24 60%,#a8241b)}
 #grps .tb.sel::after{background:#fff;box-shadow:0 0 6px #fff}
 #grps .tb.mute{opacity:.5;text-decoration:line-through}
-#grps .tb.mute::after{background:#55534d!important;box-shadow:none!important}.bx .tb{padding:0 8px}
+#grps .tb.mute::after{background:#55534d!important;box-shadow:none!important}.bx .tb{padding:0 7px}
 #qz{z-index:6}
 #sl{z-index:6}
 #sl .chips .tb{font-size:12px}
@@ -240,8 +242,6 @@ body.mix .pad{cursor:ns-resize}
 .sr.emp .snm{color:#8d897f}
 .sr.muted .snm{text-decoration:line-through;color:#9a958b}.sr.muted .sc{opacity:.35}
 .pad.muted{opacity:.5}.pad.muted .nm{text-decoration:line-through}#bRate{min-width:48px}
-@media(max-width:430px){.brand b span{display:none}}
-@media(orientation:landscape) and (max-height:540px){.brand b span{display:none}}
 .pad.selp .pn{color:#b5711a}
 .kit{background:var(--grain),linear-gradient(#f6f3ed,#dcd8cf)}
 #nm{background:var(--grain),#f3f0ea;box-shadow:inset 0 2px 4px rgba(0,0,0,.18)}
@@ -251,7 +251,7 @@ body.mix .pad{cursor:ns-resize}
 </head>
 <body>
 <div id="app">
- <div class="brand"><b>PS-16<span> Pocket Sampler</span></b><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">STEP</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
+ <div class="brand"><b>PS-16<span>POCKET<br>SAMPLER</span></b><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">STEP</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
  <div class="lcd" aria-live="polite">
   <div class="r"><span id="lPos">BAR 1.1.1</span><span id="lBpm">090 BPM</span></div>
   <canvas id="tl" aria-label="Sequence timeline"></canvas>
@@ -655,6 +655,8 @@ const RATES=[['1/4',1],['1/8',.5],['1/16',.25],['1/32',.125],['1/8T',1/3],['1/16
 const rp=[];let rpTimer=null,fT0=0,rptHeld=false,rptDownAt=0;
 const stepB=()=>RATES[seq.rate??2][1];
 let rqUntil=0,rqT=null;
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{held.forEach((id,i)=>{if(id===e.pointerId){held[i]=undefined;try{padUp(i)}catch(_){}rqUntil=Date.now()+1500}});clearTimeout(rqT);rqT=setTimeout(rqSync,1550)},true));
+addEventListener('blur',()=>{held.forEach((id,i)=>{if(id!=null){held[i]=undefined;try{padUp(i)}catch(_){}}});rqUntil=0;rqSync()});
 function rqSync(){const on=!!(seq.rpt||rptHeld)&&!ein&&!(typeof scrOn!=='undefined'&&scrOn)&&(held.some(x=>x!=null)||Date.now()<rqUntil);
  if(document.body.classList.contains('rq')!==on){document.body.classList.toggle('rq',on);if(typeof fitPads==='function')fitPads()}
  const r=seq.rate??2;document.querySelectorAll('#rateQ [data-r]').forEach(b=>b.classList.toggle('sel',+b.dataset.r===r))}
