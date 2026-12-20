@@ -144,7 +144,7 @@ body.ei #ip{display:grid}
  #app>.lcd>.r{flex:none}
  #tl,body.mix #gv{flex:1 1 auto;height:auto;min-height:40px}
  body.ei #lcdW{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
- body.ei #lcdW .wv{flex:1 1 auto;height:auto;min-height:80px}
+ body.ei #lcdW .wv{flex:1 1 auto;height:auto;min-height:44px}
  #pads{align-self:center;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
  #pads .pad{grid-row:var(--lr);grid-column:var(--lc)}
  #pads:not(.p16) .pn{left:9px;top:7px}#pads:not(.p16) .nm{left:9px;right:9px;bottom:7px;font-size:13px}#pads:not(.p16) .led{right:9px;top:9px}
@@ -187,6 +187,7 @@ body.rq #rateQ{display:grid}body.rq #bStep,body.rq #bRate,body.rq #bMix,body.rq 
 #rateQ .tb{font:700 15px "Archivo Narrow",sans-serif;padding:0;height:auto;align-self:stretch}
 #rateQ .tb.sel{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
 body.ei .brand b{display:none}
+#tapB{display:none;flex:0 0 auto;min-width:84px;font-size:14px;padding:0 12px}body.ei:not(.scr) #tapB{display:block}#tapB.hit{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
 #sPlay{display:none;flex:0 0 auto;min-width:96px;font-size:14px;padding:0 12px}body.scr #sPlay{display:block}#sPlay.on{background:linear-gradient(#7fd36a,#4fa83e);color:#132010}
 #ptP{display:none;flex-direction:column;gap:8px}
 body.pt.ei #ptP{display:flex}body.pt.ei #ip{display:none!important}
@@ -317,7 +318,7 @@ body.mix .pad{cursor:ns-resize}
 </head>
 <body>
 <div id="app">
- <div class="brand"><b>PS-16 Pocket Sampler</b><button class="tb" id="sPlay" aria-label="Play or stop the beat">▶ PLAY</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">STEP</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
+ <div class="brand"><b>PS-16 Pocket Sampler</b><button class="tb" id="sPlay" aria-label="Play or stop the beat">▶ PLAY</button><button class="tb" id="tapB" aria-label="Tap tempo">TAP</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">STEP</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
  <div class="lcd" aria-live="polite">
   <div class="r"><span id="lPos">BAR 1.1.1</span><span id="lBpm">090 BPM</span></div>
   <canvas id="tl" aria-label="Sequence timeline"></canvas>
@@ -891,7 +892,7 @@ const LAND='(orientation:landscape) and (max-height:540px)';
 function fitPads(){const pd=$('pads'),app=$('app');if(!pd||!app)return;if(matchMedia(LAND).matches){pd.style.width=pd.style.height='';return}
  const cs=getComputedStyle(app),W=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),gap=parseFloat(cs.rowGap)||10;
  let other=0,n=0;for(const el of app.children){if(getComputedStyle(el).display==='none')continue;n++;if(el===pd||el.classList.contains('lcd'))continue;other+=el.offsetHeight}
- const avail=H-other-gap*(n-1)-(ein?170:118),pg=parseFloat(getComputedStyle(pd).columnGap)||9,pt=parseFloat(getComputedStyle(pd).paddingTop)||0;
+ const avail=H-other-gap*(n-1)-(ein?112:118),pg=parseFloat(getComputedStyle(pd).columnGap)||9,pt=parseFloat(getComputedStyle(pd).paddingTop)||0;
  if(seq.p16){const w=Math.max(160,Math.min(W,avail-pt));pd.style.width=w+'px';pd.style.height=(w+pt)+'px'}
  else{const w=W,c=(w-3*pg)/4;pd.style.width=w+'px';pd.style.height=(2*c+pg+pt)+'px'}}
 function ui(){
@@ -905,6 +906,7 @@ function ui(){
  modeMsg();fitPads();drawTL();rqSync();
 }
 $('bPlay').onclick=()=>playing?stop():start();
+$('tapB').addEventListener('pointerdown',e=>{e.preventDefault();tapTempo()});$('tapB').addEventListener('click',e=>{if(e.detail===0)tapTempo()});
 $('sPlay').onclick=()=>{unlock();playing?stop():start()};
 let shiftHeld=false,shiftLatch=false,shDown=0,recFrom=0;
 const shiftOn=()=>shiftHeld||shiftLatch;
@@ -922,6 +924,13 @@ $('bRec').onclick=()=>{const sh=useShift();
 $('bUndo').onclick=()=>{if(!undo.length){msg('NOTHING TO UNDO');return}redo.push(JSON.stringify(evCopy()));seq.events=JSON.parse(undo.pop());saveSeq();msg('UNDONE');drawTL()};
 function doRedo(){if(!redo.length){msg('NOTHING TO REDO');return}undo.push(JSON.stringify(evCopy()));seq.events=JSON.parse(redo.pop());saveSeq();msg('REDONE');drawTL()}
 $('bEdit').onclick=()=>{if(edit){edit=false;ui()}else openIn(sel)};
+let tapTs=[];
+function tapTempo(){unlock();const now=performance.now();if(tapTs.length&&now-tapTs[tapTs.length-1]>2000)tapTs=[];tapTs.push(now);if(tapTs.length>9)tapTs.shift();
+ const b=$('tapB');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90);
+ if(tapTs.length<2){$('iMsg').textContent='TAP… KEEP TAPPING';return}
+ const iv=[];for(let k=1;k<tapTs.length;k++)iv.push(tapTs[k]-tapTs[k-1]);const sorted=[...iv].sort((a,b)=>a-b),med=sorted[sorted.length>>1];
+ const good=iv.filter(x=>Math.abs(x-med)<med*.25),avg=good.reduce((a,b)=>a+b,0)/good.length;let bpm=Math.round(60000/avg);
+ while(bpm<60)bpm*=2;while(bpm>180)bpm/=2;bpm=Math.round(bpm);setBpm(bpm);$('iMsg').textContent='TAP TEMPO '+String(seq.bpm).padStart(3,'0')+' BPM'+(tapTs.length<4?' (TAP MORE)':'')}
 function setBpm(v){v=Math.max(50,Math.min(200,v));if(playing){const pos=(ctx.currentTime-t0)/spb();seq.bpm=v;t0=ctx.currentTime-pos*spb()}else seq.bpm=v;saveSeq();ui()}
 let rep;const hold=(el,fn)=>{el.addEventListener('pointerdown',e=>{fn();clearInterval(rep);const st=Date.now();rep=setInterval(()=>{if(Date.now()-st>350)fn()},70)});['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>clearInterval(rep)));el.addEventListener('click',e=>{if(e.detail===0)fn()})};
 hold($('bDn'),()=>setBpm(seq.bpm-1));hold($('bUp'),()=>setBpm(seq.bpm+1));
