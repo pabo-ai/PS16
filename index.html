@@ -222,7 +222,16 @@ body.scr #app>.lcd{flex:0 0 auto;height:30%}
 .brT b{text-align:center;font:24px VT323,monospace;background:var(--lcd);color:var(--li);border-radius:6px;padding:4px 0}
 .brT .tb{height:40px;padding:0 10px;font-size:12px}
 #brL{display:grid;gap:6px}
-.brr{display:grid;grid-template-columns:1fr 76px;gap:6px}
+.rnE{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center}
+.rnE input{height:46px;border-radius:8px;border:2px solid #e8a23a;background:#fffdf7;padding:0 12px;font:600 17px "Archivo Narrow",sans-serif;width:100%;min-width:0;box-sizing:border-box;color:#24231f}
+.rnE .tb{height:46px;padding:0 14px;font-size:13px}
+#brAct{display:grid;grid-template-columns:1fr 1.4fr;gap:6px}#brAct .tb{height:40px;font-size:12px;padding:0 8px}
+.brr .brn{align-items:center;font-size:17px;padding:0}
+#ktMine{display:grid;gap:0}#ktMine h3{margin:4px 0 8px;font-size:15px;letter-spacing:.06em}
+.mk{margin-bottom:12px}.mk .kit{margin-bottom:6px;border-left-color:#e8a23a}
+.mk .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mk .row2 .tb{height:36px;font-size:12px}
+#ktSave{height:50px;font-size:14px;width:100%}.mk .kit small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.brr{display:grid;grid-template-columns:1fr 46px 76px;gap:6px}
 .brr .tb{height:46px;text-align:left;padding:0 12px;font-size:14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;overflow:hidden}
 .brr .tb small{font:600 10.5px "Archivo Narrow",sans-serif;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .brr .tb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -423,6 +432,8 @@ body.mix .pad{cursor:ns-resize}
   <div class="eh"><h2>Kits → group <span id="ktG">A</span></h2><button class="tb light nl" id="ktX">CLOSE</button></div>
   <p class="hint">A kit fills the 16 pads of the group you are on: drums on pads 1–8, bass and sounds on 9–16. Your other groups and their patterns stay untouched, so you can stack a drum group, a jazz group, a dub group… If the song is still empty, the kit also brings a starter groove and its tempo. Every sound was designed from scratch for PS-16: modelled acoustic drums, keys, bass and FX, run through vintage sampler and vinyl chains.</p>
   <button class="tb rec nl" id="ktMy">MY SOUNDS · IMPORT PACKS</button>
+  <div id="ktSaveW"><button class="tb light nl" id="ktSave">SAVE GROUP <span id="ktSG">A</span> AS MY KIT</button></div>
+  <div id="ktMine"></div>
   <div id="ktL"></div>
  </div>
 </section>
@@ -432,6 +443,7 @@ body.mix .pad{cursor:ns-resize}
   <div class="row"><label class="tb rec nl lbl" id="brImp">IMPORT PACK<input type="file" id="brFile" accept=".zip,application/zip,application/x-zip-compressed,audio/*,.wav,.aif,.aiff,.mp3,.m4a,.flac,.caf,.ogg" multiple></label><button class="tb nl" id="brDel">DELETE PACK</button></div>
   <p class="hint" id="brMsg">Import a .zip sound pack (or audio files) from the Files app. Folders like Kicks, Snares and Loops stay organised.</p>
   <div id="brPk"></div>
+  <div id="brAct"><button class="tb nl" id="brRn">✎ RENAME PACK</button><button class="tb nl" id="brKit">SAVE GROUP <span id="brKG">A</span> AS MY KIT</button></div>
   <input id="brQ" type="search" placeholder="Search: kick, snare, loop…" autocomplete="off">
   <div id="brF"></div>
   <div class="brT"><span>LOAD TO</span><button class="tb nl" id="brTp" aria-label="Previous pad">◀</button><b id="brT">A01</b><button class="tb nl" id="brTn" aria-label="Next pad">▶</button><button class="tb nl" id="brAll">FILL 16 PADS</button></div>
@@ -962,7 +974,7 @@ $('bMix').onclick=()=>{unlock();mixOn=!mixOn;if(mixOn){if(ein)closeEd();keys=fal
  gv.addEventListener('pointermove',e=>{if(gd===e.pointerId)setX(e)});
  const up=e=>{if(gd!==e.pointerId)return;gd=null;setTimeout(modeMsg,1400)};gv.addEventListener('pointerup',up);gv.addEventListener('pointercancel',up);
  gv.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp')setGVol(grp,gVol(grp)*100+5);else if(e.key==='ArrowLeft'||e.key==='ArrowDown')setGVol(grp,gVol(grp)*100-5)})}
-$('bKit').onclick=()=>{$('ktG').textContent=GL[grp];$('kt').hidden=false};
+$('bKit').onclick=()=>{openKits()};
 $('ktX').onclick=()=>{$('kt').hidden=true};
 let PACKS=null;
 async function getPacks(){if(PACKS)return PACKS;const r=await fetch('packs/packs.json',{cache:'no-cache'});if(!r.ok)throw new Error('packs');PACKS=await r.json();return PACKS}
@@ -1717,7 +1729,7 @@ function brList(){const p=brPack();if(!p)return[];const q=$('brQ').value.trim().
  return p.items.filter(it=>(!brFold||it.f===brFold)&&q.every(w=>(it.n+' '+it.f).toLowerCase().includes(w)))}
 function brRender(){const p=brPack();if(p)brCur=p.id;
  $('brPk').innerHTML='';brPacks.forEach(pk=>{const b=document.createElement('button');b.className='tb nl'+(pk.id===brCur?' sel':'');b.textContent=pk.name+' · '+pk.items.length;b.onclick=()=>{brCur=pk.id;brFold='';brRender()};$('brPk').appendChild(b)});
- $('brDel').disabled=!p;$('brDel').textContent='DELETE PACK';
+ $('brDel').disabled=!p;$('brDel').textContent='DELETE PACK';if($('brRn'))$('brRn').disabled=!p;if($('brKG'))$('brKG').textContent=GL[brTgt>>4];
  const folds=p?[...new Set(p.items.map(i=>i.f).filter(Boolean))]:[];$('brF').innerHTML='';$('brF').hidden=folds.length<2;
  ['',...folds].forEach(f=>{const b=document.createElement('button');b.className='tb nl'+(f===brFold?' sel':'');b.textContent=f||'ALL';b.onclick=()=>{brFold=f;brRender()};$('brF').appendChild(b)});
  $('brT').textContent=pname(brTgt);
@@ -1725,7 +1737,8 @@ function brRender(){const p=brPack();if(p)brCur=p.id;
  if(!p){box.innerHTML='<p class="hint">No packs yet. Tap IMPORT PACK and pick a .zip from Files, iCloud Drive, Downloads or AirDrop.</p>';return}
  const show=L.slice(0,300);show.forEach(it=>{const r=document.createElement('div');r.className='brr';r.dataset.k=it.k;
   const a=document.createElement('button');a.className='tb nl brp';a.innerHTML='<span></span><small></small>';a.firstChild.textContent='▶ '+it.n;a.lastChild.textContent=it.f||p.name;
-  const l=document.createElement('button');l.className='tb light nl brl';l.textContent='→ '+pname(brTgt);r.append(a,l);box.appendChild(r)});
+  const e=document.createElement('button');e.className='tb nl brn';e.textContent='✎';e.setAttribute('aria-label','Rename '+it.n);
+  const l=document.createElement('button');l.className='tb light nl brl';l.textContent='→ '+pname(brTgt);r.append(a,e,l);box.appendChild(r)});
  if(L.length>show.length){const m=document.createElement('p');m.className='hint';m.textContent='Showing 300 of '+L.length+'. Search or pick a folder to narrow it down.';box.appendChild(m)}
  if(!L.length){box.innerHTML='<p class="hint">Nothing matches.</p>'}}
 async function brBuf(k){const b=await get(k);if(!b)throw new Error('missing');return b instanceof ArrayBuffer?b:await new Response(b).arrayBuffer()}
@@ -1741,12 +1754,58 @@ $('brQ').oninput=()=>brRender();
 $('brTp').onclick=()=>{brTgt=(brTgt>>4)*16+((brTgt%16)+15)%16;brRender()};$('brTn').onclick=()=>{brTgt=(brTgt>>4)*16+((brTgt%16)+1)%16;brRender()};
 $('brL').addEventListener('click',async e=>{const r=e.target.closest('.brr');if(!r)return;const k=r.dataset.k,it=brPack().items.find(x=>x.k===k);
  if(e.target.closest('.brp')){brPreview(k,r);return}
+ if(e.target.closest('.brn')){brPrevStop();rnEdit(r,it.n,async v=>{it.n=v;await putA('packs2',brPacks);$('brMsg').textContent='Renamed to '+v+' ✓';brRender()},brRender);return}
  if(e.target.closest('.brl')){try{const t=brTgt;await brLoad(k,t,it.n);$('brMsg').textContent=it.n+' → '+pname(t)+' ✓';selPad(t);brTgt=(t>>4)*16+((t%16)+1)%16;brRender()}catch(err){$('brMsg').textContent='Could not load this file on this device.'}}});
 $('brAll').onclick=async()=>{const L=brList().slice(0,16);if(!L.length)return;if(Date.now()-brAllArm>2500){brAllArm=Date.now();$('brAll').textContent='TAP AGAIN';setTimeout(()=>{$('brAll').textContent='FILL 16 PADS'},2500);$('brMsg').textContent='This puts the first '+L.length+' sounds of this list on pads '+GL[grp]+'01–'+GL[grp]+String(L.length).padStart(2,'0')+'. Tap again to do it.';return}
  brAllArm=0;$('brAll').textContent='FILL 16 PADS';let n=0;for(let j=0;j<L.length;j++){try{await brLoad(L[j].k,G(j),L[j].n);n++}catch(_){}$('brMsg').textContent='Loading '+(j+1)+'/'+L.length}
  $('brMsg').textContent='Loaded '+n+' sounds into group '+GL[grp]+' ✓';updPads()};
 $('brDel').onclick=async()=>{const p=brPack();if(!p)return;if($('brDel').textContent!=='TAP AGAIN'){$('brDel').textContent='TAP AGAIN';setTimeout(()=>{$('brDel').textContent='DELETE PACK'},2500);return}
  for(const it of p.items)await delA(it.k);brPacks=brPacks.filter(x=>x!==p);await putA('packs2',brPacks);brCur=null;$('brMsg').textContent='Deleted '+p.name+'. Pads that already use its sounds keep them.';brRender()};
+/* ---------- rename + MY KITS ---------- */
+function rnEdit(host,val,save,cancel,okTxt){const w=document.createElement('div');w.className='rnE';const inp=document.createElement('input');inp.type='text';inp.value=val;inp.maxLength=40;inp.setAttribute('enterkeyhint','done');inp.autocomplete='off';
+ const ok=document.createElement('button');ok.className='tb rec nl';ok.textContent=okTxt||'SAVE';const no=document.createElement('button');no.className='tb nl';no.textContent='✕';no.setAttribute('aria-label','Cancel');
+ w.append(inp,ok,no);const keep=[...host.childNodes];host.replaceChildren(w);if(host.classList.contains('brr'))host.style.gridTemplateColumns='1fr';
+ let done=false;const fin=async yes=>{if(done)return;done=true;const v=inp.value.replace(/\s+/g,' ').trim();if(yes&&v){await save(v)}else if(cancel)cancel();else{host.style.gridTemplateColumns='';host.replaceChildren(...keep)}};
+ ok.onpointerdown=e=>e.preventDefault();no.onpointerdown=e=>e.preventDefault();ok.onclick=()=>fin(true);no.onclick=()=>fin(false);
+ inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape')fin(false)};
+ try{inp.focus();inp.setSelectionRange(0,inp.value.length)}catch(_){}setTimeout(()=>{if(document.activeElement!==inp)inp.focus()},50);return inp}
+$('brRn').onclick=()=>{const p=brPack();if(!p)return;rnEdit($('brAct'),p.name,async v=>{p.name=v;await putA('packs2',brPacks);$('brMsg').textContent='Pack renamed to '+v+' ✓';brRestoreAct();brRender()},()=>{brRestoreAct();brRender()})};
+const brActHTML=$('brAct').innerHTML;function brRestoreAct(){$('brAct').innerHTML=brActHTML;$('brRn').onclick=brRnFn;$('brKit').onclick=brKitFn}
+const brRnFn=$('brRn').onclick,brKitFn=()=>{const g=brTgt>>4;if(!pads.slice(g*16,g*16+16).some(Boolean)){$('brMsg').textContent='Group '+GL[g]+' has no sounds yet. Put sounds on its pads with → first.';return}
+ brPrevStop();$('br').hidden=true;openKits(g,true)};$('brKit').onclick=brKitFn;
+let myKits=[],mkReady=false;
+async function mkLoadIdx(){myKits=(await get('mykits'))||[];mkReady=true}
+function mkRender(){const box=$('ktMine');box.innerHTML='';if(!myKits.length)return;
+ const h=document.createElement('h3');h.textContent='MY KITS';box.appendChild(h);
+ myKits.forEach(k=>{const w=document.createElement('div');w.className='mk';w.dataset.id=k.id;
+  const b=document.createElement('button');b.className='kit mkL';b.innerHTML='<b></b><span></span><small></small>';b.children[0].textContent=k.name;b.children[1].textContent=k.bpm+' BPM · '+k.n+' PADS · MY KIT';b.children[2].textContent=(k.names||[]).join(' · ');
+  const r=document.createElement('div');r.className='row2';r.innerHTML='<button class="tb nl mkR">✎ RENAME</button><button class="tb nl mkD">DELETE</button>';
+  w.append(b,r);box.appendChild(w)});
+ const h2=document.createElement('h3');h2.textContent='PS-16 KITS';box.appendChild(h2)}
+async function openKits(g,naming){const G0=g==null?grp:g;$('ktG').textContent=GL[grp];$('ktSG').textContent=GL[G0];$('ktSave').dataset.g=G0;$('kt').hidden=false;if(naming)mkName(G0);await mkLoadIdx();mkRender()}
+function mkName(g){const n=myKits.length+1;
+ rnEdit($('ktSaveW'),'MY KIT '+n,async v=>{await mkSave(g,v);mkResetSave()},mkResetSave,'SAVE KIT')}
+function mkResetSave(){$('ktSaveW').innerHTML='<button class="tb light nl" id="ktSave">SAVE GROUP <span id="ktSG"></span> AS MY KIT</button>';$('ktSG').textContent=GL[grp];$('ktSave').dataset.g=grp;$('ktSave').onclick=ktSaveFn}
+const ktSaveFn=()=>{const g=+($('ktSave').dataset.g??grp);if(!pads.slice(g*16,g*16+16).some(Boolean)){msg('GROUP '+GL[g]+' IS EMPTY');$('ktSave').textContent='GROUP '+GL[g]+' HAS NO SOUNDS YET';setTimeout(mkResetSave,1800);return}mkName(g)};
+$('ktSave').onclick=ktSaveFn;
+async function mkSave(g,name){if(!mkReady)await mkLoadIdx();const base=g*16,ps=[];for(let i=0;i<N;i++)ps.push(padSer(pads[base+i]));
+ const pat=seq.events.filter(e=>(e.p>>4)===g).map(e=>Object.assign({},e,{p:e.p&15}));
+ const id='mk'+Date.now().toString(36),body={pads:ps,pattern:pat,bpm:seq.bpm,swing:seq.swing||0,bars:seq.bars};
+ if(!(await putA('mykit:'+id,body))){msg('PHONE STORAGE FULL');return}
+ myKits.unshift({id,name,bpm:seq.bpm,n:ps.filter(Boolean).length,names:ps.filter(Boolean).map(p=>p.name).slice(0,16),t:Date.now()});await putA('mykits',myKits);mkRender();msg('SAVED KIT '+name.toUpperCase()+' ✓',true)}
+async function mkLoad(id){const k=myKits.find(x=>x.id===id),body=await get('mykit:'+id);if(!k||!body){msg('KIT NOT FOUND');return}
+ pushUndo();const base=grp*16;
+ for(let i=0;i<N;i++){const x=body.pads[i];pads[base+i]=x&&x.data?Object.assign({},x):null;if(pads[base+i]){mkPeaks(pads[base+i]);await proc(pads[base+i])}savePad(base+i)}
+ const others=seq.events.some(e=>(e.p>>4)!==grp);seq.events=seq.events.filter(e=>(e.p>>4)!==grp);
+ seq.events.push(...(body.pattern||[]).map(e=>Object.assign({},e,{p:base+e.p})));
+ if(!others){seq.bpm=body.bpm||seq.bpm;seq.swing=body.swing||0;if(body.bars)seq.bars=body.bars}
+ seq.p16=true;demoMsg=false;kitName=k.name;saveSeq()}
+$('ktMine').onclick=async e=>{const w=e.target.closest('.mk');if(!w)return;const id=w.dataset.id,k=myKits.find(x=>x.id===id);if(!k)return;
+ if(e.target.closest('.mkR')){rnEdit(w.querySelector('.row2'),k.name,async v=>{k.name=v;await putA('mykits',myKits);mkRender()},mkRender);return}
+ if(e.target.closest('.mkD')){const b=e.target.closest('.mkD');if(b.textContent!=='TAP AGAIN'){b.textContent='TAP AGAIN';setTimeout(()=>{if(b.isConnected)b.textContent='DELETE'},2500);return}
+  await delA('mykit:'+id);myKits=myKits.filter(x=>x!==k);await putA('mykits',myKits);mkRender();msg('KIT DELETED');return}
+ if(e.target.closest('.mkL')){unlock();if(playing)stop();$('kt').hidden=true;msg('LOADING KIT…',true);await new Promise(r=>setTimeout(r,40));
+  try{await mkLoad(id)}catch(err){msg('KIT LOAD FAILED');return}updPads();ui();drawTL();msg(k.name.toUpperCase()+' → GROUP '+GL[grp])}};
 /* ---------- stems (AI source separation, MDX-Net, runs on device) ---------- */
 const STEMS=[['drums','DRUMS',4096,1.05,'kick snare hats'],['bass','BASS',16384,1.04,'bass line'],['vocals','VOCALS',8192,1.06,'voice'],['other','MELODY',8192,1.04,'horns keys strings']];
 const stOff=new Set(),stBuf={};let stBusy=false,ortP=null;
