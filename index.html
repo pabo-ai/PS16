@@ -129,9 +129,9 @@ body{background:#121110}
 .pad.hit{background:var(--grain),radial-gradient(130% 100% at 35% 22%,#fff,#f3e3de 60%,#e2c9c2);box-shadow:0 0 0 3px #9d978b,0 0 0 4px rgba(0,0,0,.28),0 0 0 6px rgba(255,255,255,.28),0 1px 0 3px #8a8478,0 2px 4px 3px rgba(0,0,0,.25),inset 0 0 24px rgba(230,50,40,.4),inset 0 2px 1px #fff}
 .pad .led{box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
 .pad.selp{outline:3px solid #e8a23a;outline-offset:-5px}
-#ip{display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#ip{display:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .lbl{display:flex;align-items:center;justify-content:center;cursor:pointer}.lbl input{position:absolute;width:1px;height:1px;opacity:0}
-#ip .tb{font-size:12px;padding:0 2px}
+#ip .tb{font-size:11px;padding:0 2px}
 .lcd .eo{display:none}
 body.ei .lcd .eo{display:flex}body.ei #lcdW{display:block}
 body.ei .lcd .r:not(.eo),body.ei #tl,body.ei .tp{display:none}
@@ -151,6 +151,15 @@ body.ei #ip{display:grid}
 }
 @media(orientation:landscape) and (max-height:540px){.lcd .wv{height:96px}body.ei #ip{grid-column:1}}
 .bx{display:flex;gap:5px;flex:none}
+#scrP{display:none;flex-direction:column;gap:8px;min-height:0}
+body.scr #scrP{display:flex;flex:1 1 auto}
+body.scr #ip,body.scr #grps,body.scr #pads{display:none!important}
+body.scr #app>.lcd{flex:0 0 auto;height:30%}
+#scrBar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;flex:none}
+#scrBar .tb{font-size:12px;height:44px}
+#scrBar .tb.on{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
+#scrBar #sCut.held{background:linear-gradient(#e2574c,#b8281e);color:#fff}
+#vin{flex:1 1 auto;min-height:120px;width:100%;border-radius:10px;touch-action:none;background:#2a2926;box-shadow:inset 0 2px 10px rgba(0,0,0,.5)}
 #stG{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #stG .tb{height:84px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #stG .tb small{font:600 11px/1 "Archivo Narrow",sans-serif;opacity:.8;letter-spacing:.04em}
@@ -268,9 +277,13 @@ body.mix .pad{cursor:ns-resize}
   <button class="tb nl kp" id="kPads">16 PADS</button>
  </div>
  <div id="ip">
-  <button class="tb nl" id="iS">START</button><button class="tb nl" id="iE">END</button><button class="tb nl" id="iL" aria-label="Nudge left">◀</button><button class="tb nl" id="iR" aria-label="Nudge right">▶</button><button class="tb light nl" id="iPrev">▶ PLAY</button>
-  <button class="tb nl" id="iOut">ZOOM −</button><button class="tb nl" id="iIn">ZOOM +</button><button class="tb nl" id="iFit">ZOOM ALL</button><button class="tb nl" id="iStem">STEMS</button><button class="tb nl" id="iSlice">SLICE</button>
-  <label class="tb nl lbl" id="iLoad">LOAD<input type="file" id="iFile" accept="video/*,audio/*"></label><button class="tb nl" id="iMic">RECORD</button><button class="tb nl" id="iAuto">AUTO START</button><button class="tb nl" id="iMore">MORE</button><button class="tb light nl" id="iDone">DONE</button>
+  <button class="tb nl" id="iS">START</button><button class="tb nl" id="iE">END</button><button class="tb nl" id="iL" aria-label="Nudge left">◀</button><button class="tb nl" id="iR" aria-label="Nudge right">▶</button><button class="tb light nl" id="iPrev">▶ PLAY</button><button class="tb nl" id="iScr">SCRATCH</button>
+  <button class="tb nl" id="iOut">ZOOM −</button><button class="tb nl" id="iIn">ZOOM +</button><button class="tb nl" id="iFit">ZOOM ALL</button><button class="tb nl" id="iStem">STEMS</button><button class="tb nl" id="iSlice">SLICE</button><button class="tb nl" id="iAuto">AUTO START</button>
+  <label class="tb nl lbl" id="iLoad">LOAD<input type="file" id="iFile" accept="video/*,audio/*"></label><button class="tb nl" id="iMic">RECORD</button><button class="tb nl" id="iMore">MORE</button><button class="tb light nl" id="iDone" style="grid-column:span 3">DONE</button>
+ </div>
+ <div id="scrP" aria-label="Scratch">
+  <div id="scrBar"><button class="tb nl" id="sCue">CUE</button><button class="tb nl on" id="sMot">MOTOR ON</button><button class="tb nl" id="sCut">CUT</button><button class="tb light nl" id="sDone">DONE</button></div>
+  <canvas id="vin" aria-label="Vinyl record. Drag up or down to scratch"></canvas>
  </div>
  <div id="grps" role="group" aria-label="Groups"><button class="tb" id="bShift">SHIFT</button><button class="tb" id="bCopy">COPY</button></div>
  <div id="pads"></div>
@@ -957,7 +970,7 @@ function toSheet(){$('ed').querySelector('.tm').before(wv);$('ed').hidden=false;
 function toLcd(){$('lcdW').appendChild(wv);drawW()}
 function openEd(i){loadEd(i);toSheet()}
 function openIn(i){if(mixOn){mixOn=false;ui()}loadEd(i);ein=true;document.body.classList.add('ei');fitPads();toLcd();if(!pads[i])$('msg').textContent='EMPTY PAD · LOAD OR RECORD'}
-function closeEd(){if(mrec)mrec.stop();ein=false;document.body.classList.remove('ei');$('ed').hidden=true;$('ed').querySelector('.tm').before(wv);updPads();ui()}
+function closeEd(){if(scrOn)scrExit();if(mrec)mrec.stop();ein=false;document.body.classList.remove('ei');$('ed').hidden=true;$('ed').querySelector('.tm').before(wv);updPads();ui()}
 $('edDone').onclick=()=>{if(ein){$('ed').hidden=true;toLcd();syncKnobs();updPads()}else closeEd()};
 $('iDone').onclick=closeEd;$('iMore').onclick=toSheet;
 [['iS','mS'],['iE','mE'],['iL','nL'],['iR','nR'],['iOut','zOut'],['iIn','zIn'],['iFit','zFit'],['iPrev','prev'],['iMic','micB']].forEach(([a,b])=>$(a).onclick=()=>$(b).click());
@@ -967,7 +980,7 @@ new MutationObserver(()=>{$('iMsg').textContent=$('msg').textContent||'TAP PAD =
 $('edMove').onclick=()=>{closeEd();edit=true;ui()};
 function syncKnobs(){const p=pads[cur];const en=p?Math.round(p.enh*100):0,tu=p?p.tune:0,vo=p?Math.round(p.vol*100):85;
  $('enh').value=en;$('enhV').textContent=en;$('tune').value=tu;$('tuneV').textContent=(tu>0?'+':'')+tu;$('vol').value=vo;$('volV').textContent=vo;
- ['enh','tune','vol','prev','nm','zOut','zIn','zFit','zSel','mS','mE','nL','nR','edClr','mOne','mHold','nOn','nOff','iS','iE','iL','iR','iPrev','iOut','iIn','iFit','iStem','iSlice','iAuto','aS'].forEach(id=>$(id).disabled=!p);times();syncMode();iTitle()}
+ ['enh','tune','vol','prev','nm','zOut','zIn','zFit','zSel','mS','mE','nL','nR','edClr','mOne','mHold','nOn','nOff','iS','iE','iL','iR','iPrev','iOut','iIn','iFit','iStem','iSlice','iScr','iAuto','aS'].forEach(id=>$(id).disabled=!p);times();syncMode();iTitle()}
 function syncMode(){const p=pads[cur];$('mOne').classList.toggle('sel',!!p&&p.mode!=='hold');$('mHold').classList.toggle('sel',!!p&&p.mode==='hold');$('nOn').classList.toggle('sel',!!p&&p.norm!==false);$('nOff').classList.toggle('sel',!!p&&p.norm===false)}
 const setMode=m=>{const p=pads[cur];if(!p)return;p.mode=m;syncMode();savePad(cur)};
 function times(){const p=pads[cur];$('iTm').textContent=p?'S '+p.s.toFixed(2)+' E '+p.e.toFixed(2):'';$('tS').textContent='S '+(p?p.s.toFixed(3):'0.000');$('tE').textContent='E '+(p?p.e.toFixed(3):'0.000');$('tL').textContent=(p?(p.e-p.s).toFixed(3):'0.000')+' s'}
@@ -1030,7 +1043,7 @@ const X=e=>e.clientX-wv.getBoundingClientRect().left-wv.clientLeft;
 const xToT=x=>view.a+x/wv.clientWidth*(view.b-view.a);
 const tToX=t=>(t-view.a)/(view.b-view.a)*wv.clientWidth;
 const ptrs=new Map();let drag=null;
-wv.addEventListener('pointerdown',e=>{
+wv.addEventListener('pointerdown',e=>{if(scrOn)return;
  const p=pads[cur];if(!p)return;e.preventDefault();try{wv.setPointerCapture(e.pointerId)}catch(_){}
  ptrs.set(e.pointerId,X(e));
  if(ptrs.size===2){const[x1,x2]=[...ptrs.values()],mx=(x1+x2)/2;drag={m:'pinch',d0:Math.abs(x1-x2)||1,span0:view.b-view.a,tm:xToT(mx)};return}
@@ -1058,7 +1071,7 @@ const up=e=>{
 wv.addEventListener('pointerup',up);wv.addEventListener('pointercancel',up);
 let phWas=false;
 function playPos(){const p=pads[cur],v=voices[cur];if(!p||!p.proc||!v)return null;const now=ctx.currentTime;if(now<v.t||(v.end&&now>v.end))return null;const el=(now-v.t)*v.rate;return el<p.proc.duration?el:null}
-function drawW(){
+function drawW(){if(scrOn){drawScrW();return}
  const[g,w,h]=fit(wv);g.clearRect(0,0,w,h);if(!w)return;
  const ink='#1f2a17',p=pads[cur];
  g.font='18px VT323, ui-monospace, monospace';
@@ -1259,6 +1272,81 @@ function drawSl(){const c=$('slW'),[g,w,h]=fit(c);g.clearRect(0,0,w,h);const p=p
   if(mx>=mn)g.fillRect(x,mid-mx*amp,1,Math.max(1,(mx-mn)*amp))}
  g.font='16px VT323, monospace';g.textAlign='left';
  slCur.forEach(([s0],k)=>{const x=(s0-a)/sp*w;g.fillStyle='#c0261d';g.fillRect(Math.round(x),0,2,h);g.fillText(String(k+1),x+4,14)})}
+/* ---------- scratch (vinyl) ---------- */
+let scrOn=false,scrNode=null,scrCut=null,scrMode=null,scrPos=0,scrTgt=0,scrDrag=null,scrMotor=true,scrPad=-1,scrDisc=null,scrSR=1,scrSp=null;
+const RPM_T=1.8; // one turn at 33 1/3 rpm, seconds
+function scrRun(s,oL,oR){const L=s.L;if(!L){oL.fill(0);if(oR)oR.fill(0);return}const R=s.R||L,n=oL.length,len=L.length;
+ for(let i=0;i<n;i++){
+  if(s.drag){const np=s.pos+(s.tgt-s.pos)*s.a;s.vel=np-s.pos;s.pos=np}
+  else{const w=s.motor?s.rr:0;s.vel+=(w-s.vel)*(s.motor?s.up:s.dn);s.pos+=s.vel;s.tgt=s.pos}
+  const p=s.pos;let l=0,r=0;if(p>=0&&p<len-1){const k=p|0,f=p-k;l=L[k]+(L[k+1]-L[k])*f;r=R[k]+(R[k+1]-R[k])*f}
+  oL[i]=l;if(oR)oR[i]=r}}
+function scrState(sr){return{L:null,R:null,pos:0,tgt:0,vel:0,drag:false,motor:true,rr:1,a:1-Math.exp(-1/(sr*.012)),up:1-Math.exp(-1/(sr*.08)),dn:1-Math.exp(-1/(sr*.35))}}
+async function scrMakeNode(){
+ const out=ctx.createGain();out.gain.value=1;
+ try{if(!ctx.audioWorklet)throw 0;
+  const src=scrRun.toString()+'\n'+scrState.toString()+`
+class P extends AudioWorkletProcessor{constructor(){super();this.s=scrState(sampleRate);this.n=0;this.port.onmessage=e=>{const d=e.data,s=this.s;if(d.L){s.L=d.L;s.R=d.R;s.rr=d.rr}if(d.seek!=null){s.pos=s.tgt=d.seek;s.vel=0}if(d.tgt!=null)s.tgt=d.tgt;if(d.drag!=null)s.drag=d.drag;if(d.motor!=null)s.motor=d.motor}}
+process(i,o){const a=o[0];scrRun(this.s,a[0],a[1]);if(++this.n%5===0)this.port.postMessage(this.s.pos);return true}}
+registerProcessor('ps-scr',P);`;
+  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));await ctx.audioWorklet.addModule(url);
+  const n=new AudioWorkletNode(ctx,'ps-scr',{numberOfInputs:0,outputChannelCount:[2]});n.port.onmessage=e=>{scrPos=e.data};n.connect(out);
+  scrMode={send:d=>n.port.postMessage(d),node:n};
+ }catch(e){
+  const st=scrState(ctx.sampleRate),n=ctx.createScriptProcessor(512,0,2);
+  n.onaudioprocess=ev=>{const b=ev.outputBuffer;scrRun(st,b.getChannelData(0),b.getChannelData(1));scrPos=st.pos};n.connect(out);
+  scrMode={send:d=>{if(d.L){st.L=d.L;st.R=d.R;st.rr=d.rr}if(d.seek!=null){st.pos=st.tgt=d.seek;st.vel=0}if(d.tgt!=null)st.tgt=d.tgt;if(d.drag!=null)st.drag=d.drag;if(d.motor!=null)st.motor=d.motor},node:n};
+ }
+ scrNode=out;return out}
+async function scrEnter(){const p=pads[cur];if(!p||!p.proc){msg('LOAD A SOUND FIRST');return}unlock();
+ if(!scrMode)await scrMakeNode();
+ scrNode.disconnect();scrNode.connect(gNode(cur>>4));scrNode.gain.value=p.vol;
+ const b=p.proc,L=b.getChannelData(0).slice(),R=b.numberOfChannels>1?b.getChannelData(1).slice():null;
+ scrSR=ctx.sampleRate;scrPad=cur;scrMotor=false;scrMode.send({L,R,rr:b.sampleRate/ctx.sampleRate,seek:0,drag:false,motor:false});scrPos=scrTgt=0;
+ scrOn=true;document.body.classList.add('scr');$('sMot').classList.toggle('on',scrMotor);$('sMot').textContent=scrMotor?'MOTOR ON':'MOTOR OFF';
+ $('iT').textContent=pname(cur)+' '+p.name;$('iMsg').textContent='DRAG THE RECORD UP / DOWN';
+ scrDisc=null;requestAnimationFrame(scrFrame)}
+function scrExit(){if(!scrOn)return;scrOn=false;document.body.classList.remove('scr');if(scrMode)scrMode.send({drag:false,motor:false,seek:-1e9});scrDrag=null;iTitle();$('iMsg').textContent='TAP PAD = EDIT IT';fitPads();drawW()}
+function scrBuildDisc(R,dpr){const D=Math.ceil(2*R),c=document.createElement('canvas');c.width=c.height=D;const g=c.getContext('2d'),o=D/2;
+ g.fillStyle='#0c0c0d';g.beginPath();g.arc(o,o,R,0,7);g.fill();
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let r=R*.36;r<R*.985;r+=1.3*dpr){const gap=[.52,.63,.76,.88].some(x=>Math.abs(r/R-x)<.006);g.strokeStyle=gap?'rgba(0,0,0,.9)':'rgba(255,255,255,'+(.025+rnd()*.05).toFixed(3)+')';g.lineWidth=.6*dpr;g.beginPath();g.arc(o,o,r,0,7);g.stroke()}
+ g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2*dpr;g.beginPath();g.arc(o,o,R*.985,0,7);g.stroke();
+ for(let k=0;k<260;k++){const a=rnd()*6.283,r=R*(.37+rnd()*.6);g.fillStyle='rgba(255,255,255,'+(.08+rnd()*.25).toFixed(2)+')';g.fillRect(o+Math.cos(a)*r,o+Math.sin(a)*r,dpr*(.6+rnd()),dpr*(.6+rnd()))}
+ const lr=R*.33,lg=g.createRadialGradient(o,o,lr*.1,o,o,lr);lg.addColorStop(0,'#e0533f');lg.addColorStop(1,'#b8301f');g.fillStyle=lg;g.beginPath();g.arc(o,o,lr,0,7);g.fill();
+ g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1.5*dpr;g.beginPath();g.arc(o,o,lr*.72,0,7);g.stroke();
+ g.fillStyle='#f4efe6';g.textAlign='center';g.textBaseline='middle';g.font='800 '+Math.round(lr*.22)+'px "Archivo Narrow",Arial,sans-serif';g.fillText('PS-16',o+lr*.5,o-lr*.18);
+ g.font='700 '+Math.round(lr*.09)+'px Arial,sans-serif';g.fillText('33 ⅓ RPM · SIDE A',o+lr*.5,o+lr*.22);
+ g.fillStyle='#d9d4c8';g.beginPath();g.arc(o,o,lr*.06,0,7);g.fill();
+ g.fillStyle='#f6f3ec';g.save();g.translate(o,o);g.fillRect(R*.4,-R*.012,R*.26,R*.024);g.restore();
+ return c}
+function scrFrame(){if(!scrOn)return;const c=$('vin'),[g,w,h]=fit(c);const dpr=window.devicePixelRatio||1;
+ const R=Math.max(w*1.02,h*.62),cx=w-8-R,cy=h/2;if(!scrDisc||scrDisc.R!==R){scrDisc=scrBuildDisc(R*dpr,dpr);scrDisc.R=R}
+ const pos=scrDrag?scrTgt:scrPos,ang=pos/scrSR/RPM_T*2*Math.PI;
+ g.fillStyle='#2a2926';g.fillRect(0,0,w,h);
+ g.save();g.translate(cx,cy);g.rotate(ang);g.drawImage(scrDisc,-R,-R,2*R,2*R);g.restore();
+ if(g.createConicGradient){if(!scrSp||scrSp.R!==R||scrSp.cx!==cx){const cg=g.createConicGradient(0,cx,cy);[[0,0],[.93,0],[.965,.09],[1,0]].forEach(([o,a])=>cg.addColorStop(o,'rgba(255,255,255,'+a+')'));
+  const cg2=g.createConicGradient(0,cx,cy);[[0,0],[.025,.07],[.06,0],[1,0]].forEach(([o,a])=>cg2.addColorStop(o,'rgba(255,255,255,'+a+')'));scrSp={R,cx,g1:cg,g2:cg2}}
+  g.save();g.beginPath();g.arc(cx,cy,R*.98,0,7);g.arc(cx,cy,R*.34,0,7,true);g.fillStyle=scrSp.g1;g.fill('evenodd');g.fillStyle=scrSp.g2;g.fill('evenodd');g.restore()}
+ g.fillStyle='#e8a23a';g.fillRect(w-7,cy-1.5,7,3);
+ drawScrW();requestAnimationFrame(scrFrame)}
+function drawScrW(){const p=pads[scrPad];const[g,w,h]=fit(wv);g.clearRect(0,0,w,h);if(!w||!p||!p.proc)return;const d=p.proc.getChannelData(0),sr=p.proc.sampleRate;
+ const pos=(scrDrag?scrTgt:scrPos)*(sr/ctx.sampleRate),span=sr*2.4,a=pos-span/2,step=span/w,ink='#1f2a17',mid=h/2;let pk=1e-6;for(let i=0;i<d.length;i+=64)pk=Math.max(pk,Math.abs(d[i]));
+ g.fillStyle=ink;for(let x=0;x<w;x++){const i0=Math.floor(a+x*step),i1=Math.floor(a+(x+1)*step);if(i1<0||i0>=d.length)continue;let m=0;for(let i=Math.max(0,i0);i<Math.min(d.length,i1);i+=4){const v=Math.abs(d[i]);if(v>m)m=v}const y=m/pk*(h/2-6);g.fillRect(x,mid-y,1,Math.max(1,2*y))}
+ if(a<0){g.fillStyle='#c53a2c';g.fillRect(-a/step,4,2,h-8)}
+ g.fillStyle='#c53a2c';g.fillRect(w/2-1,0,3,h);
+ const t=Math.max(0,pos/sr);$('iTm').textContent=t.toFixed(2)+'s'}
+{const c=$('vin');let la=0;
+ const ang=e=>{const r=c.getBoundingClientRect(),w=c.clientWidth,h=c.clientHeight,R=Math.max(w*1.02,h*.62),cx=w-8-R,cy=h/2;return Math.atan2(e.clientY-r.top-cy,e.clientX-r.left-cx)};
+ c.addEventListener('pointerdown',e=>{if(!scrOn)return;e.preventDefault();unlock();try{c.setPointerCapture(e.pointerId)}catch(_){}scrDrag={id:e.pointerId};la=ang(e);scrTgt=scrPos;scrMode.send({tgt:scrTgt,drag:true})});
+ c.addEventListener('pointermove',e=>{if(!scrDrag||scrDrag.id!==e.pointerId)return;const a=ang(e);let d=a-la;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;la=a;
+  scrTgt+=d/(2*Math.PI)*RPM_T*scrSR;scrMode.send({tgt:scrTgt})});
+ const up=e=>{if(!scrDrag||scrDrag.id!==e.pointerId)return;scrDrag=null;scrMode.send({drag:false,motor:scrMotor})};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
+$('iScr').onclick=scrEnter;$('sDone').onclick=()=>{scrExit()};
+$('sCue').onclick=()=>{scrMode&&scrMode.send({seek:0});scrPos=scrTgt=0};
+$('sMot').onclick=()=>{scrMotor=!scrMotor;$('sMot').classList.toggle('on',scrMotor);$('sMot').textContent=scrMotor?'MOTOR ON':'MOTOR OFF';if(!scrDrag)scrMode&&scrMode.send({motor:scrMotor})};
+{const b=$('sCut');const dn=e=>{e.preventDefault();b.classList.add('held');if(scrNode)scrNode.gain.setTargetAtTime(0,ctx.currentTime,.003)},upc=()=>{b.classList.remove('held');const p=pads[scrPad];if(scrNode)scrNode.gain.setTargetAtTime(p?p.vol:1,ctx.currentTime,.003)};
+ b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',upc);b.addEventListener('pointercancel',upc);b.addEventListener('pointerleave',upc)}
 /* ---------- stems (AI source separation, MDX-Net, runs on device) ---------- */
 const STEMS=[['drums','DRUMS',4096,1.05,'kick snare hats'],['bass','BASS',16384,1.04,'bass line'],['vocals','VOCALS',8192,1.06,'voice'],['other','MELODY',8192,1.04,'horns keys strings']];
 const stOff=new Set(),stBuf={};let stBusy=false,ortP=null;
