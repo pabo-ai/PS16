@@ -150,16 +150,25 @@ body.ei #ip{display:grid}
  #pads:not(.p16) .pn{left:9px;top:7px}#pads:not(.p16) .nm{left:9px;right:9px;bottom:7px;font-size:13px}#pads:not(.p16) .led{right:9px;top:9px}
 }
 @media(orientation:landscape) and (max-height:540px){.lcd .wv{height:96px}body.ei #ip{grid-column:1}}
- #pk{display:none;position:fixed;inset:0;z-index:7;flex-direction:column;gap:6px;background:linear-gradient(#d4cfc3,#c0baad 55%,#b0aa9d);
-  padding:calc(env(safe-area-inset-top,0px) + 6px) max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 6px) max(10px,env(safe-area-inset-left,0px))}
+ #pk{display:none;position:fixed;inset:0;z-index:7;flex-direction:column;gap:8px;background:linear-gradient(#d4cfc3,#c0baad 55%,#b0aa9d);
+  padding:max(8px,calc(env(safe-area-inset-top,0px) + 6px)) max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 6px) max(10px,env(safe-area-inset-left,0px))}
  body.pkon #pk{display:flex}
+ @media(min-height:600px){#pk{padding-top:max(30px,calc(env(safe-area-inset-top,0px) + 10px))}}
  #pkTop{display:flex;gap:6px;height:46px;flex:none}
+ .pkC{display:contents}
+ body.pkTall #pkTop{height:auto;flex:1 1 auto;gap:10px;min-height:0}
+ body.pkTall .pkC{display:grid;gap:10px;align-content:center;grid-auto-rows:minmax(0,84px)}
+ body.pkTall #pkC1{grid-template-columns:120px}body.pkTall #pkC2{grid-template-columns:repeat(2,120px)}
+ body.pkTall #pkTop .tb{height:auto;font-size:17px}
+ body.pkTall #pkLcd{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;align-items:center;justify-items:start;padding:12px 18px;border-width:7px;font-size:clamp(22px,3.2vh,34px)}
+ body.pkTall #pkNote{justify-self:center;font-size:clamp(60px,15vh,150px)}
+ body.pkTall #pkInfo{justify-self:end}
  #pkTop .tb{flex:0 0 auto;padding:0 12px;font-size:13px}
  #pkRec.on{background:linear-gradient(#ff6a5c,#c1271c)}#pkPlay.on,#pkSus.on{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
  #pkLcd{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--lcd);color:var(--li);border:5px solid var(--dk);border-radius:7px;padding:0 10px;font:20px/1 VT323,ui-monospace,monospace;white-space:nowrap;overflow:hidden}
  #pkLcd span{overflow:hidden;text-overflow:ellipsis}#pkInfo{text-align:right}#pkNote{font:34px/1 VT323,ui-monospace,monospace}
  #pkMap{flex:none;height:24px;width:100%;border-radius:5px;touch-action:none;background:#1b1a18}
- #pkKeys{flex:1 1 auto;position:relative;overflow:hidden;touch-action:none;border-radius:8px;background:#1b1a18;box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
+ #pkKeys{flex:0 0 auto;position:relative;overflow:hidden;touch-action:none;border-radius:8px;background:#1b1a18;box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
  #pkIn{position:absolute;left:0;top:4px;bottom:0;will-change:transform}
  .wk{position:absolute;top:0;bottom:0;background:linear-gradient(#fdfcf8,#ebe7de 85%,#d9d4c9);border-left:1px solid #8e897e;border-radius:0 0 7px 7px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
  .wk.out{background:linear-gradient(#e9e6df,#d6d2c8 85%,#c6c1b6)}
@@ -348,9 +357,9 @@ body.mix .pad{cursor:ns-resize}
 
 <section id="pk" aria-label="Piano keyboard">
  <div id="pkTop">
-  <button class="tb rec" id="pkRec">REC</button><button class="tb" id="pkPlay">PLAY</button>
+  <div class="pkC" id="pkC1"><button class="tb rec" id="pkRec">REC</button><button class="tb" id="pkPlay">PLAY</button></div>
   <div id="pkLcd"><span id="pkSnd">A01</span><b id="pkNote">—</b><span id="pkInfo"></span></div>
-  <button class="tb nl" id="pkL" aria-label="Octave down">◀ OCT</button><button class="tb nl" id="pkR" aria-label="Octave up">OCT ▶</button><button class="tb nl" id="pkSus">SUSTAIN</button><button class="tb light nl" id="pkX">PADS</button>
+  <div class="pkC" id="pkC2"><button class="tb nl" id="pkL" aria-label="Octave down">◀ OCT</button><button class="tb nl" id="pkR" aria-label="Octave up">OCT ▶</button><button class="tb nl" id="pkSus">SUSTAIN</button><button class="tb light nl" id="pkX">PADS</button></div>
  </div>
  <canvas id="pkMap" aria-label="Keyboard range. Drag to move the keyboard"></canvas>
  <div id="pkKeys"><div id="pkIn"></div></div>
@@ -1532,7 +1541,11 @@ function pkSync(){const on=!!keys&&matchMedia('(orientation: landscape)').matche
 function pkInfo(){const sp=pads[kSrc];$('pkSnd').textContent=pname(kSrc)+' '+(sp?sp.name:'EMPTY');$('pkNote').textContent=pkLast;
  $('pkInfo').textContent=(playing?$('lPos').textContent+' · ':'')+NOTES[seq.kr||0]+' '+SCALES[seq.ks??2][0]}
 function pkInScale(m){const sc=SCALES[seq.ks??2][1];if(!sc)return true;return sc.includes((((m-48)-(seq.kr||0))%12+12)%12)}
-function pkLayout(){const box=$('pkKeys'),W=box.clientWidth;if(!W)return;pkVis=Math.max(9,Math.min(24,Math.round(W/58)));pkKW=W/pkVis;
+function pkLayout(){const box=$('pkKeys'),pk=$('pk'),W=box.clientWidth;if(!W)return;
+ const cs=getComputedStyle(pk),H=pk.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),gap=parseFloat(cs.rowGap)||8,mapH=$('pkMap').offsetHeight||24;
+ const want=Math.max(52,Math.min(96,H*.55/6.2));pkVis=Math.max(9,Math.min(26,Math.round(W/want)));pkKW=W/pkVis;
+ const avail=H-mapH-2*gap-46,kh=Math.max(120,Math.min(avail,pkKW*6.2));box.style.height=kh+'px';
+ document.body.classList.toggle('pkTall',H-kh-mapH-2*gap>=120);
  if(pkStart==null){pkStart=PK_W.indexOf(48+12*(seq.ko||0));if(pkStart<0)pkStart=14}
  const inn=$('pkIn');inn.innerHTML='';inn.style.width=PK_W.length*pkKW+'px';
  PK_W.forEach((m,wi)=>{const k=document.createElement('div');k.className='wk'+(pkInScale(m)?'':' out')+(((m-48-(seq.kr||0))%12+12)%12===0?' root':'');k.dataset.m=m;k.style.left=wi*pkKW+'px';k.style.width=pkKW+'px';
