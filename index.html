@@ -885,7 +885,7 @@ $('bMix').onclick=()=>{unlock();mixOn=!mixOn;if(mixOn){if(ein)closeEd();keys=fal
 $('bKit').onclick=()=>{$('ktG').textContent=GL[grp];$('kt').hidden=false};
 $('ktX').onclick=()=>{$('kt').hidden=true};
 let PACKS=null;
-async function getPacks(){if(PACKS)return PACKS;const r=await fetch('packs/packs.json');if(!r.ok)throw new Error('packs');PACKS=await r.json();return PACKS}
+async function getPacks(){if(PACKS)return PACKS;const r=await fetch('packs/packs.json',{cache:'no-cache'});if(!r.ok)throw new Error('packs');PACKS=await r.json();return PACKS}
 async function loadPack(pk,first){
  let done=0;const n=pk.pads.length;msg('LOADING 0/'+n,true);
  const bufs=await Promise.all(pk.pads.map(async pd=>{const r=await fetch('packs/'+pd.f);if(!r.ok)throw new Error(pd.f);const ab=await r.arrayBuffer();
