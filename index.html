@@ -151,8 +151,8 @@ body.ei #ip{display:grid}
 }
 @media(orientation:landscape) and (max-height:540px){.lcd .wv{height:96px}body.ei #ip{grid-column:1}}
 .bx{display:flex;gap:5px;flex:0 1 auto;min-width:0;margin-left:auto}.bx .tb{min-width:0;flex:0 1 auto;white-space:nowrap}
-.brand b{display:flex;flex-direction:column;line-height:1}
-.brand b span{display:block;font:800 8px/1.05 "Archivo Narrow",Arial,sans-serif;letter-spacing:.1em;margin-top:2px;color:#5a564d;white-space:nowrap}
+.brand b{white-space:nowrap;line-height:1.1}
+@media(max-width:560px){.brand{flex-wrap:wrap;row-gap:6px}#app .brand>b{flex:0 0 100%}.bx{flex:1 1 100%}.bx .tb{flex:1 1 auto}body.rq .bx{flex:0 0 auto}body.ei .brand{row-gap:0}}
 #rateQ{display:none;flex:1 1 auto;align-self:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0}
 body.rq #rateQ{display:grid}body.rq #bStep,body.rq #bRate,body.rq #bMix,body.rq #bKit{display:none}
 #rateQ .tb{font:700 15px "Archivo Narrow",sans-serif;padding:0;height:auto;align-self:stretch}
@@ -251,7 +251,7 @@ body.mix .pad{cursor:ns-resize}
 </head>
 <body>
 <div id="app">
- <div class="brand"><b>PS-16<span>POCKET<br>SAMPLER</span></b><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">STEP</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
+ <div class="brand"><b>PS-16 Pocket Sampler</b><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">STEP</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
  <div class="lcd" aria-live="polite">
   <div class="r"><span id="lPos">BAR 1.1.1</span><span id="lBpm">090 BPM</span></div>
   <canvas id="tl" aria-label="Sequence timeline"></canvas>
