@@ -76,8 +76,8 @@ body.erase .pad{outline:2px solid #e09a2a;outline-offset:-7px}
  .pad{grid-row:var(--lr);grid-column:var(--lc)}
  #tl{height:30px}
 }
-#ed,#kt,#sq,#qz,#mt,#sl,#st{position:fixed;inset:0;z-index:5;background:linear-gradient(var(--ch),var(--ch2));overflow:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px))}
-#ed .in,#kt .in,#sq .in,#qz .in,#mt .in,#sl .in,#st .in{max-width:680px;margin:0 auto;display:grid;gap:12px}
+#ed,#kt,#sq,#qz,#mt,#sl,#st,#mc{position:fixed;inset:0;z-index:5;background:linear-gradient(var(--ch),var(--ch2));overflow:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px))}
+#ed .in,#kt .in,#sq .in,#qz .in,#mt .in,#sl .in,#st .in,#mc .in{max-width:680px;margin:0 auto;display:grid;gap:12px}
 .eh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .eh h2{margin:0;font-size:24px;line-height:1.05}
 .eh .tb{padding:0 18px}
@@ -111,7 +111,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 :root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 :root{--grain:none}
 body{background:#121110}
-#app,#ed,#kt,#sq,#qz,#mt,#sl,#st{background:var(--grain),radial-gradient(130% 70% at 15% 0%,rgba(255,255,255,.38),transparent 60%),linear-gradient(#d4cfc3,#c0baad 55%,#b0aa9d)}
+#app,#ed,#kt,#sq,#qz,#mt,#sl,#st,#mc{background:var(--grain),radial-gradient(130% 70% at 15% 0%,rgba(255,255,255,.38),transparent 60%),linear-gradient(#d4cfc3,#c0baad 55%,#b0aa9d)}
 #app{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.18),inset 2px 0 0 rgba(255,255,255,.25),inset -2px 0 0 rgba(0,0,0,.1)}
 @media(min-width:600px) and (min-height:700px){#app{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.18),0 30px 60px rgba(0,0,0,.6),0 0 0 1px #000}}
 .brand b{color:#2b2925;text-shadow:0 1px 0 rgba(255,255,255,.6)}
@@ -169,6 +169,15 @@ body.scr #app>.lcd{flex:0 0 auto;height:30%}
 #scrBar .tb.on{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
 #scrBar #sCut.held{background:linear-gradient(#e2574c,#b8281e);color:#fff}
 #vin{flex:1 1 auto;min-height:120px;width:100%;border-radius:10px;touch-action:none;background:#2a2926;box-shadow:inset 0 2px 10px rgba(0,0,0,.5)}
+ #mcL{display:grid;gap:8px}
+#mcL .tb{height:52px;font-size:15px;text-align:left;padding:0 14px;display:flex;align-items:center;justify-content:space-between}
+#mcL .tb small{font:600 11px "Archivo Narrow",sans-serif;opacity:.75}
+#mcL .tb.sel{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
+#mcL .tb span{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#mcL .tb:not(.sel){color:#f2efe9}
+#mcEn.sel{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
+#mcM{height:22px;background:#1f2a17;border:5px solid var(--dk);border-radius:7px;position:relative;overflow:hidden}
+#mcMf{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#7fd36a 0,#7fd36a 70%,#e8c33a 85%,#e2574c 100%)}
+#mcGo{height:64px;font-size:20px}
 #stG{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #stG .tb{height:84px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #stG .tb small{font:600 11px/1 "Archivo Narrow",sans-serif;opacity:.8;letter-spacing:.04em}
@@ -358,6 +367,16 @@ body.mix .pad{cursor:ns-resize}
   <div class="ab"><b>Put slices on</b><div class="chips" id="slTo" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="tb nl" data-v="new">NEXT EMPTY GROUP</button><button class="tb nl" data-v="this">THIS GROUP</button></div><span>THIS GROUP overwrites its pads from pad 1 on. Beat slicing uses the current BPM.</span></div>
   <button class="tb rec nl" id="slGo" style="height:54px;font-size:17px">SLICE TO PADS</button>
   <p class="hint">Only the part between S and E is cut. Every slice lands on its own pad with its own start and end, so you can still fine-tune each one in SAMPLING.</p>
+ </div>
+</section>
+<section id="mc" hidden aria-label="Record">
+ <div class="in">
+  <div class="eh"><h2>Record to <span id="mcSrc">A01</span></h2><button class="tb light nl" id="mcX">CLOSE</button></div>
+  <div class="ab"><b>Microphone</b><div id="mcL"></div><span id="mcHint">Plug in or connect your mic (DJI, AirPods, USB) and it shows up here. Tap one to use it.</span></div>
+  <div class="ab"><b>Level</b><div id="mcM"><div id="mcMf"></div></div><span>Speak or play: the bar should move. Keep it out of the red.</span></div>
+  <div class="row"><button class="tb nl" id="mcEn">ENHANCE ON</button><button class="tb nl" id="mcRf">REFRESH LIST</button></div>
+  <p class="hint" id="mcMsg">Recording goes onto this pad. Set start and end afterwards.</p>
+  <button class="tb rec nl" id="mcGo">● RECORD</button>
  </div>
 </section>
 <section id="st" hidden aria-label="Stems">
@@ -962,7 +981,7 @@ $('bClr').onclick=()=>{const now=Date.now();if(now-clrArm<2500){pushUndo();seq.e
 document.addEventListener('keyup',e=>{const k='12345678'.indexOf(e.key);if(k>=0)padUp(k)});
 document.addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('input'))return;
- if(!$('ed').hidden||!$('kt').hidden||!$('sq').hidden||!$('qz').hidden||!$('mt').hidden||!$('sl').hidden||!$('st').hidden)return;
+ if(!$('ed').hidden||!$('kt').hidden||!$('sq').hidden||!$('qz').hidden||!$('mt').hidden||!$('sl').hidden||!$('st').hidden||!$('mc').hidden)return;
  const k='12345678'.indexOf(e.key);if(k>=0&&!e.repeat){hit(k);startRpt(k);return}
  if(e.code==='Space'){e.preventDefault();playing?stop():start()}
 });
@@ -997,7 +1016,7 @@ function openIn(i){if(mixOn){mixOn=false;ui()}loadEd(i);ein=true;document.body.c
 function closeEd(){if(scrOn)scrExit();if(mrec)mrec.stop();ein=false;document.body.classList.remove('ei');$('ed').hidden=true;$('ed').querySelector('.tm').before(wv);updPads();ui()}
 $('edDone').onclick=()=>{if(ein){$('ed').hidden=true;toLcd();syncKnobs();updPads()}else closeEd()};
 $('iDone').onclick=closeEd;$('iMore').onclick=toSheet;
-[['iS','mS'],['iE','mE'],['iL','nL'],['iR','nR'],['iOut','zOut'],['iIn','zIn'],['iFit','zFit'],['iPrev','prev'],['iMic','micB']].forEach(([a,b])=>$(a).onclick=()=>$(b).click());
+[['iS','mS'],['iE','mE'],['iL','nL'],['iR','nR'],['iOut','zOut'],['iIn','zIn'],['iFit','zFit'],['iPrev','prev']].forEach(([a,b])=>$(a).onclick=()=>$(b).click());
 const autoS=()=>{const p=pads[cur];if(!p)return;setMark('s',onset(p,p.s,p.e));setSel('s');drawW();reproc(true);$('msg').textContent='START SNAPPED TO TRANSIENT'};
 $('iAuto').onclick=autoS;$('aS').onclick=autoS;
 async function normalizeNow(){const i=cur,p=pads[i];if(!p)return;const sr=p.sr,a=Math.max(0,Math.floor(p.s*sr)),b=Math.min(p.data.length,Math.ceil(p.e*sr)),chs=[p.data,p.data2].filter(x=>x&&x.length===p.data.length);
@@ -1051,18 +1070,52 @@ async function loadAB(i,ab,name,mic){
  updPads();
 }
 let mrec=null,mTimer=null;
-$('micB').onclick=async()=>{
- if(mrec){mrec.stop();return}
- unlock();
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){$('msg').textContent='Microphone is not available here. It works in the web app version from the home screen.';return}
- let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){$('msg').textContent='No microphone access. In the web app, allow the microphone when iPhone asks.';return}
- const i=cur,chunks=[],rec=new MediaRecorder(st),t0=Date.now();mrec=rec;
+/* ---------- recording with input choice ---------- */
+let mcStream=null,mcDev=null,mcEnh=null,mcRaf=0,mcAn=null,mcSrcN=null;
+try{mcDev=localStorage.getItem('ps16mic')||null}catch(_){}
+const mcIsPhone=l=>/iphone|ipad|built-?in|default|wbudowany|^$/i.test(l||'');
+function mcErr(e){const n=e&&e.name||'';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return 'Recording does not work inside this preview. Open PS-16 from your home screen (or in Safari) to record.';
+ if(n==='NotAllowedError'||n==='SecurityError')return 'Microphone is blocked. On iPhone: Settings → Apps → Safari → Microphone → Ask or Allow. Then close PS-16 fully, open it again and tap RECORD.';
+ if(n==='NotFoundError'||n==='OverconstrainedError')return 'That microphone is not connected right now. Pick another one or tap REFRESH LIST.';
+ if(n==='NotReadableError')return 'The microphone is busy (a call or another app is using it). Close the other app and try again.';
+ return 'Could not open the microphone ('+(n||'error')+'). Try REFRESH LIST.'}
+function mcStop(){cancelAnimationFrame(mcRaf);if(mcSrcN)try{mcSrcN.disconnect()}catch(_){}mcSrcN=null;if(mcStream)mcStream.getTracks().forEach(t=>t.stop());mcStream=null;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}}
+async function mcOpen(id){mcStop();try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(_){}
+ const base={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+ try{mcStream=await navigator.mediaDevices.getUserMedia({audio:id?Object.assign({deviceId:{exact:id}},base):base})}
+ catch(e){if(id&&(e.name==='OverconstrainedError'||e.name==='NotFoundError')){try{mcStream=await navigator.mediaDevices.getUserMedia({audio:base});mcDev=null}catch(e2){throw e2}}else throw e}
+ const tr=mcStream.getAudioTracks()[0],st=tr&&tr.getSettings?tr.getSettings():{};if(st.deviceId)mcDev=st.deviceId;
+ mcAn=ctx.createAnalyser();mcAn.fftSize=1024;mcSrcN=ctx.createMediaStreamSource(mcStream);mcSrcN.connect(mcAn);
+ const buf=new Float32Array(mcAn.fftSize);let pk=0;const loop=()=>{mcAn.getFloatTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v));pk=Math.max(m,pk*.92);$('mcMf').style.width=Math.min(100,Math.sqrt(pk)*100)+'%';mcRaf=requestAnimationFrame(loop)};loop();
+ return tr?tr.label:''}
+async function mcList(){let devs=[];try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput')}catch(_){}
+ const box=$('mcL');box.innerHTML='';
+ if(!devs.length){box.innerHTML='<button class="tb nl sel" disabled>iPhone microphone<small>DEFAULT</small></button>';return}
+ devs.forEach((d,k)=>{const b=document.createElement('button');b.className='tb nl'+(d.deviceId===mcDev||(!mcDev&&k===0)?' sel':'');const lab=d.label||('Microphone '+(k+1));
+  const kind=/bluetooth|airpods|headset|hands-?free|bt/i.test(lab)?'BLUETOOTH':/usb|dji|rode|shure|wireless|rx/i.test(lab)?'EXTERNAL':mcIsPhone(lab)?'BUILT-IN':'INPUT';
+  b.innerHTML='<span></span><small></small>';b.firstChild.textContent=lab;b.lastChild.textContent=kind;
+  b.onclick=async()=>{$('mcMsg').textContent='Switching…';try{const l=await mcOpen(d.deviceId);mcDev=d.deviceId;try{localStorage.setItem('ps16mic',mcDev)}catch(_){}
+   mcEnh=mcIsPhone(l)&&kind==='BUILT-IN';mcEnSync();$('mcMsg').textContent='Using: '+(l||lab);mcList()}catch(e){$('mcMsg').textContent=mcErr(e)}};box.appendChild(b)})}
+function mcEnSync(){$('mcEn').textContent=mcEnh?'ENHANCE ON':'ENHANCE OFF';$('mcEn').classList.toggle('sel',!!mcEnh)}
+async function openRec(){if(mrec)return;unlock();const p=pads[cur];$('mcSrc').textContent=pname(cur);$('mc').hidden=false;$('mcGo').textContent='● RECORD';$('mcGo').disabled=false;$('mcMsg').textContent='Opening microphone…';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){$('mcMsg').textContent=mcErr();$('mcGo').disabled=true;return}
+ try{const l=await mcOpen(mcDev);if(mcEnh===null)mcEnh=mcIsPhone(l);mcEnSync();$('mcMsg').textContent='Using: '+(l||'microphone')+'. Recording goes onto this pad.';await mcList()}
+ catch(e){$('mcMsg').textContent=mcErr(e);$('mcGo').disabled=true;await mcList()}}
+function closeRec(){if(mrec)mrec.stop();mcStop();$('mc').hidden=true}
+$('mcGo').onclick=()=>{if(mrec){mrec.stop();return}if(!mcStream){openRec();return}
+ const i=cur,chunks=[],rec=new MediaRecorder(mcStream),t0=Date.now(),enh=!!mcEnh;mrec=rec;
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
- rec.onstop=async()=>{clearInterval(mTimer);st.getTracks().forEach(t=>t.stop());mrec=null;$('micB').textContent='● Record mic';$('msg').textContent='Processing recording…';
-  try{await loadAB(i,await new Blob(chunks,{type:rec.mimeType||'audio/mp4'}).arrayBuffer(),'MIC '+pname(i),true)}catch(e){$('msg').textContent='Could not read the recording.'}};
- rec.start();$('msg').textContent='Recording… tap again to stop.';
- mTimer=setInterval(()=>{$('micB').textContent='■ Stop · '+((Date.now()-t0)/1000).toFixed(1)+' s'},100);
-};
+ rec.onstop=async()=>{clearInterval(mTimer);mrec=null;$('mcGo').textContent='● RECORD';$('mcMsg').textContent='Processing…';
+  try{await loadAB(i,await new Blob(chunks,{type:rec.mimeType||'audio/mp4'}).arrayBuffer(),'MIC '+pname(i),true);const p=pads[i];if(p&&!enh){p.enh=0;await proc(p);savePad(i)}
+   mcStop();$('mc').hidden=true;if(ein){loadEd(i);drawW()}msg('RECORDED '+pname(i)+' ✓',true)}catch(e){$('mcMsg').textContent='Could not read the recording.'}};
+ rec.start();$('mcMsg').textContent='Recording… tap STOP when done.';
+ mTimer=setInterval(()=>{$('mcGo').textContent='■ STOP · '+((Date.now()-t0)/1000).toFixed(1)+' s'},100)};
+$('mcX').onclick=closeRec;$('mcRf').onclick=async()=>{try{if(!mcStream)await mcOpen(mcDev)}catch(e){$('mcMsg').textContent=mcErr(e)}await mcList()};
+$('mcEn').onclick=()=>{mcEnh=!mcEnh;mcEnSync()};
+try{navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',()=>{if(!$('mc').hidden)mcList()})}catch(_){}
+$('micB').onclick=openRec;$('iMic').onclick=openRec;
 $('iFile').onchange=e=>$('edFile').onchange(e);
 $('edFile').onchange=async e=>{
  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
