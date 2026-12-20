@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PS-16">
-<meta name="theme-color" content="#cbc6ba">
+<meta name="theme-color" content="#c3bdb0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -247,6 +247,12 @@ body.mix .pad{cursor:ns-resize}
 .pad.selp .pn{color:#b5711a}
 .kit{background:var(--grain),linear-gradient(#f6f3ed,#dcd8cf)}
 #nm{background:var(--grain),#f3f0ea;box-shadow:inset 0 2px 4px rgba(0,0,0,.18)}
+
+/* always fill the whole screen (iPhone, iPad, installed web app) */
+html,body{background:#c3bdb0}
+#app{position:fixed;inset:0;height:auto!important;max-width:none!important;margin:0!important;border-radius:0!important;
+ padding-left:max(16px,env(safe-area-inset-left,0px),calc((100vw - 760px)/2));padding-right:max(16px,env(safe-area-inset-right,0px),calc((100vw - 760px)/2))}
+@media(min-width:600px) and (min-height:700px){#app{box-shadow:none!important}}
 </style>
 
 <style>html,body{margin:0}</style>
