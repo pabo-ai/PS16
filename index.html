@@ -379,7 +379,7 @@ const SR=ctx.sampleRate,N=16,NG=8,TOT=N*NG,GL='ABCDEFGH';
 const pads=Array(TOT).fill(null);
 let grp=0;const G=i=>grp*16+i,V=gi=>gi-grp*16;
 const grpHas=g=>pads.slice(g*16,g*16+16).some(Boolean);
-const seq={bpm:90,bars:2,q:true,click:true,p16:false,rpt:false,rate:2,swing:0,ks:2,kr:0,ko:0,qg:2,qs:100,lat:null,mvol:70,msnd:'click',cin:1,mfree:false,events:[]};
+const seq={bpm:90,bars:2,q:true,click:true,p16:true,rpt:false,rate:2,swing:0,ks:2,kr:0,ko:0,qg:2,qs:100,lat:null,mvol:70,msnd:'click',cin:1,mfree:false,events:[]};
 let playing=false,rec=false,erase=false,edit=false,t0=0,cursor=0,timer=null,clrArm=0,demoMsg=false,cin=0;
 const undo=[],voices=[],flashT=[];
 const spb=()=>60/seq.bpm,L=()=>seq.bars*4;
@@ -1359,6 +1359,7 @@ renderPads();ui();$('lMsg').textContent='LOADING…';
  else{st.forEach((x,i)=>{if(x&&!x.empty&&x.data&&x.data.length){const q=pads[i]=Object.assign({},x);if(!q.demo&&!q.src&&q.enh===.45&&!/^MIC /.test(q.name||'')){q.enh=0;q.src='file';savePad(i)}mkPeaks(q)}});if(sq&&Array.isArray(sq.events))Object.assign(seq,sq)}
  if(!seq.gate1){pads.forEach((p,i)=>{if(p&&p.mode!=='hold'){p.mode='hold';savePad(i)}});seq.gate1=true;saveSeq()}
  for(const p of pads)if(p)await proc(p);
+ seq.p16=true;
  grp=Math.min(NG-1,Math.max(0,seq.grp|0));
  grpG.forEach((n,g)=>{if(n)n.gain.value=gVol(g)});
  updPads();ui();selPad(G(sel%16));requestAnimationFrame(frame);
