@@ -142,9 +142,9 @@ body.ei #ip{display:grid}
  #app>*{flex:none}
  #app>.lcd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
  #app>.lcd>.r{flex:none}
- #tl,body.mix #gv{flex:1 1 auto;height:auto;min-height:40px}
- body.ei #lcdW{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
- body.ei #lcdW .wv{flex:1 1 auto;height:auto;min-height:44px}
+ #tl,body.mix #gv{flex:1 1 0;height:auto;min-height:40px}
+ body.ei #lcdW{flex:1 1 0;min-height:30px;display:block;position:relative}
+ body.ei #lcdW .wv{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;min-height:0}
  #pads{align-self:center;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
  #pads .pad{grid-row:var(--lr);grid-column:var(--lc)}
  #pads:not(.p16) .pn{left:9px;top:7px}#pads:not(.p16) .nm{left:9px;right:9px;bottom:7px;font-size:13px}#pads:not(.p16) .led{right:9px;top:9px}
@@ -892,7 +892,7 @@ const LAND='(orientation:landscape) and (max-height:540px)';
 function fitPads(){const pd=$('pads'),app=$('app');if(!pd||!app)return;if(matchMedia(LAND).matches){pd.style.width=pd.style.height='';return}
  const cs=getComputedStyle(app),W=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),gap=parseFloat(cs.rowGap)||10;
  let other=0,n=0;for(const el of app.children){if(getComputedStyle(el).display==='none')continue;n++;if(el===pd||el.classList.contains('lcd'))continue;other+=el.offsetHeight}
- const avail=H-other-gap*(n-1)-(ein?112:118),pg=parseFloat(getComputedStyle(pd).columnGap)||9,pt=parseFloat(getComputedStyle(pd).paddingTop)||0;
+ const avail=H-other-gap*(n-1)-(ein?96:118),pg=parseFloat(getComputedStyle(pd).columnGap)||9,pt=parseFloat(getComputedStyle(pd).paddingTop)||0;
  if(seq.p16){const w=Math.max(160,Math.min(W,avail-pt));pd.style.width=w+'px';pd.style.height=(w+pt)+'px'}
  else{const w=W,c=(w-3*pg)/4;pd.style.width=w+'px';pd.style.height=(2*c+pg+pt)+'px'}}
 function ui(){
@@ -1110,7 +1110,7 @@ function iTitle(){const p=pads[cur];$('iT').textContent=pname(cur)+' '+(p?p.name
 function toSheet(){$('ed').querySelector('.tm').before(wv);$('ed').hidden=false;drawW()}
 function toLcd(){$('lcdW').appendChild(wv);drawW()}
 function openEd(i){loadEd(i);toSheet()}
-function openIn(i){if(mixOn){mixOn=false;ui()}loadEd(i);ein=true;document.body.classList.add('ei');fitPads();toLcd();if(!pads[i])$('msg').textContent='EMPTY PAD · LOAD OR RECORD'}
+function openIn(i){if(mixOn){mixOn=false;ui()}loadEd(i);ein=true;document.body.classList.add('ei');fitPads();toLcd();requestAnimationFrame(fitPads);setTimeout(fitPads,350);if(!pads[i])$('msg').textContent='EMPTY PAD · LOAD OR RECORD'}
 function closeEd(){document.body.classList.remove('pt');if(scrOn)scrExit();if(mrec)mrec.stop();ein=false;document.body.classList.remove('ei');$('ed').hidden=true;$('ed').querySelector('.tm').before(wv);updPads();ui()}
 $('edDone').onclick=()=>{if(ein){$('ed').hidden=true;toLcd();syncKnobs();updPads()}else closeEd()};
 $('iDone').onclick=closeEd;$('iMore').onclick=toSheet;
