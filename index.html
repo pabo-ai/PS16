@@ -160,6 +160,7 @@ body.rq #rateQ{display:grid}body.rq #bStep,body.rq #bRate,body.rq #bMix,body.rq 
 #rateQ .tb{font:700 15px "Archivo Narrow",sans-serif;padding:0;height:auto;align-self:stretch}
 #rateQ .tb.sel{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
 body.ei .brand b{display:none}
+#sPlay{display:none;flex:0 0 auto;min-width:96px;font-size:14px;padding:0 12px}body.scr #sPlay{display:block}#sPlay.on{background:linear-gradient(#7fd36a,#4fa83e);color:#132010}
 #scrP{display:none;flex-direction:column;gap:8px;min-height:0}
 body.scr #scrP{display:flex;flex:1 1 auto}
 body.scr #ip,body.scr #grps,body.scr #pads{display:none!important}
@@ -268,7 +269,7 @@ body.mix .pad{cursor:ns-resize}
 </head>
 <body>
 <div id="app">
- <div class="brand"><b>PS-16 Pocket Sampler</b><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">STEP</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
+ <div class="brand"><b>PS-16 Pocket Sampler</b><button class="tb" id="sPlay" aria-label="Play or stop the beat">▶ PLAY</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">STEP</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
  <div class="lcd" aria-live="polite">
   <div class="r"><span id="lPos">BAR 1.1.1</span><span id="lBpm">090 BPM</span></div>
   <canvas id="tl" aria-label="Sequence timeline"></canvas>
@@ -808,7 +809,7 @@ function fitPads(){const pd=$('pads'),app=$('app');if(!pd||!app)return;if(matchM
  if(seq.p16){const w=Math.max(160,Math.min(W,avail-pt));pd.style.width=w+'px';pd.style.height=(w+pt)+'px'}
  else{const w=W,c=(w-3*pg)/4;pd.style.width=w+'px';pd.style.height=(2*c+pg+pt)+'px'}}
 function ui(){
- $('bPlay').textContent=playing?'STOP':'PLAY';$('bPlay').classList.toggle('on',playing);
+ $('bPlay').textContent=playing?'STOP':'PLAY';$('sPlay').textContent=playing?'■ STOP':'▶ PLAY';$('sPlay').classList.toggle('on',playing);$('bPlay').classList.toggle('on',playing);
  $('bRec').classList.toggle('on',rec);$('bRec').classList.toggle('wait',rec&&ctx.currentTime<recFrom);$('bShift').classList.toggle('on',shiftOn());$('bClick').classList.toggle('on',seq.click);mSync();$('bRpt').classList.toggle('on',!!seq.rpt||rptHeld);$('bKeys').classList.toggle('on',keys);$('bMix').classList.toggle('on',mixOn);document.body.classList.toggle('mix',mixOn);drawGv();document.body.classList.toggle('keys',keys);$('kSc').textContent=SCALES[seq.ks??2][0];$('kRt').textContent='ROOT '+NOTES[seq.kr||0];$('bRpt').textContent=seq.rpt?'RPT LOCK':'NOTE RPT';$('bRate').textContent=RATES[seq.rate??2][0];
  $('bEdit').textContent=edit?'DONE':'SAMPLING';$('bPads').textContent=$('kPads').textContent=seq.p16?'8 PADS':'16 PADS';updPads();
  document.body.classList.toggle('edit',edit);document.body.classList.toggle('erase',erase);
@@ -818,6 +819,7 @@ function ui(){
  modeMsg();fitPads();drawTL();rqSync();
 }
 $('bPlay').onclick=()=>playing?stop():start();
+$('sPlay').onclick=()=>{unlock();playing?stop():start()};
 let shiftHeld=false,shiftLatch=false,shDown=0,recFrom=0;
 const shiftOn=()=>shiftHeld||shiftLatch;
 const useShift=()=>{const s=shiftOn();if(shiftLatch){shiftLatch=false;ui()}return s};
