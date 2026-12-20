@@ -129,7 +129,7 @@ body{background:#121110}
 .pad.hit{background:var(--grain),radial-gradient(130% 100% at 35% 22%,#fff,#f3e3de 60%,#e2c9c2);box-shadow:0 0 0 3px #9d978b,0 0 0 4px rgba(0,0,0,.28),0 0 0 6px rgba(255,255,255,.28),0 1px 0 3px #8a8478,0 2px 4px 3px rgba(0,0,0,.25),inset 0 0 24px rgba(230,50,40,.4),inset 0 2px 1px #fff}
 .pad .led{box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
 .pad.selp{outline:3px solid #e8a23a;outline-offset:-5px}
-#ip{display:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#ip{display:none;grid-template-columns:repeat(42,minmax(0,1fr));gap:6px}#ip>*{grid-column:span 7}#ip>.r3{grid-column:span 6}#ip>.r3:not(#iNorm){font-size:10.5px}
 .lbl{display:flex;align-items:center;justify-content:center;cursor:pointer}.lbl input{position:absolute;width:1px;height:1px;opacity:0}
 #ip .tb{font-size:11px;padding:0 2px;height:36px}
 #ip{row-gap:5px}
@@ -192,6 +192,8 @@ body.ei .brand b{display:none}
 #sPlay{display:none;flex:0 0 auto;min-width:96px;font-size:14px;padding:0 12px}body.scr #sPlay{display:block}#sPlay.on{background:linear-gradient(#7fd36a,#4fa83e);color:#132010}
 #ptP{display:none;flex-direction:column;gap:8px}
 body.pt.ei #ptP{display:flex}body.pt.ei #ip{display:none!important}
+#lvP{display:none;flex-direction:column;gap:8px}body.lv.ei #lvP{display:flex}body.lv.ei #ip{display:none!important}#lvR{width:100%;height:36px;accent-color:#e8a23a}
+#iRev.on,#lvN.on{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}#lvB .tb{font-size:12px}
 #ptR{width:100%;height:36px;accent-color:#e8a23a}
 .ptB{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.ptB .tb{height:46px;font-size:13px;padding:0}
 .ptB2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ptB2 .tb{height:46px;font-size:14px}
@@ -363,7 +365,12 @@ body.mix .pad{cursor:ns-resize}
  <div id="ip">
   <button class="tb nl" id="iS">START</button><button class="tb nl" id="iE">END</button><button class="tb nl" id="iL" aria-label="Nudge left">◀</button><button class="tb nl" id="iR" aria-label="Nudge right">▶</button><button class="tb light nl" id="iPrev">▶ PLAY</button><button class="tb nl" id="iScr">SCRATCH</button>
   <button class="tb nl" id="iOut">ZOOM −</button><button class="tb nl" id="iIn">ZOOM +</button><button class="tb nl" id="iFit">ZOOM ALL</button><button class="tb nl" id="iStem">STEMS</button><button class="tb nl" id="iSlice">SLICE</button><button class="tb nl" id="iAuto">AUTO START</button>
-  <label class="tb nl lbl" id="iLoad">LOAD<input type="file" id="iFile" accept="video/*,audio/*"></label><button class="tb nl" id="iMic">RECORD</button><button class="tb nl" id="iMore">MORE</button><button class="tb nl" id="iNorm" style="font-size:9px;letter-spacing:-.02em">NORMALIZE</button><button class="tb nl" id="iPitch">PITCH</button><button class="tb light nl" id="iDone">DONE</button>
+  <label class="tb nl lbl r3" id="iLoad">LOAD<input type="file" id="iFile" accept="video/*,audio/*"></label><button class="tb nl r3" id="iMic">RECORD</button><button class="tb nl r3" id="iMore">MORE</button><button class="tb nl r3" id="iRev">REVERSE</button><button class="tb nl r3" id="iNorm" style="font-size:9px;letter-spacing:-.03em">NORMALIZE</button><button class="tb nl r3" id="iPitch">PITCH</button><button class="tb light nl r3" id="iDone">DONE</button>
+ </div>
+ <div id="lvP" aria-label="Normalize and gain">
+  <input type="range" id="lvR" min="-12" max="24" step="0.5" value="0" aria-label="Gain in dB">
+  <div class="ptB" id="lvB"><button class="tb nl" data-g="-3">−3 DB</button><button class="tb nl" data-g="-1">−1</button><button class="tb nl" data-g="0">0 DB</button><button class="tb nl" data-g="1">+1</button><button class="tb nl" data-g="3">+3</button><button class="tb nl" data-g="6">+6</button><button class="tb nl" data-g="12">+12</button></div>
+  <div class="ptB2" style="grid-template-columns:1.3fr 1fr 1fr"><button class="tb nl" id="lvN">NORMALIZE 0 DB</button><button class="tb light nl" id="lvPlay">▶ PLAY</button><button class="tb light nl" id="lvDone">DONE</button></div>
  </div>
  <div id="ptP" aria-label="Pitch">
   <input type="range" id="ptR" min="-24" max="24" step="0.01" value="0" aria-label="Pitch in semitones">
@@ -529,8 +536,22 @@ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const master=ctx.createGain();master.gain.value=0.9;
 const grpG=[];
 /* clean safety limiter: transparent below -2 dBFS, soft-rounds only real overs (no compressor pumping or crackle) */
-const limIn=ctx.createGain();limIn.gain.value=.25;const lim=ctx.createWaveShaper();{const n=16385,c=new Float32Array(n),T=.8;for(let i=0;i<n;i++){const x=i/(n-1)*8-4,a=Math.abs(x);c[i]=a<=T?x:Math.sign(x)*(T+(1-T)*Math.tanh((a-T)/(1-T)))}lim.curve=c;lim.oversample='4x'}
-master.gain.value=0.8;master.connect(limIn);limIn.connect(lim);lim.connect(ctx.destination);
+const limIn=ctx.createGain();limIn.gain.value=.25;const lim=ctx.createWaveShaper();{const n=16385,c=new Float32Array(n),T=.85;for(let i=0;i<n;i++){const x=i/(n-1)*8-4,a=Math.abs(x);c[i]=a<=T?x:Math.sign(x)*(T+(1-T)*Math.tanh((a-T)/(1-T)))}lim.curve=c;lim.oversample='4x'}
+master.gain.value=1;master.connect(limIn);limIn.connect(lim);lim.connect(ctx.destination);
+/* upgrade: transparent 2 ms look-ahead brickwall limiter at -0.2 dBFS (like a mastering limiter: loud, never clips, no pumping below the ceiling) */
+(async()=>{try{if(!ctx.audioWorklet)return;const src=`class PL extends AudioWorkletProcessor{constructor(){super();const sr=sampleRate,L=this.L=Math.max(8,Math.round(sr*.002));this.C=.977;this.rk=1-Math.exp(-1/(sr*.09));
+ this.dl=new Float32Array(L);this.dr=new Float32Array(L);this.rr=new Float64Array(L);this.qi=new Int32Array(L+2);this.qv=new Float64Array(L+2);this.h=0;this.t=0;this.i=0;this.r=1;this.sum=L;this.rr.fill(1);this.gr=1;this.n=0}
+ process(ins,outs){const x=ins[0],y=outs[0],xl=x&&x[0],xr=x&&(x[1]||x[0]),yl=y[0],yr=y[1]||y[0],n=yl.length,L=this.L,C=this.C,Q=L+2;
+  for(let k=0;k<n;k++){const a=xl?xl[k]:0,b=xr?xr[k]:0,pk=Math.max(a<0?-a:a,b<0?-b:b),need=pk>C?C/pk:1,i=this.i;
+   while(this.t!==this.h&&this.qv[(this.t+Q-1)%Q]>=need)this.t=(this.t+Q-1)%Q;this.qi[this.t]=i;this.qv[this.t]=need;this.t=(this.t+1)%Q;
+   while(this.qi[this.h]<i-L)this.h=(this.h+1)%Q;const m=this.qv[this.h];
+   let r=this.r+(1-this.r)*this.rk;if(m<r)r=m;this.r=r;const j=i%L;this.sum+=r-this.rr[j];this.rr[j]=r;let g=this.sum/L;if(g>1)g=1;if(g<this.gr)this.gr=g;
+   const ol=this.dl[j],or=this.dr[j];this.dl[j]=a;this.dr[j]=b;let u=ol*g,v=or*g;u=u>1?1:u<-1?-1:u;v=v>1?1:v<-1?-1:v;yl[k]=u;if(yr!==yl)yr[k]=v;this.i=i+1}
+  if(++this.n%3000===0)this.sum=this.rr.reduce((s,v)=>s+v,0);return true}}
+registerProcessor('ps-lim',PL);`;
+ await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+ const ln=new AudioWorkletNode(ctx,'ps-lim',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
+ master.disconnect();master.connect(ln);ln.connect(ctx.destination);window.__psLim=1}catch(e){}})();
 const SR=ctx.sampleRate,N=16,NG=8,TOT=N*NG,GL='ABCDEFGH';
 const pads=Array(TOT).fill(null);
 let grp=0;const G=i=>grp*16+i,V=gi=>gi-grp*16;
@@ -560,7 +581,7 @@ const idbOpen=()=>new Promise(r=>{try{const q=indexedDB.open('pocket-sampler',1)
 const put=(k,v)=>{if(!idb)return;try{idb.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}};
 const get=k=>new Promise(r=>{if(!idb)return r(undefined);try{const q=idb.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)}catch(e){r(undefined)}});
 const padT=[];let seqT;
-function savePad(i){clearTimeout(padT[i]);padT[i]=setTimeout(()=>{const p=pads[i];put('pad'+i,p?{name:p.name,sr:p.sr,data:p.data,data2:p.data2,src:p.src,s:p.s,e:p.e,enh:p.enh,tune:p.tune,vol:p.vol,demo:p.demo,mode:p.mode,norm:p.norm,role:p.role,mute:p.mute,orig:p.orig,soff:p.soff,stOff:p.stOff}:{empty:true})},400)}
+function savePad(i){clearTimeout(padT[i]);padT[i]=setTimeout(()=>{const p=pads[i];put('pad'+i,p?{name:p.name,sr:p.sr,data:p.data,data2:p.data2,src:p.src,s:p.s,e:p.e,enh:p.enh,tune:p.tune,vol:p.vol,demo:p.demo,mode:p.mode,norm:p.norm,gain:p.gain,rev:p.rev,role:p.role,mute:p.mute,orig:p.orig,soff:p.soff,stOff:p.stOff}:{empty:true})},400)}
 function saveSeq(){clearTimeout(seqT);seqT=setTimeout(()=>put('seq',{bpm:seq.bpm,bars:seq.bars,q:seq.q,click:seq.click,p16:seq.p16,rpt:seq.rpt,rate:seq.rate,swing:seq.swing,ks:seq.ks,kr:seq.kr,ko:seq.ko,qg:seq.qg,qs:seq.qs,lat:seq.lat,grp:grp,mutes:seq.mutes,gvol:seq.gvol,mvol:seq.mvol,msnd:seq.msnd,cin:seq.cin,mfree:seq.mfree,gate1:seq.gate1,events:evCopy()}),300)}
 
 /* ---------- sound design: synthesized kits ---------- */
@@ -712,7 +733,7 @@ function mkPeaks(p){const B=256,d=p.data,d2=p.data2&&p.data2.length===d.length?p
 function curve(k){const n=2048,c=new Float32Array(n),t=Math.tanh(k);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/t}return c}
 async function proc(p){
  const s0=Math.max(0,Math.floor(p.s*p.sr)),s1=Math.min(p.data.length,Math.max(s0+32,Math.floor(p.e*p.sr)));
- const st=p.data2&&p.data2.length===p.data.length,segs=[p.data.slice(s0,s1)];if(st)segs.push(p.data2.slice(s0,s1));
+ const st=p.data2&&p.data2.length===p.data.length,segs=[p.data.slice(s0,s1)];if(st)segs.push(p.data2.slice(s0,s1));if(p.rev)segs.forEach(x=>x.reverse());
  const seg=segs[0],len=seg.length,nc=segs.length;let outs=segs;
  if(p.enh>0){
   try{
@@ -729,12 +750,21 @@ async function proc(p){
   }catch(e){outs=segs}
  }
  let pk=0;for(const x of outs)for(let i=0;i<len;i++){const v=Math.abs(x[i]);if(v>pk)pk=v}
- const g=p.norm!==false&&pk>0?.9/pk:1,res=ctx.createBuffer(nc,len,p.sr);
+ const CEIL=.977,g=(p.norm!==false&&pk>0?CEIL/pk:1)*Math.pow(10,(p.gain||0)/20),res=ctx.createBuffer(nc,len,p.sr);
+ const env=pk*g>CEIL?limEnv(outs,len,g,CEIL,p.sr):null;p.gr=env?env.gr:0;
  const fi=Math.max(1,Math.min(len,Math.floor(p.sr*.002))),fo=Math.max(1,Math.min(len,Math.floor(p.sr*.006)));
- outs.forEach((out,c)=>{const d=res.getChannelData(c);for(let i=0;i<len;i++)d[i]=out[i]*g*(i<fi?i/fi:1)*(i>len-fo?(len-i)/fo:1)});
+ outs.forEach((out,c)=>{const d=res.getChannelData(c),E=env&&env.b;for(let i=0;i<len;i++){let v=out[i]*g*(E?E[i]:1)*(i<fi?i/fi:1)*(i>len-fo?(len-i)/fo:1);d[i]=v>1?1:v<-1?-1:v}});
  p.proc=res;
 }
 
+/* offline look-ahead limiter (2.5 ms window, 80 ms release): gain envelope that keeps every peak under the ceiling without clipping */
+function limEnv(chs,len,g,C,sr){const L=Math.max(8,Math.round(sr*.0025)),k=1-Math.exp(-1/(sr*.08)),need=new Float32Array(len);
+ for(let i=0;i<len;i++){let m=0;for(const x of chs){const v=x[i]<0?-x[i]:x[i];if(v>m)m=v}m*=g;need[i]=m>C?C/m:1}
+ const a=new Float32Array(len),qi=new Int32Array(len+1);let h=0,t=0;
+ for(let i=len-1;i>=0;i--){while(t>h&&need[qi[t-1]]>=need[i])t--;qi[t++]=i;while(qi[h]>=i+L)h++;a[i]=need[qi[h]]}
+ let r=1;for(let i=0;i<len;i++){r=r+(1-r)*k;if(a[i]<r)r=a[i];a[i]=r}
+ const b=new Float32Array(len),a0=a[0];let sum=L*a0,mn=1;for(let i=0;i<len;i++){sum+=a[i]-(i>=L?a[i-L]:a0);const v=sum/L;b[i]=v>1?1:v;if(b[i]<mn)mn=b[i]}
+ return{b,gr:-20*Math.log10(mn)}}
 /* ---------- playback ---------- */
 function flash(gi){const i=V(gi);if(i<0||i>=N)return;const el=padEls[i];if(!el)return;el.classList.add('hit');clearTimeout(flashT[i]);flashT[i]=setTimeout(()=>el.classList.remove('hit'),110)}
 function rel(v,when){if(!v)return;const w=Math.max(when||0,ctx.currentTime);v.end=Math.min(v.end??1e9,w+.03);try{v.g.gain.cancelScheduledValues(w);v.g.gain.setTargetAtTime(0,w,.012)}catch(e){}try{v.s.stop(w+.12)}catch(e){}}
@@ -1101,7 +1131,7 @@ $('mtCin').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;seq.cin
 $('mtFree').onclick=()=>{seq.mfree=!seq.mfree;if(seq.mfree)seq.click=true;saveSeq();metRender();ui()};
 hold($('mtDn'),()=>{setBpm(seq.bpm-1);$('mtBpm').textContent=seq.bpm});hold($('mtUp'),()=>{setBpm(seq.bpm+1);$('mtBpm').textContent=seq.bpm});
 /* ---------- CLEAR / NEW BEAT ---------- */
-const padSer=p=>p?{name:p.name,sr:p.sr,data:p.data,data2:p.data2,src:p.src,s:p.s,e:p.e,enh:p.enh,tune:p.tune,vol:p.vol,demo:p.demo,mode:p.mode,norm:p.norm,role:p.role,mute:p.mute,orig:p.orig,soff:p.soff,stOff:p.stOff}:null;
+const padSer=p=>p?{name:p.name,sr:p.sr,data:p.data,data2:p.data2,src:p.src,s:p.s,e:p.e,enh:p.enh,tune:p.tune,vol:p.vol,demo:p.demo,mode:p.mode,norm:p.norm,gain:p.gain,rev:p.rev,role:p.role,mute:p.mute,orig:p.orig,soff:p.soff,stOff:p.stOff}:null;
 const SEQK=['bpm','bars','swing','p16','mutes','gvol','grp'];
 async function snapBeat(){const o={t:Date.now(),seq:{events:evCopy()},pads:pads.map(padSer)};SEQK.forEach(k=>o.seq[k]=k==='grp'?grp:JSON.parse(JSON.stringify(seq[k]??null)));await putA('prevbeat',o)}
 async function nbOpen(){$('nbG').textContent=GL[grp];const pb=await get('prevbeat');$('nbRes').hidden=!pb;if(pb){const d=new Date(pb.t);$('nbResT').textContent='Saved '+d.toLocaleDateString()+' '+d.toTimeString().slice(0,5)+' · '+(pb.seq.bpm||90)+' BPM · '+pb.seq.events.length+' notes'}$('nb').hidden=false}
@@ -1155,25 +1185,31 @@ function toSheet(){$('ed').querySelector('.tm').before(wv);$('ed').hidden=false;
 function toLcd(){$('lcdW').appendChild(wv);drawW()}
 function openEd(i){loadEd(i);toSheet()}
 function openIn(i){if(mixOn){mixOn=false;ui()}loadEd(i);ein=true;document.body.classList.add('ei');fitPads();toLcd();requestAnimationFrame(fitPads);setTimeout(fitPads,350);if(!pads[i])$('msg').textContent='EMPTY PAD · LOAD OR RECORD'}
-function closeEd(){document.body.classList.remove('pt');if(scrOn)scrExit();if(mrec)mrec.stop();ein=false;document.body.classList.remove('ei');$('ed').hidden=true;$('ed').querySelector('.tm').before(wv);updPads();ui()}
+function closeEd(){document.body.classList.remove('pt','lv');if(scrOn)scrExit();if(mrec)mrec.stop();ein=false;document.body.classList.remove('ei');$('ed').hidden=true;$('ed').querySelector('.tm').before(wv);updPads();ui()}
 $('edDone').onclick=()=>{if(ein){$('ed').hidden=true;toLcd();syncKnobs();updPads()}else closeEd()};
 $('iDone').onclick=closeEd;$('iMore').onclick=toSheet;
 [['iS','mS'],['iE','mE'],['iL','nL'],['iR','nR'],['iOut','zOut'],['iIn','zIn'],['iFit','zFit'],['iPrev','prev']].forEach(([a,b])=>$(a).onclick=()=>$(b).click());
 const autoS=()=>{const p=pads[cur];if(!p)return;setMark('s',onset(p,p.s,p.e));setSel('s');drawW();reproc(true);$('msg').textContent='START SNAPPED TO TRANSIENT'};
 $('iAuto').onclick=autoS;$('aS').onclick=autoS;
-async function normalizeNow(){const i=cur,p=pads[i];if(!p)return;const sr=p.sr,a=Math.max(0,Math.floor(p.s*sr)),b=Math.min(p.data.length,Math.ceil(p.e*sr)),chs=[p.data,p.data2].filter(x=>x&&x.length===p.data.length);
- let pk=0;for(const d of chs)for(let k=a;k<b;k++){const v=Math.abs(d[k]);if(v>pk)pk=v}
- if(pk<1e-5){$('iMsg').textContent='SILENT · NOTHING TO NORMALIZE';return}
- const g=.98/pk,db=20*Math.log10(g);if(Math.abs(db)<.05){$('iMsg').textContent='ALREADY NORMALIZED (0 DB)';msg('ALREADY NORMALIZED');return}
- const nd=chs.map(d=>{const o=new Float32Array(d.length);for(let k=0;k<d.length;k++){const v=d[k]*g;o[k]=v>1?1:v<-1?-1:v}return o});
- p.data=nd[0];if(nd[1])p.data2=nd[1];mkPeaks(p);await proc(p);savePad(i);drawW();
- const t='NORMALIZED '+(db>=0?'+':'')+db.toFixed(1)+' DB';$('iMsg').textContent=t;msg(t,true);if(!playing)preview()}
-$('iNorm').onclick=normalizeNow;
+/* ---------- NORMALIZE + GAIN (Maschine-style: peak to 0 dB, then clean look-ahead limiting for extra loudness) ---------- */
+let lvT=0;
+function lvShow(){const p=pads[cur],g=p?p.gain||0:0;$('lvR').value=g;$('lvN').classList.toggle('on',!!p&&p.norm!==false);
+ $('iMsg').textContent='GAIN '+(g>0?'+':g<0?'−':'')+Math.abs(g).toFixed(1)+' DB'+(p&&p.gr>.05?' · LIMIT −'+p.gr.toFixed(1):'');
+ $('iTm').textContent=p&&p.norm!==false?'NORM 0 DB':'NORM OFF'}
+function lvSet(v,aud){const p=pads[cur];if(!p)return;p.gain=Math.max(-12,Math.min(24,Math.round(v*2)/2));$('lvR').value=p.gain;$('iMsg').textContent='GAIN '+(p.gain>0?'+':p.gain<0?'−':'')+Math.abs(p.gain).toFixed(1)+' DB';
+ clearTimeout(lvT);const i=cur;lvT=setTimeout(async()=>{await proc(p);savePad(i);if(cur===i)lvShow();if(aud&&!playing)preview()},aud?60:160)}
+$('iNorm').onclick=()=>{if(!pads[cur]){$('iMsg').textContent='LOAD A SOUND FIRST';return}document.body.classList.remove('pt');document.body.classList.add('lv');lvShow()};
+$('lvDone').onclick=()=>{document.body.classList.remove('lv');$('iMsg').textContent='TAP PAD = EDIT IT';times()};
+$('lvPlay').onclick=()=>{unlock();preview()};
+$('lvR').oninput=e=>lvSet(+e.target.value,false);$('lvR').onchange=e=>lvSet(+e.target.value,true);
+$('lvB').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;unlock();const d=+b.dataset.g,p=pads[cur];if(!p)return;lvSet(d===0?0:(p.gain||0)+d,true)};
+$('lvN').onclick=async()=>{const p=pads[cur];if(!p)return;unlock();p.norm=p.norm===false;await proc(p);savePad(cur);lvShow();msg(p.norm?'NORMALIZED · PEAK 0 DB':'NORMALIZE OFF',true);if(!playing)preview()};
+$('iRev').onclick=async()=>{const p=pads[cur];if(!p)return;unlock();p.rev=!p.rev;await proc(p);savePad(cur);$('iRev').classList.toggle('on',p.rev);$('iMsg').textContent=p.rev?'◀◀ REVERSE ON':'REVERSE OFF';msg(p.rev?'REVERSE ON':'REVERSE OFF',true);if(!playing)preview()};
 new MutationObserver(()=>{$('iMsg').textContent=$('msg').textContent||'TAP PAD = EDIT IT'}).observe($('msg'),{childList:true,characterData:true,subtree:true});
 $('edMove').onclick=()=>{closeEd();edit=true;ui()};
 function syncKnobs(){const p=pads[cur];const en=p?Math.round(p.enh*100):0,tu=p?p.tune:0,vo=p?Math.round(p.vol*100):85;
  $('enh').value=en;$('enhV').textContent=en;$('tune').value=tu;$('tuneV').textContent=(tu>0?'+':'')+tu;$('vol').value=vo;$('volV').textContent=vo;
- ['enh','tune','vol','prev','nm','zOut','zIn','zFit','zSel','mS','mE','nL','nR','edClr','mOne','mHold','nOn','nOff','iS','iE','iL','iR','iPrev','iOut','iIn','iFit','iStem','iSlice','iScr','iNorm','iPitch','iAuto','aS'].forEach(id=>$(id).disabled=!p);times();syncMode();iTitle()}
+ ['enh','tune','vol','prev','nm','zOut','zIn','zFit','zSel','mS','mE','nL','nR','edClr','mOne','mHold','nOn','nOff','iS','iE','iL','iR','iPrev','iOut','iIn','iFit','iStem','iSlice','iScr','iNorm','iRev','iPitch','iAuto','aS'].forEach(id=>$(id).disabled=!p);$('iRev').classList.toggle('on',!!(p&&p.rev));if(document.body.classList.contains('lv'))setTimeout(lvShow,0);times();syncMode();iTitle()}
 function syncMode(){const p=pads[cur];$('mOne').classList.toggle('sel',!!p&&p.mode!=='hold');$('mHold').classList.toggle('sel',!!p&&p.mode==='hold');$('nOn').classList.toggle('sel',!!p&&p.norm!==false);$('nOff').classList.toggle('sel',!!p&&p.norm===false)}
 const setMode=m=>{const p=pads[cur];if(!p)return;p.mode=m;syncMode();savePad(cur)};
 function times(){const p=pads[cur];$('iTm').textContent=p?'S '+p.s.toFixed(2)+' E '+p.e.toFixed(2):'';$('tS').textContent='S '+(p?p.s.toFixed(3):'0.000');$('tE').textContent='E '+(p?p.e.toFixed(3):'0.000');$('tL').textContent=(p?(p.e-p.s).toFixed(3):'0.000')+' s'}
@@ -1203,11 +1239,11 @@ function ptShow(){const p=pads[cur],t=p?p.tune||0:0,sp=Math.pow(2,t/12)*100;$('p
  $('iMsg').textContent='PITCH '+(t>0?'+':t<0?'−':'')+Math.abs(t).toFixed(2)+' ST';$('iTm').textContent='SPEED '+Math.round(sp)+'%'}
 function ptSet(v,aud){const p=pads[cur];if(!p)return;p.tune=Math.max(-24,Math.min(24,Math.round(v*100)/100));savePad(cur);ptShow();syncKnobs();
  if(aud){clearTimeout(ptT);ptT=setTimeout(()=>{if(!playing)preview()},140)}}
-$('iPitch').onclick=()=>{if(!pads[cur]){$('iMsg').textContent='LOAD A SOUND FIRST';return}document.body.classList.add('pt');ptShow()};
+$('iPitch').onclick=()=>{if(!pads[cur]){$('iMsg').textContent='LOAD A SOUND FIRST';return}document.body.classList.remove('lv');document.body.classList.add('pt');ptShow()};
 $('ptDone').onclick=()=>{document.body.classList.remove('pt');$('iMsg').textContent='TAP PAD = EDIT IT';times()};
 $('ptPlay').onclick=()=>{unlock();preview()};
 $('ptR').oninput=e=>ptSet(+e.target.value,false);$('ptR').onchange=()=>{if(!playing)preview()};
-document.querySelector('.ptB').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;unlock();const d=+b.dataset.d,p=pads[cur];if(!p)return;ptSet(d===0?0:(p.tune||0)+d,true)};
+document.querySelector('#ptP .ptB').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;unlock();const d=+b.dataset.d,p=pads[cur];if(!p)return;ptSet(d===0?0:(p.tune||0)+d,true)};
 $('tune').onchange=()=>preview();
 $('vol').oninput=e=>{const p=pads[cur];p.vol=e.target.value/100;$('volV').textContent=e.target.value;savePad(cur)};
 $('nm').oninput=e=>{const p=pads[cur];if(!p)return;p.name=e.target.value.toUpperCase()||'SAMPLE';iTitle();p.demo=false;savePad(cur);updPads()};
@@ -1893,7 +1929,7 @@ $('slGo').onclick=async()=>{const src=pads[cur],sl=slCur;if(!src||!sl.length)ret
  let g=grp;if(slTo==='new'){for(let k=0;k<NG;k++)if(!grpHas(k)&&!seq.events.some(e=>(e.p>>4)===k)){g=k;break}}
  $('slGo').textContent='SLICING…';
  for(let k=0;k<sl.length&&k<16;k++){const[s0,s1]=sl[k],sr=src.sr,a=Math.max(0,Math.floor((s0-1)*sr)),b=Math.min(src.data.length,Math.ceil((s1+1)*sr));
-  const p=mkPad('SLICE '+(k+1),sr,src.data.slice(a,b),false);if(src.data2&&src.data2.length===src.data.length){p.data2=src.data2.slice(a,b);mkPeaks(p)}p.src=src.src;p.s=s0-a/sr;p.e=s1-a/sr;p.enh=src.enh;p.tune=src.tune;p.vol=src.vol;p.norm=src.norm;p.mode=src.mode||'hold';
+  const p=mkPad('SLICE '+(k+1),sr,src.data.slice(a,b),false);if(src.data2&&src.data2.length===src.data.length){p.data2=src.data2.slice(a,b);mkPeaks(p)}p.src=src.src;p.s=s0-a/sr;p.e=s1-a/sr;p.enh=src.enh;p.tune=src.tune;p.vol=src.vol;p.norm=src.norm;p.gain=src.gain;p.rev=src.rev;p.mode=src.mode||'hold';
   await proc(p);const gi=g*16+k;pads[gi]=p;savePad(gi)}
  $('sl').hidden=true;if(sl.length>8&&!seq.p16){seq.p16=true;saveSeq()}
  if(g!==grp)setGrp(g);updPads();ui();selPad(g*16);if(ein){loadEd(g*16);drawW()}
