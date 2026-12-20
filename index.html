@@ -516,8 +516,9 @@ const ctx=new AC();
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const master=ctx.createGain();master.gain.value=0.9;
 const grpG=[];
-const lim=ctx.createDynamicsCompressor();lim.threshold.value=-4;lim.ratio.value=12;lim.attack.value=0.002;lim.release.value=0.12;
-master.connect(lim);lim.connect(ctx.destination);
+/* clean safety limiter: transparent below -2 dBFS, soft-rounds only real overs (no compressor pumping or crackle) */
+const limIn=ctx.createGain();limIn.gain.value=.25;const lim=ctx.createWaveShaper();{const n=16385,c=new Float32Array(n),T=.8;for(let i=0;i<n;i++){const x=i/(n-1)*8-4,a=Math.abs(x);c[i]=a<=T?x:Math.sign(x)*(T+(1-T)*Math.tanh((a-T)/(1-T)))}lim.curve=c;lim.oversample='4x'}
+master.gain.value=0.8;master.connect(limIn);limIn.connect(lim);lim.connect(ctx.destination);
 const SR=ctx.sampleRate,N=16,NG=8,TOT=N*NG,GL='ABCDEFGH';
 const pads=Array(TOT).fill(null);
 let grp=0;const G=i=>grp*16+i,V=gi=>gi-grp*16;
@@ -716,7 +717,7 @@ async function proc(p){
   }catch(e){outs=segs}
  }
  let pk=0;for(const x of outs)for(let i=0;i<len;i++){const v=Math.abs(x[i]);if(v>pk)pk=v}
- const g=p.norm!==false&&pk>0?.97/pk:1,res=ctx.createBuffer(nc,len,p.sr);
+ const g=p.norm!==false&&pk>0?.9/pk:1,res=ctx.createBuffer(nc,len,p.sr);
  const fi=Math.max(1,Math.min(len,Math.floor(p.sr*.002))),fo=Math.max(1,Math.min(len,Math.floor(p.sr*.006)));
  outs.forEach((out,c)=>{const d=res.getChannelData(c);for(let i=0;i<len;i++)d[i]=out[i]*g*(i<fi?i/fi:1)*(i>len-fo?(len-i)/fo:1)});
  p.proc=res;
@@ -1559,7 +1560,7 @@ async function scrEnter(){const p=pads[cur];if(!p||!p.proc){msg('LOAD A SOUND FI
  scrOn=true;document.body.classList.add('scr');$('sMot').classList.toggle('on',scrMotor);$('sMot').textContent=scrMotor?'MOTOR ON':'MOTOR OFF';
  $('iT').textContent=pname(cur)+' '+p.name;$('iMsg').textContent='DRAG RECORD OR TRACK';
  scrDisc=null;requestAnimationFrame(scrFrame)}
-function scrExit(){if(!scrOn)return;scrOn=false;document.body.classList.remove('scr');if(scrMode)scrMode.send({drag:false,motor:false,seek:0});scrDrag=null;iTitle();$('iMsg').textContent='TAP PAD = EDIT IT';fitPads();drawW()}
+function scrExit(){if(!scrOn)return;scrOn=false;try{scrNode&&scrNode.disconnect()}catch(_){}document.body.classList.remove('scr');if(scrMode)scrMode.send({drag:false,motor:false,seek:0});scrDrag=null;iTitle();$('iMsg').textContent='TAP PAD = EDIT IT';fitPads();drawW()}
 function scrBuildDisc(R,dpr){const D=Math.ceil(2*R),c=document.createElement('canvas');c.width=c.height=D;const g=c.getContext('2d'),o=D/2;
  g.fillStyle='#0c0c0d';g.beginPath();g.arc(o,o,R,0,7);g.fill();
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -1713,12 +1714,13 @@ function brRender(){const p=brPack();if(p)brCur=p.id;
  if(L.length>show.length){const m=document.createElement('p');m.className='hint';m.textContent='Showing 300 of '+L.length+'. Search or pick a folder to narrow it down.';box.appendChild(m)}
  if(!L.length){box.innerHTML='<p class="hint">Nothing matches.</p>'}}
 async function brBuf(k){const b=await get(k);if(!b)throw new Error('missing');return b instanceof ArrayBuffer?b:await new Response(b).arrayBuffer()}
-async function brPreview(k,row){unlock();try{if(brPrev)brPrev.stop()}catch(_){}document.querySelectorAll('.brr.on').forEach(x=>x.classList.remove('on'));row&&row.classList.add('on');
- try{const ab=await brBuf(k);const b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(ab.slice(0),res,rej);if(q&&q.then)q.then(res,rej)});const s=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=.85;s.buffer=b;s.connect(g);g.connect(master);s.start();brPrev=s;s.onended=()=>{row&&row.classList.remove('on')}}
+function brPrevStop(){const v=brPrev;brPrev=null;if(!v)return;const t=ctx.currentTime;try{v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.setTargetAtTime(0,t,.008);v.s.stop(t+.06)}catch(_){}}
+async function brPreview(k,row){unlock();brPrevStop();document.querySelectorAll('.brr.on').forEach(x=>x.classList.remove('on'));row&&row.classList.add('on');
+ try{const ab=await brBuf(k);const b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(ab.slice(0),res,rej);if(q&&q.then)q.then(res,rej)});brPrevStop();const s=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime+.01;let pk=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=2){const v=d[i]<0?-d[i]:d[i];if(v>pk)pk=v}}const lv=pk>0?Math.min(.85,.9/pk*.85):.85;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv,t+.003);s.buffer=b;s.connect(g);g.connect(master);s.start(t);const me={s,g};brPrev=me;s.onended=()=>{if(brPrev===me)brPrev=null;row&&row.classList.remove('on')}}
  catch(e){$('brMsg').textContent='Could not play this file (format not supported on this device).';row&&row.classList.remove('on')}}
 async function brLoad(k,i,name){const ab=await brBuf(k);await loadAB(i,ab.slice(0),name.toUpperCase().slice(0,14),false);const p=pads[i];if(p){p.mode='hold';savePad(i)}updPads();flash(i)}
 function openBrowser(){$('kt').hidden=true;$('br').hidden=false;brTgt=sel;brLoadIdx().then(brRender)}
-$('ktMy').onclick=openBrowser;$('brX').onclick=()=>{try{if(brPrev)brPrev.stop()}catch(_){}$('br').hidden=true;updPads()};
+$('ktMy').onclick=openBrowser;$('brX').onclick=()=>{brPrevStop();$('br').hidden=true;updPads()};
 $('brFile').onchange=e=>{const fs=[...(e.target.files||[])];e.target.value='';brImport(fs)};
 $('brQ').oninput=()=>brRender();
 $('brTp').onclick=()=>{brTgt=(brTgt>>4)*16+((brTgt%16)+15)%16;brRender()};$('brTn').onclick=()=>{brTgt=(brTgt>>4)*16+((brTgt%16)+1)%16;brRender()};
