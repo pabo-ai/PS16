@@ -481,11 +481,12 @@ body.mix .pad{cursor:ns-resize}
 <section id="nb" hidden aria-label="New beat">
  <div class="in">
   <div class="eh"><h2>Clear / New beat</h2><button class="tb light nl" id="nbX">CLOSE</button></div>
-  <button class="tb nl nbo" id="nbGrp"><span>CLEAR GROUP <span id="nbG">A</span></span><small>Erase the pattern of this group only. Sounds and other groups stay.</small></button>
+  <button class="tb nl nbo" id="nbGrp"><span>CLEAR GROUP <span id="nbG">A</span> PATTERN</span><small>Erase the pattern of this group only. Its sounds and other groups stay.</small></button>
+  <button class="tb nl nbo" id="nbGS"><span>EMPTY GROUP <span id="nbG2">A</span></span><small>Remove all 16 sounds and the pattern of this group. Other groups stay.</small></button>
   <button class="tb nl nbo" id="nbAll">CLEAR ALL PATTERNS<small>Erase every pattern in all groups. All your pads and sounds stay, so you can start a new beat with the same kit.</small></button>
   <button class="tb rec nl nbo" id="nbNew">NEW BEAT<small>Start from zero: empty pads in all groups, the CLASSIC HIP HOP kit in group A, no pattern, 2 bars at 90 BPM.</small></button>
   <button class="tb light nl nbo" id="nbRes" hidden>RESTORE PREVIOUS BEAT<small id="nbResT">Bring back the beat from before you cleared it.</small></button>
-  <p class="hint">Before CLEAR ALL or NEW BEAT the current beat is saved, so RESTORE PREVIOUS BEAT can always bring it back. UNDO also brings back cleared patterns.</p>
+  <p class="hint">Before EMPTY GROUP, CLEAR ALL or NEW BEAT the current beat is saved, so RESTORE PREVIOUS BEAT can always bring it back. UNDO also brings back cleared patterns.</p>
  </div>
 </section>
 <section id="st" hidden aria-label="Stems">
@@ -1134,9 +1135,12 @@ hold($('mtDn'),()=>{setBpm(seq.bpm-1);$('mtBpm').textContent=seq.bpm});hold($('m
 const padSer=p=>p?{name:p.name,sr:p.sr,data:p.data,data2:p.data2,src:p.src,s:p.s,e:p.e,enh:p.enh,tune:p.tune,vol:p.vol,demo:p.demo,mode:p.mode,norm:p.norm,gain:p.gain,rev:p.rev,role:p.role,mute:p.mute,orig:p.orig,soff:p.soff,stOff:p.stOff}:null;
 const SEQK=['bpm','bars','swing','p16','mutes','gvol','grp'];
 async function snapBeat(){const o={t:Date.now(),seq:{events:evCopy()},pads:pads.map(padSer)};SEQK.forEach(k=>o.seq[k]=k==='grp'?grp:JSON.parse(JSON.stringify(seq[k]??null)));await putA('prevbeat',o)}
-async function nbOpen(){$('nbG').textContent=GL[grp];const pb=await get('prevbeat');$('nbRes').hidden=!pb;if(pb){const d=new Date(pb.t);$('nbResT').textContent='Saved '+d.toLocaleDateString()+' '+d.toTimeString().slice(0,5)+' · '+(pb.seq.bpm||90)+' BPM · '+pb.seq.events.length+' notes'}$('nb').hidden=false}
+async function nbOpen(){$('nbG').textContent=GL[grp];$('nbG2').textContent=GL[grp];const pb=await get('prevbeat');$('nbRes').hidden=!pb;if(pb){const d=new Date(pb.t);$('nbResT').textContent='Saved '+d.toLocaleDateString()+' '+d.toTimeString().slice(0,5)+' · '+(pb.seq.bpm||90)+' BPM · '+pb.seq.events.length+' notes'}$('nb').hidden=false}
 $('bClr').onclick=()=>{unlock();nbOpen()};$('nbX').onclick=()=>{$('nb').hidden=true};
 $('nbGrp').onclick=()=>{pushUndo();seq.events=seq.events.filter(e=>(e.p>>4)!==grp);demoMsg=false;saveSeq();drawTL();$('nb').hidden=true;msg('GROUP '+GL[grp]+' CLEARED')};
+$('nbGS').onclick=async()=>{const g=grp;if(playing)stop();await snapBeat().catch(()=>{});pushUndo();
+ for(let i=0;i<N;i++){const gi=g*16+i;try{if(voices[gi])voices[gi].s.stop()}catch(_){}pads[gi]=null;savePad(gi)}
+ seq.events=seq.events.filter(e=>(e.p>>4)!==g);demoMsg=false;saveSeq();updPads();ui();drawTL();$('nb').hidden=true;msg('GROUP '+GL[g]+' EMPTY · RESTORE IN CLEAR MENU',true)};
 $('nbAll').onclick=async()=>{await snapBeat();pushUndo();seq.events=[];demoMsg=false;saveSeq();drawTL();ui();$('nb').hidden=true;msg('ALL PATTERNS CLEARED')};
 $('nbNew').onclick=async()=>{if(playing)stop();$('nbNew').disabled=true;msg('NEW BEAT…',true);
  try{await snapBeat();pushUndo();for(let i=0;i<TOT;i++){pads[i]=null;savePad(i)}seq.events=[];seq.mutes=Array(NG).fill(false);seq.gvol=Array(NG).fill(100);grpG.forEach((n,g)=>{if(n)n.gain.value=1});
