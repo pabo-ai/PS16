@@ -76,8 +76,8 @@ body.erase .pad{outline:2px solid #e09a2a;outline-offset:-7px}
  .pad{grid-row:var(--lr);grid-column:var(--lc)}
  #tl{height:30px}
 }
-#ed,#kt,#sq,#qz,#mt,#sl,#st,#mc{position:fixed;inset:0;z-index:5;background:linear-gradient(var(--ch),var(--ch2));overflow:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px))}
-#ed .in,#kt .in,#sq .in,#qz .in,#mt .in,#sl .in,#st .in,#mc .in{max-width:680px;margin:0 auto;display:grid;gap:12px}
+#ed,#kt,#sq,#qz,#mt,#sl,#st,#mc,#br{position:fixed;inset:0;z-index:5;background:linear-gradient(var(--ch),var(--ch2));overflow:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px))}
+#ed .in,#kt .in,#sq .in,#qz .in,#mt .in,#sl .in,#st .in,#mc .in,#br .in{max-width:680px;margin:0 auto;display:grid;gap:12px}
 .eh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .eh h2{margin:0;font-size:24px;line-height:1.05}
 .eh .tb{padding:0 18px}
@@ -111,7 +111,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 :root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 :root{--grain:none}
 body{background:#121110}
-#app,#ed,#kt,#sq,#qz,#mt,#sl,#st,#mc{background:var(--grain),radial-gradient(130% 70% at 15% 0%,rgba(255,255,255,.38),transparent 60%),linear-gradient(#d4cfc3,#c0baad 55%,#b0aa9d)}
+#app,#ed,#kt,#sq,#qz,#mt,#sl,#st,#mc,#br{background:var(--grain),radial-gradient(130% 70% at 15% 0%,rgba(255,255,255,.38),transparent 60%),linear-gradient(#d4cfc3,#c0baad 55%,#b0aa9d)}
 #app{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.18),inset 2px 0 0 rgba(255,255,255,.25),inset -2px 0 0 rgba(0,0,0,.1)}
 @media(min-width:600px) and (min-height:700px){#app{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.18),0 30px 60px rgba(0,0,0,.6),0 0 0 1px #000}}
 .brand b{color:#2b2925;text-shadow:0 1px 0 rgba(255,255,255,.6)}
@@ -179,6 +179,22 @@ body.scr #app>.lcd{flex:0 0 auto;height:30%}
 #mcM{height:22px;background:#1f2a17;border:5px solid var(--dk);border-radius:7px;position:relative;overflow:hidden}
 #mcMf{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#7fd36a 0,#7fd36a 70%,#e8c33a 85%,#e2574c 100%)}
 #mcGo{height:64px;font-size:20px}
+#br{z-index:6}
+#brPk{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}#brPk .tb{flex:0 0 auto;height:40px;padding:0 12px;font-size:13px;white-space:nowrap}
+#brF{display:flex;gap:6px;overflow-x:auto}#brF .tb{flex:0 0 auto;height:34px;padding:0 10px;font-size:12px;white-space:nowrap}
+#brPk .tb.sel,#brF .tb.sel{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
+#brQ{height:42px;border-radius:8px;border:2px solid #8e897e;background:#f3f0ea;padding:0 12px;font:16px "Archivo Narrow",sans-serif;width:100%;box-sizing:border-box}
+.brT{display:grid;grid-template-columns:auto 44px 1fr 44px auto;gap:6px;align-items:center;font-weight:700}
+.brT b{text-align:center;font:24px VT323,monospace;background:var(--lcd);color:var(--li);border-radius:6px;padding:4px 0}
+.brT .tb{height:40px;padding:0 10px;font-size:12px}
+#brL{display:grid;gap:6px}
+.brr{display:grid;grid-template-columns:1fr 76px;gap:6px}
+.brr .tb{height:46px;text-align:left;padding:0 12px;font-size:14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;overflow:hidden}
+.brr .tb small{font:600 10.5px "Archivo Narrow",sans-serif;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.brr .tb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.brr .brl{align-items:center;font-size:13px}
+.brr.on .brp{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
+#ktMy{height:56px;font-size:16px;margin-bottom:6px}
 #stG{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #stG .tb{height:84px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #stG .tb small{font:600 11px/1 "Archivo Narrow",sans-serif;opacity:.8;letter-spacing:.04em}
@@ -356,7 +372,20 @@ body.mix .pad{cursor:ns-resize}
  <div class="in">
   <div class="eh"><h2>Kits → group <span id="ktG">A</span></h2><button class="tb light nl" id="ktX">CLOSE</button></div>
   <p class="hint">A kit fills the 16 pads of the group you are on: drums on pads 1–8, bass and sounds on 9–16. Your other groups and their patterns stay untouched, so you can stack a drum group, a jazz group, a dub group… If the song is still empty, the kit also brings a starter groove and its tempo. Every sound was designed from scratch for PS-16: modelled acoustic drums, keys, bass and FX, run through vintage sampler and vinyl chains.</p>
+  <button class="tb rec nl" id="ktMy">MY SOUNDS · IMPORT PACKS</button>
   <div id="ktL"></div>
+ </div>
+</section>
+<section id="br" hidden aria-label="My sounds">
+ <div class="in">
+  <div class="eh"><h2>My sounds</h2><button class="tb light nl" id="brX">CLOSE</button></div>
+  <div class="row"><label class="tb rec nl lbl" id="brImp">IMPORT PACK<input type="file" id="brFile" accept=".zip,application/zip,application/x-zip-compressed,audio/*,.wav,.aif,.aiff,.mp3,.m4a,.flac,.caf,.ogg" multiple></label><button class="tb nl" id="brDel">DELETE PACK</button></div>
+  <p class="hint" id="brMsg">Import a .zip sound pack (or audio files) from the Files app. Folders like Kicks, Snares and Loops stay organised.</p>
+  <div id="brPk"></div>
+  <input id="brQ" type="search" placeholder="Search: kick, snare, loop…" autocomplete="off">
+  <div id="brF"></div>
+  <div class="brT"><span>LOAD TO</span><button class="tb nl" id="brTp" aria-label="Previous pad">◀</button><b id="brT">A01</b><button class="tb nl" id="brTn" aria-label="Next pad">▶</button><button class="tb nl" id="brAll">FILL 16 PADS</button></div>
+  <div id="brL"></div>
  </div>
 </section>
 <section id="sl" hidden aria-label="Slice">
@@ -983,7 +1012,7 @@ $('bClr').onclick=()=>{const now=Date.now();if(now-clrArm<2500){pushUndo();seq.e
 document.addEventListener('keyup',e=>{const k='12345678'.indexOf(e.key);if(k>=0)padUp(k)});
 document.addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('input'))return;
- if(!$('ed').hidden||!$('kt').hidden||!$('sq').hidden||!$('qz').hidden||!$('mt').hidden||!$('sl').hidden||!$('st').hidden||!$('mc').hidden)return;
+ if(!$('ed').hidden||!$('kt').hidden||!$('sq').hidden||!$('qz').hidden||!$('mt').hidden||!$('sl').hidden||!$('st').hidden||!$('mc').hidden||!$('br').hidden)return;
  const k='12345678'.indexOf(e.key);if(k>=0&&!e.repeat){hit(k);startRpt(k);return}
  if(e.code==='Space'){e.preventDefault();playing?stop():start()}
 });
@@ -1467,6 +1496,82 @@ $('sCue').onclick=()=>{scrMode&&scrMode.send({seek:0});scrPos=scrTgt=0};
 $('sMot').onclick=()=>{scrMotor=!scrMotor;$('sMot').classList.toggle('on',scrMotor);$('sMot').textContent=scrMotor?'MOTOR ON':'MOTOR OFF';if(!scrDrag)scrMode&&scrMode.send({motor:scrMotor})};
 {const b=$('sCut');const dn=e=>{e.preventDefault();b.classList.add('held');if(scrNode)scrNode.gain.setTargetAtTime(0,ctx.currentTime,.003)},upc=()=>{b.classList.remove('held');const p=pads[scrPad];if(scrNode)scrNode.gain.setTargetAtTime(p?p.vol:1,ctx.currentTime,.003)};
  b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',upc);b.addEventListener('pointercancel',upc);b.addEventListener('pointerleave',upc)}
+/* ---------- my sounds: imported sample packs ---------- */
+const AUD=/\.(wav|wave|aif|aiff|mp3|m4a|aac|flac|caf|ogg)$/i;
+const putA=(k,v)=>new Promise(r=>{if(!idb)return r(false);try{const t=idb.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false)}catch(e){r(false)}});
+const delA=k=>new Promise(r=>{if(!idb)return r();try{const t=idb.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=t.onerror=t.onabort=()=>r()}catch(e){r()}});
+let brPacks=[],brCur=null,brFold='',brTgt=0,brPrev=null,brAllArm=0;
+async function brLoadIdx(){brPacks=(await get('packs2'))||[]}
+async function zipEntries(f){const n=f.size,tail=new DataView(await f.slice(Math.max(0,n-66000)).arrayBuffer());let e=-1;
+ for(let i=tail.byteLength-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('not a zip file');
+ let cnt=tail.getUint16(e+10,true),cdSize=tail.getUint32(e+12,true),cdOff=tail.getUint32(e+16,true);const base=Math.max(0,n-66000);
+ if(cdOff===0xffffffff||cnt===0xffff){const l=e-20;if(l>=0&&tail.getUint32(l,true)===0x07064b50){const z=Number(tail.getBigUint64(l+8,true));const zv=new DataView(await f.slice(z,z+56).arrayBuffer());cnt=Number(zv.getBigUint64(32,true));cdSize=Number(zv.getBigUint64(40,true));cdOff=Number(zv.getBigUint64(48,true))}}
+ const cd=new DataView(await f.slice(cdOff,cdOff+cdSize).arrayBuffer()),out=[],td=new TextDecoder('utf-8');let p=0;
+ for(let k=0;k<cnt&&p+46<=cd.byteLength;k++){if(cd.getUint32(p,true)!==0x02014b50)break;
+  const meth=cd.getUint16(p+10,true);let cs=cd.getUint32(p+20,true),us=cd.getUint32(p+24,true);const nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true);let lo=cd.getUint32(p+42,true);
+  const name=td.decode(new Uint8Array(cd.buffer,cd.byteOffset+p+46,nl));
+  let x=p+46+nl;const xe=x+xl;while(x+4<=xe){const id=cd.getUint16(x,true),sz=cd.getUint16(x+2,true);if(id===1){let q=x+4;if(us===0xffffffff){us=Number(cd.getBigUint64(q,true));q+=8}if(cs===0xffffffff){cs=Number(cd.getBigUint64(q,true));q+=8}if(lo===0xffffffff){lo=Number(cd.getBigUint64(q,true))}}x+=4+sz}
+  out.push({name,meth,cs,us,lo});p+=46+nl+xl+cl}
+ return out}
+async function zipRead(f,en){const h=new DataView(await f.slice(en.lo,en.lo+30).arrayBuffer());const st=en.lo+30+h.getUint16(26,true)+h.getUint16(28,true),blob=f.slice(st,st+en.cs);
+ if(en.meth===0)return await blob.arrayBuffer();if(en.meth!==8||typeof DecompressionStream==='undefined')throw new Error('unsupported zip compression');
+ return await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()}
+const brNice=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim();
+async function brImport(files){if(!files.length)return;if(!idb){$('brMsg').textContent='Storage is not available here.';return}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+ const loose=[];let lastId=null;
+ for(const f of files){
+  if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){
+   try{$('brMsg').textContent='Reading '+f.name+'…';const ents=(await zipEntries(f)).filter(e=>AUD.test(e.name)&&!/(^|\/)__MACOSX\//.test(e.name)&&!/(^|\/)\._/.test(e.name));
+    if(!ents.length){$('brMsg').textContent=f.name+': no audio files found in this zip.';continue}
+    const tops=new Set(ents.map(e=>e.name.split('/')[0])),strip=tops.size===1&&ents.every(e=>e.name.includes('/'));
+    const id='pk'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),items=[];let k=0,fail=0;
+    for(const en of ents){try{const buf=await zipRead(f,en);const parts=en.name.split('/');const file=parts.pop();const fold=(strip?parts.slice(1):parts).slice(-2).join(' / ');
+      const key='smp:'+id+':'+k;if(!(await putA(key,buf)))throw new Error('storage full');items.push({k:key,n:brNice(file),f:fold});k++}catch(e){fail++;if(/storage full/.test(e.message)){$('brMsg').textContent='Phone storage for PS-16 is full. Imported '+k+' sounds.';break}}
+     if(k%10===0)$('brMsg').textContent='Importing '+f.name+' · '+k+'/'+ents.length}
+    brPacks.push({id,name:f.name.replace(/\.zip$/i,''),items});await putA('packs2',brPacks);lastId=id;
+    $('brMsg').textContent='Imported '+items.length+' sounds from '+f.name+(fail?' ('+fail+' skipped)':'')+'.'}
+   catch(e){$('brMsg').textContent=f.name+': '+(e.message||'could not read this zip')+'. If it is a .rar, unzip it in Files and import the audio files.'}}
+  else if(AUD.test(f.name)||/^audio\//.test(f.type))loose.push(f)}
+ if(loose.length){const d=new Date(),id='pk'+Date.now().toString(36),items=[];let k=0;
+  for(const f of loose){const key='smp:'+id+':'+k;if(await putA(key,await f.arrayBuffer())){items.push({k:key,n:brNice(f.name),f:''});k++}}
+  brPacks.push({id,name:'Imported '+d.toLocaleDateString()+' '+d.toTimeString().slice(0,5),items});await putA('packs2',brPacks);lastId=id;$('brMsg').textContent='Imported '+items.length+' audio files.'}
+ if(lastId){brCur=lastId;brFold=''}brRender()}
+function brPack(){return brPacks.find(p=>p.id===brCur)||brPacks[0]||null}
+function brList(){const p=brPack();if(!p)return[];const q=$('brQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ return p.items.filter(it=>(!brFold||it.f===brFold)&&q.every(w=>(it.n+' '+it.f).toLowerCase().includes(w)))}
+function brRender(){const p=brPack();if(p)brCur=p.id;
+ $('brPk').innerHTML='';brPacks.forEach(pk=>{const b=document.createElement('button');b.className='tb nl'+(pk.id===brCur?' sel':'');b.textContent=pk.name+' · '+pk.items.length;b.onclick=()=>{brCur=pk.id;brFold='';brRender()};$('brPk').appendChild(b)});
+ $('brDel').disabled=!p;$('brDel').textContent='DELETE PACK';
+ const folds=p?[...new Set(p.items.map(i=>i.f).filter(Boolean))]:[];$('brF').innerHTML='';$('brF').hidden=folds.length<2;
+ ['',...folds].forEach(f=>{const b=document.createElement('button');b.className='tb nl'+(f===brFold?' sel':'');b.textContent=f||'ALL';b.onclick=()=>{brFold=f;brRender()};$('brF').appendChild(b)});
+ $('brT').textContent=pname(brTgt);
+ const L=brList(),box=$('brL');box.innerHTML='';
+ if(!p){box.innerHTML='<p class="hint">No packs yet. Tap IMPORT PACK and pick a .zip from Files, iCloud Drive, Downloads or AirDrop.</p>';return}
+ const show=L.slice(0,300);show.forEach(it=>{const r=document.createElement('div');r.className='brr';r.dataset.k=it.k;
+  const a=document.createElement('button');a.className='tb nl brp';a.innerHTML='<span></span><small></small>';a.firstChild.textContent='▶ '+it.n;a.lastChild.textContent=it.f||p.name;
+  const l=document.createElement('button');l.className='tb light nl brl';l.textContent='→ '+pname(brTgt);r.append(a,l);box.appendChild(r)});
+ if(L.length>show.length){const m=document.createElement('p');m.className='hint';m.textContent='Showing 300 of '+L.length+'. Search or pick a folder to narrow it down.';box.appendChild(m)}
+ if(!L.length){box.innerHTML='<p class="hint">Nothing matches.</p>'}}
+async function brBuf(k){const b=await get(k);if(!b)throw new Error('missing');return b instanceof ArrayBuffer?b:await new Response(b).arrayBuffer()}
+async function brPreview(k,row){unlock();try{if(brPrev)brPrev.stop()}catch(_){}document.querySelectorAll('.brr.on').forEach(x=>x.classList.remove('on'));row&&row.classList.add('on');
+ try{const ab=await brBuf(k);const b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(ab.slice(0),res,rej);if(q&&q.then)q.then(res,rej)});const s=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=.85;s.buffer=b;s.connect(g);g.connect(master);s.start();brPrev=s;s.onended=()=>{row&&row.classList.remove('on')}}
+ catch(e){$('brMsg').textContent='Could not play this file (format not supported on this device).';row&&row.classList.remove('on')}}
+async function brLoad(k,i,name){const ab=await brBuf(k);await loadAB(i,ab.slice(0),name.toUpperCase().slice(0,14),false);const p=pads[i];if(p){p.mode='hold';savePad(i)}updPads();flash(i)}
+function openBrowser(){$('kt').hidden=true;$('br').hidden=false;brTgt=sel;brLoadIdx().then(brRender)}
+$('ktMy').onclick=openBrowser;$('brX').onclick=()=>{try{if(brPrev)brPrev.stop()}catch(_){}$('br').hidden=true;updPads()};
+$('brFile').onchange=e=>{const fs=[...(e.target.files||[])];e.target.value='';brImport(fs)};
+$('brQ').oninput=()=>brRender();
+$('brTp').onclick=()=>{brTgt=(brTgt>>4)*16+((brTgt%16)+15)%16;brRender()};$('brTn').onclick=()=>{brTgt=(brTgt>>4)*16+((brTgt%16)+1)%16;brRender()};
+$('brL').addEventListener('click',async e=>{const r=e.target.closest('.brr');if(!r)return;const k=r.dataset.k,it=brPack().items.find(x=>x.k===k);
+ if(e.target.closest('.brp')){brPreview(k,r);return}
+ if(e.target.closest('.brl')){try{const t=brTgt;await brLoad(k,t,it.n);$('brMsg').textContent=it.n+' → '+pname(t)+' ✓';selPad(t);brTgt=(t>>4)*16+((t%16)+1)%16;brRender()}catch(err){$('brMsg').textContent='Could not load this file on this device.'}}});
+$('brAll').onclick=async()=>{const L=brList().slice(0,16);if(!L.length)return;if(Date.now()-brAllArm>2500){brAllArm=Date.now();$('brAll').textContent='TAP AGAIN';setTimeout(()=>{$('brAll').textContent='FILL 16 PADS'},2500);$('brMsg').textContent='This puts the first '+L.length+' sounds of this list on pads '+GL[grp]+'01–'+GL[grp]+String(L.length).padStart(2,'0')+'. Tap again to do it.';return}
+ brAllArm=0;$('brAll').textContent='FILL 16 PADS';let n=0;for(let j=0;j<L.length;j++){try{await brLoad(L[j].k,G(j),L[j].n);n++}catch(_){}$('brMsg').textContent='Loading '+(j+1)+'/'+L.length}
+ $('brMsg').textContent='Loaded '+n+' sounds into group '+GL[grp]+' ✓';updPads()};
+$('brDel').onclick=async()=>{const p=brPack();if(!p)return;if($('brDel').textContent!=='TAP AGAIN'){$('brDel').textContent='TAP AGAIN';setTimeout(()=>{$('brDel').textContent='DELETE PACK'},2500);return}
+ for(const it of p.items)await delA(it.k);brPacks=brPacks.filter(x=>x!==p);await putA('packs2',brPacks);brCur=null;$('brMsg').textContent='Deleted '+p.name+'. Pads that already use its sounds keep them.';brRender()};
 /* ---------- stems (AI source separation, MDX-Net, runs on device) ---------- */
 const STEMS=[['drums','DRUMS',4096,1.05,'kick snare hats'],['bass','BASS',16384,1.04,'bass line'],['vocals','VOCALS',8192,1.06,'voice'],['other','MELODY',8192,1.04,'horns keys strings']];
 const stOff=new Set(),stBuf={};let stBusy=false,ortP=null;
