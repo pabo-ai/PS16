@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PS-16">
 <meta name="theme-color" content="#cbc6ba">
 <link rel="manifest" href="manifest.webmanifest">
@@ -152,7 +152,9 @@ body.ei #ip{display:grid}
 @media(orientation:landscape) and (max-height:540px){.lcd .wv{height:96px}body.ei #ip{grid-column:1}}
 .bx{display:flex;gap:5px;flex:0 1 auto;min-width:0;margin-left:auto}.bx .tb{min-width:0;flex:0 1 auto;white-space:nowrap}
 .brand b{white-space:nowrap;line-height:1.1}
-@media(max-width:560px){.brand{flex-wrap:wrap;row-gap:6px}#app .brand>b{flex:0 0 100%}.bx{flex:1 1 100%}.bx .tb{flex:1 1 auto}body.rq .bx{flex:0 0 auto}body.ei .brand{row-gap:0}}
+#app .brand>b{font-size:clamp(12.5px,3.75vw,17px);flex:0 0 auto}
+.brand{gap:6px}.bx{gap:4px}
+@media(max-width:560px){#app .bx .tb{font-size:clamp(10.5px,3.25vw,13px);padding:0 clamp(4px,1.4vw,8px)}#rateQ .tb{font-size:13px}}
 #rateQ{display:none;flex:1 1 auto;align-self:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0}
 body.rq #rateQ{display:grid}body.rq #bStep,body.rq #bRate,body.rq #bMix,body.rq #bKit{display:none}
 #rateQ .tb{font:700 15px "Archivo Narrow",sans-serif;padding:0;height:auto;align-self:stretch}
