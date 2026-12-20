@@ -192,7 +192,7 @@ body.ei .brand b{display:none}
 #sPlay{display:none;flex:0 0 auto;min-width:96px;font-size:14px;padding:0 12px}body.scr #sPlay{display:block}#sPlay.on{background:linear-gradient(#7fd36a,#4fa83e);color:#132010}
 #ptP{display:none;flex-direction:column;gap:8px}
 body.pt.ei #ptP{display:flex}body.pt.ei #ip{display:none!important}
-#lvP{display:none;flex-direction:column;gap:8px}body.lv.ei #lvP{display:flex}body.lv.ei #ip{display:none!important}#lvR{width:100%;height:36px;accent-color:#e8a23a}
+#slUn[hidden]{display:none!important}#lvP{display:none;flex-direction:column;gap:8px}body.lv.ei #lvP{display:flex}body.lv.ei #ip{display:none!important}#lvR{width:100%;height:36px;accent-color:#e8a23a}
 #iRev.on,#lvN.on{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}#lvB .tb{font-size:12px}
 #ptR{width:100%;height:36px;accent-color:#e8a23a}
 .ptB{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.ptB .tb{height:46px;font-size:13px;padding:0}
@@ -465,6 +465,7 @@ body.mix .pad{cursor:ns-resize}
   <div class="kn" id="slSensRow"><label for="slSens">SENSITIVITY<small>more = more slices</small></label><input type="range" id="slSens" min="0" max="100" value="55"><output id="slSensV">55</output></div>
   <div class="ab"><b>Put slices on</b><div class="chips" id="slTo" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="tb nl" data-v="new">NEXT EMPTY GROUP</button><button class="tb nl" data-v="this">THIS GROUP</button></div><span>THIS GROUP overwrites its pads from pad 1 on. Beat slicing uses the current BPM.</span></div>
   <button class="tb rec nl" id="slGo" style="height:54px;font-size:17px">SLICE TO PADS</button>
+  <button class="tb light nl nbo" id="slUn" hidden style="height:auto;min-height:58px;text-align:left;padding:10px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:16px">UNDO LAST SLICE · START FRESH<small id="slUnT" style="font:500 13px/1.3 'Archivo Narrow',sans-serif;opacity:.8"></small></button>
   <p class="hint">Only the part between S and E is cut. Every slice lands on its own pad with its own start and end, so you can still fine-tune each one in SAMPLING.</p>
  </div>
 </section>
@@ -1923,7 +1924,7 @@ async function stemGo(){if(stBusy)return;const i=cur,p=pads[i];if(!p)return;
 $('stGo').onclick=stemGo;
 $('stRst').onclick=async()=>{const p=pads[cur];if(!p||!p.orig||stBusy)return;const so=p.soff||0;p.s+=so;p.e+=so;p.data=p.orig.data;p.data2=p.orig.data2;
  delete p.orig;delete p.soff;delete p.stOff;mkPeaks(p);await proc(p);savePad(cur);stOff.clear();view={a:0,b:p.data.length/p.sr};drawW();stRender();stP('ORIGINAL BACK ✓');msg('ORIGINAL BACK ✓',true)};
-$('iSlice').onclick=()=>{if(!pads[cur])return;copyOff();$('sl').hidden=false;slRender()};
+$('iSlice').onclick=()=>{if(!pads[cur])return;copyOff();$('sl').hidden=false;slRender();slUnShow()};
 $('slX').onclick=()=>{$('sl').hidden=true};
 $('slMode').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;slMode=b.dataset.v;slRender()};
 $('slTo').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;slTo=b.dataset.v;slRender()};
@@ -1931,13 +1932,22 @@ $('slSens').oninput=()=>slRender();
 const roSl=new ResizeObserver(drawSl);roSl.observe($('slW'));
 $('slGo').onclick=async()=>{const src=pads[cur],sl=slCur;if(!src||!sl.length)return;
  let g=grp;if(slTo==='new'){for(let k=0;k<NG;k++)if(!grpHas(k)&&!seq.events.some(e=>(e.p>>4)===k)){g=k;break}}
+ slUndo={g,prev:grp,src:cur,n:Math.min(16,sl.length),pads:pads.slice(g*16,g*16+16)};putA('slundo',{g,prev:grp,src:cur,n:slUndo.n,pads:slUndo.pads.map(padSer)}).catch(()=>{});
  $('slGo').textContent='SLICING…';
  for(let k=0;k<sl.length&&k<16;k++){const[s0,s1]=sl[k],sr=src.sr,a=Math.max(0,Math.floor((s0-1)*sr)),b=Math.min(src.data.length,Math.ceil((s1+1)*sr));
   const p=mkPad('SLICE '+(k+1),sr,src.data.slice(a,b),false);if(src.data2&&src.data2.length===src.data.length){p.data2=src.data2.slice(a,b);mkPeaks(p)}p.src=src.src;p.s=s0-a/sr;p.e=s1-a/sr;p.enh=src.enh;p.tune=src.tune;p.vol=src.vol;p.norm=src.norm;p.gain=src.gain;p.rev=src.rev;p.mode=src.mode||'hold';
   await proc(p);const gi=g*16+k;pads[gi]=p;savePad(gi)}
  $('sl').hidden=true;if(sl.length>8&&!seq.p16){seq.p16=true;saveSeq()}
  if(g!==grp)setGrp(g);updPads();ui();selPad(g*16);if(ein){loadEd(g*16);drawW()}
- msg(sl.length+' SLICES → GRP '+GL[g])};
+ msg(sl.length+' SLICES → GRP '+GL[g]+' · UNDO IN SLICE',true)};
+let slUndo=null;
+async function slUndoGet(){if(slUndo)return slUndo;const u=await get('slundo');if(u&&u.pads){u.pads=u.pads.map(x=>x&&x.data?Object.assign({},x):null);slUndo=u}return slUndo}
+async function slUnShow(){const u=await slUndoGet();$('slUn').hidden=!u;if(u)$('slUnT').textContent='Removes the '+u.n+' slices from group '+GL[u.g]+', puts back the pads that were there and returns to the original sound '+pname(u.src)+', so you can cut it again a different way.'}
+$('slUn').onclick=async()=>{const u=await slUndoGet();if(!u)return;if(playing)stop();$('slUn').disabled=true;
+ try{for(let i=0;i<N;i++){const gi=u.g*16+i;try{if(voices[gi])voices[gi].s.stop()}catch(_){}const x=u.pads[i]||null;if(x&&!x.proc){if(!x.pk)mkPeaks(x);await proc(x)}pads[gi]=x;savePad(gi)}
+  slUndo=null;delA('slundo').catch(()=>{});if(u.prev!==grp)setGrp(u.prev);updPads();ui();selPad(u.src);if(ein){loadEd(u.src);drawW()}
+  msg('SLICES REMOVED · ORIGINAL BACK',true);if(pads[cur])slRender();else $('sl').hidden=true;slUnShow()}
+ finally{$('slUn').disabled=false}};
 
 /* ---------- frame loop ---------- */
 function frame(){
