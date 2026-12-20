@@ -70,7 +70,7 @@ body.edit .pad.tgt{outline:3px solid var(--red);outline-offset:-3px;background:l
 body.erase .pad{outline:2px solid #e09a2a;outline-offset:-7px}
 @media(orientation:landscape) and (max-height:540px){
  #app{max-width:none;grid-template-columns:minmax(0,330px) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:16px}
- #grps{grid-column:1;align-self:start}
+ #grpW{grid-column:1;align-self:start}
  .brand{grid-column:1}.lcd{grid-column:1}.tp{grid-column:1;align-self:start}
  #pads{grid-column:2;grid-row:1/5;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
  .pad{grid-row:var(--lr);grid-column:var(--lc)}
@@ -199,7 +199,7 @@ body.pt.ei #ptP{display:flex}body.pt.ei #ip{display:none!important}
 .ptB2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ptB2 .tb{height:46px;font-size:14px}
 #scrP{display:none;flex-direction:column;gap:8px;min-height:0}
 body.scr #scrP{display:flex;flex:1 1 auto}
-body.scr #ip,body.scr #grps,body.scr #pads{display:none!important}
+body.scr #ip,body.scr #grpW,body.scr #pads{display:none!important}
 body.scr #app>.lcd{flex:0 0 auto;height:30%}
 #scrBar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;flex:none}
 #scrBar .tb{font-size:12px;height:44px}
@@ -259,9 +259,23 @@ body.mix .pad:not(.empty) .vb,body.mix .pad:not(.empty) .vv{display:block}
 body.mix .pad{cursor:ns-resize}
 #pads.p16 .pad .vv{font-size:24px;left:9px}body.mix .pad:not(.empty) .pn{display:none}
 #bMix.on{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
-#grps{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
-#grps #bShift,#grps #bCopy{font:700 10.5px "Archivo Narrow",sans-serif;background:linear-gradient(#f6f3ed,#dcd8cf 70%,#cdc8bd);color:#24231f;text-shadow:0 1px 0 rgba(255,255,255,.7)}
-#grps #bShift.on,#grps #bCopy.on{background:linear-gradient(#ffd27a,#e8a23a)}
+#grpW{position:relative}
+#grps{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;padding:2px 0 4px;margin:-2px 0 -4px}
+#grps::-webkit-scrollbar{display:none}
+#grps .tb{flex:0 0 calc((100% - 35px)/8)}#grps .tb:nth-child(8n+1){scroll-snap-align:start}
+#grpPg{position:absolute;left:0;right:0;bottom:-8px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+#grpPg i{display:block;width:14px;height:3px;border-radius:2px;background:rgba(0,0,0,.22)}#grpPg i.on{background:#c42f24}
+#lBpm{cursor:pointer;padding:0 5px;margin:-1px -5px -1px 0;border:1px solid currentColor;border-radius:3px}
+#bp{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 70px) 16px 16px}
+#bp[hidden]{display:none}
+.bpIn{width:100%;max-width:480px;display:grid;gap:12px;padding:16px;border-radius:14px;background:linear-gradient(#d4cfc3,#c0baad);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.bpH{display:flex;justify-content:space-between;align-items:center}.bpH b{font-size:22px}.bpH .tb{padding:0 18px}
+#bpV{text-align:center;font:84px/1 VT323,ui-monospace,monospace;background:var(--lcd);color:var(--li);border:6px solid var(--dk);border-radius:8px;padding:6px 0 2px;box-shadow:inset 0 3px 10px rgba(0,0,0,.4)}
+#bpV small{font-size:30px;margin-left:8px}
+.bpB{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.bpB .tb{height:54px;font-size:18px}
+#bpTap{height:58px;font-size:17px}#bpTap.hit{background:linear-gradient(#ffd27a,#e8a23a)}
+.tp #bShift,.tp #bCopy{font:700 10.5px "Archivo Narrow",sans-serif;background:linear-gradient(#f6f3ed,#dcd8cf 70%,#cdc8bd);color:#24231f;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.tp #bShift.on,.tp #bCopy.on{background:linear-gradient(#ffd27a,#e8a23a)}
 .pad.csrc{outline:3px dashed #e8a23a;outline-offset:-6px}
 #lMode{font-size:16px;align-self:flex-end;flex:none}
 .tb.rec.wait::after{animation:blink .5s steps(1) infinite}@keyframes blink{50%{opacity:.15}}
@@ -368,8 +382,8 @@ html.dk #grps .tb{font:700 15px/1 var(--ui);color:color-mix(in srgb,var(--c,#fff
 html.dk #grps .tb.has{color:var(--c);text-shadow:0 0 6px color-mix(in srgb,var(--c) 60%,transparent)}
 html.dk #grps .tb.sel{background:linear-gradient(color-mix(in srgb,var(--c) 90%,#fff),var(--c));color:#0b0c0d;text-shadow:none;box-shadow:0 0 0 1px #000,0 0 14px color-mix(in srgb,var(--c) 65%,transparent)}
 html.dk #grps .tb.mute{opacity:.45}
-html.dk #grps #bShift,html.dk #grps #bCopy{background:linear-gradient(#26272a,#1c1d1f);color:#8f939a;font:600 10px var(--ui);letter-spacing:.06em;text-shadow:none}
-html.dk #grps #bShift.on,html.dk #grps #bCopy.on{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.7);box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(255,255,255,.4)}
+html.dk .tp #bShift,html.dk .tp #bCopy{background:linear-gradient(#26272a,#1c1d1f);color:#8f939a;font:600 12px var(--ui);letter-spacing:.06em;text-shadow:none}
+html.dk .tp #bShift.on,html.dk .tp #bCopy.on{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.7);box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(255,255,255,.4)}
 /* RGB pads: dark rubber, glow in the group colour */
 html.dk #pads{gap:12px}html.dk #pads.p16{gap:9px}
 html.dk .pad{background:radial-gradient(120% 120% at 50% 40%,#232427,#1a1b1d 70%,#151618);color:#c9ccd1;border-radius:7px;text-shadow:none;box-shadow:0 0 0 1px #000,0 0 0 3px #0d0e0f,0 0 0 4px #26282b,inset 0 1px 0 rgba(255,255,255,.05),inset 0 -6px 12px rgba(0,0,0,.35);transition:background .18s,box-shadow .18s}
@@ -415,6 +429,11 @@ html.dk #pk{background:linear-gradient(#17181a,#0b0c0d)}
 html.dk .wk.on{background:linear-gradient(color-mix(in srgb,var(--gc) 55%,#fff),var(--gc))}html.dk .bk.on{background:linear-gradient(var(--gc),color-mix(in srgb,var(--gc) 55%,#000))}
 html.dk .wk.root::after,html.dk .bk.root::after{background:var(--gc)}
 html.dk #vin{background:#0b0c0e}
+html.dk #grpPg i{background:rgba(255,255,255,.14)}html.dk #grpPg i.on{background:var(--gc);box-shadow:0 0 6px var(--gc)}
+html.dk #lBpm{border-color:color-mix(in srgb,var(--gc) 60%,transparent)}
+html.dk .bpIn{background:linear-gradient(#1c1d20,#141517);color:#e6e8eb;box-shadow:0 0 0 1px #2b2d31,0 20px 50px rgba(0,0,0,.7)}
+html.dk #bpV{font:600 76px/1 var(--ui);color:var(--gc);background:radial-gradient(130% 120% at 50% 0%,#13161c,#07080a 70%);border:4px solid #000;box-shadow:0 0 0 1px #2b2d31,inset 0 6px 18px rgba(0,0,0,.6);font-variant-numeric:tabular-nums;padding:10px 0 6px}
+html.dk #bpV small{font-size:22px;color:#c7cbd1}html.dk #bpTap.hit{color:#fff;text-shadow:0 0 8px #fff;box-shadow:0 0 0 1px #000,inset 0 0 0 1px var(--gc),0 0 14px color-mix(in srgb,var(--gc) 50%,transparent)}
 </style>
 <style>html,body{margin:0}</style>
 </head>
@@ -422,7 +441,7 @@ html.dk #vin{background:#0b0c0e}
 <div id="app">
  <div class="brand"><b>PS-16 Pocket Sampler</b><button class="tb" id="sPlay" aria-label="Play or stop the beat">▶ PLAY</button><button class="tb" id="tapB" aria-label="Tap tempo">TAP</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">STEP</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
  <div class="lcd" aria-live="polite">
-  <div class="r"><span id="lPos">BAR 1.1.1</span><span id="lBpm">090 BPM</span></div>
+  <div class="r"><span id="lPos">BAR 1.1.1</span><span id="lBpm" role="button" tabindex="0" aria-label="Tempo. Tap to change">090 BPM</span></div>
   <canvas id="tl" aria-label="Sequence timeline"></canvas>
   <div id="gv" class="mo" role="slider" aria-label="Group volume" tabindex="0"><div id="gvF"></div><span id="gvT">GROUP A</span><span id="gvV">100%</span></div>
   <div class="r"><span id="lMsg">LOADING…</span><span id="lMode"></span></div>
@@ -434,8 +453,8 @@ html.dk #vin{background:#0b0c0e}
   <button class="tb rec" id="bRec">REC</button>
   <button class="tb" id="bPlay">PLAY</button>
   <button class="tb" id="bClick">METRO</button>
-  <button class="tb nl" id="bDn">BPM −</button>
-  <button class="tb nl" id="bUp">BPM +</button>
+  <button class="tb" id="bShift">SHIFT</button>
+  <button class="tb" id="bCopy">COPY</button>
   <button class="tb" id="bKeys" style="font-size:9.5px">KEYBOARD</button>
   <button class="tb nl r2" id="bUndo">UNDO</button>
   <button class="tb nl r2" id="bBars">LENGTH</button>
@@ -469,7 +488,7 @@ html.dk #vin{background:#0b0c0e}
   <div id="scrBar"><button class="tb nl" id="sCue">CUE</button><button class="tb nl on" id="sMot">MOTOR ON</button><button class="tb nl" id="sCut">CUT</button><button class="tb light nl" id="sDone">DONE</button></div>
   <canvas id="vin" aria-label="Vinyl record. Drag up or down to scratch"></canvas>
  </div>
- <div id="grps" role="group" aria-label="Groups"><button class="tb" id="bShift">SHIFT</button><button class="tb" id="bCopy">COPY</button></div>
+ <div id="grpW"><div id="grps" role="group" aria-label="Groups. Swipe for more groups"></div><div id="grpPg" aria-hidden="true"></div></div>
  <div id="pads"></div>
 </div>
 
@@ -567,6 +586,14 @@ html.dk #vin{background:#0b0c0e}
   <button class="tb rec nl" id="mcGo">● RECORD</button>
  </div>
 </section>
+<div id="bp" hidden role="dialog" aria-label="Tempo"><div class="bpIn">
+ <div class="bpH"><b>TEMPO</b><button class="tb light nl" id="bpX">DONE</button></div>
+ <div id="bpV">090</div>
+ <input type="range" id="bpR" min="50" max="200" step="1" value="90" aria-label="Tempo in BPM">
+ <div class="bpB"><button class="tb nl" data-d="-10">−10</button><button class="tb nl" data-d="-1">−1</button><button class="tb nl" data-d="1">+1</button><button class="tb nl" data-d="10">+10</button></div>
+ <button class="tb light nl" id="bpTap">TAP TEMPO</button>
+ <p class="hint" id="bpH">Hold −1 / +1 to move faster. Tap TAP TEMPO 4+ times in time to set it by feel.</p>
+</div></div>
 <section id="nb" hidden aria-label="New beat">
  <div class="in">
   <div class="eh"><h2>Clear / New beat</h2><button class="tb light nl" id="nbX">CLOSE</button></div>
@@ -643,7 +670,7 @@ registerProcessor('ps-lim',PL);`;
  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
  const ln=new AudioWorkletNode(ctx,'ps-lim',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
  master.disconnect();master.connect(ln);ln.connect(ctx.destination);window.__psLim=1}catch(e){}})();
-const SR=ctx.sampleRate,N=16,NG=8,TOT=N*NG,GL='ABCDEFGH';
+const SR=ctx.sampleRate,N=16,NG=26,TOT=N*NG,GL='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const pads=Array(TOT).fill(null);
 let grp=0;const G=i=>grp*16+i,V=gi=>gi-grp*16;
 const grpHas=g=>pads.slice(g*16,g*16+16).some(Boolean);
@@ -973,8 +1000,12 @@ const isMuted=g=>!!(seq.mutes&&seq.mutes[g]);
 function toggleMute(g){unlock();if(!Array.isArray(seq.mutes))seq.mutes=Array(NG).fill(false);seq.mutes[g]=!seq.mutes[g];
  if(seq.mutes[g]){for(let i=g*16;i<g*16+16;i++)rel(voices[i]);Object.keys(kv).forEach(k=>{if((+k.split(':')[0]>>4)===g)rel(kv[k])})}
  saveSeq();renderGrps();drawTL();msg('GRP '+GL[g]+(seq.mutes[g]?' MUTED':' ON'))}
-function renderGrps(){const box=$('grps');if(!box.querySelector('[data-g]')){box.insertAdjacentHTML('beforeend',[...GL].map((l,g)=>`<button class="tb" data-g="${g}" aria-label="Group ${l}">${l}</button>`).join(''));box.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=+b.dataset.g,now=Date.now();if(lastGT.g===g&&now-lastGT.t<380){lastGT={g:-1,t:0};toggleMute(g);return}lastGT={g,t:now};setGrp(g)}}
- document.documentElement.style.setProperty('--gc',GC[grp]);[...box.querySelectorAll('[data-g]')].forEach((b,g)=>{b.style.setProperty('--c',GC[g]);b.classList.toggle('sel',g===grp);b.classList.toggle('mute',isMuted(g));b.setAttribute('aria-pressed',g===grp);b.setAttribute('aria-label','Group '+GL[g]+(isMuted(g)?' muted':''));b.classList.toggle('has',grpHas(g)||seq.events.some(e=>(e.p>>4)===g))})}
+function grpPage(){const box=$('grps'),pw=box.clientWidth+5;return pw>5?Math.round(box.scrollLeft/pw):0}
+function grpDots(){const pg=$('grpPg'),n=Math.ceil(NG/8);if(pg.children.length!==n)pg.innerHTML='<i></i>'.repeat(n);const k=grpPage();[...pg.children].forEach((x,i)=>x.classList.toggle('on',i===k))}
+let grpShown=-1;
+function grpReveal(){const box=$('grps'),pw=box.clientWidth+5,want=Math.floor(grp/8);if(pw>5&&grpPage()!==want){box.scrollTo({left:want*pw,behavior:grpShown<0?'auto':'smooth'})}grpShown=grp;setTimeout(grpDots,350)}
+function renderGrps(){const box=$('grps');if(!box.querySelector('[data-g]')){box.addEventListener('scroll',()=>{clearTimeout(box._t);box._t=setTimeout(grpDots,60)},{passive:true});box.insertAdjacentHTML('beforeend',[...GL].map((l,g)=>`<button class="tb" data-g="${g}" aria-label="Group ${l}">${l}</button>`).join(''));box.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=+b.dataset.g,now=Date.now();if(lastGT.g===g&&now-lastGT.t<380){lastGT={g:-1,t:0};toggleMute(g);return}lastGT={g,t:now};setGrp(g)}}
+ document.documentElement.style.setProperty('--gc',GC[grp]);[...box.querySelectorAll('[data-g]')].forEach((b,g)=>{b.style.setProperty('--c',GC[g]);b.classList.toggle('sel',g===grp);b.classList.toggle('mute',isMuted(g));b.setAttribute('aria-pressed',g===grp);b.setAttribute('aria-label','Group '+GL[g]+(isMuted(g)?' muted':''));b.classList.toggle('has',grpHas(g)||seq.events.some(e=>(e.p>>4)===g))});if(grpShown!==grp)requestAnimationFrame(grpReveal);grpDots()}
 function setGrp(g){if(g===grp)return;unlock();held.length=0;
  const vs=sel%16,vc=cur%16;grp=g;if(keys)keys=false;
  if(ein){loadEd(G(vc));drawW()}selPad(G(vs));saveSeq();ui();drawTL();if(!$('sq').hidden)renderSq();
@@ -1078,9 +1109,16 @@ function tapTempo(){unlock();const now=performance.now();if(tapTs.length&&now-ta
  const iv=[];for(let k=1;k<tapTs.length;k++)iv.push(tapTs[k]-tapTs[k-1]);const sorted=[...iv].sort((a,b)=>a-b),med=sorted[sorted.length>>1];
  const good=iv.filter(x=>Math.abs(x-med)<med*.25),avg=good.reduce((a,b)=>a+b,0)/good.length;let bpm=Math.round(60000/avg);
  while(bpm<60)bpm*=2;while(bpm>180)bpm/=2;bpm=Math.round(bpm);setBpm(bpm);$('iMsg').textContent='TAP TEMPO '+String(seq.bpm).padStart(3,'0')+' BPM'+(tapTs.length<4?' (TAP MORE)':'')}
-function setBpm(v){v=Math.max(50,Math.min(200,v));if(playing){const pos=(ctx.currentTime-t0)/spb();seq.bpm=v;t0=ctx.currentTime-pos*spb()}else seq.bpm=v;saveSeq();ui()}
+function setBpm(v){v=Math.round(Math.max(50,Math.min(200,v)));if(playing){const pos=(ctx.currentTime-t0)/spb();seq.bpm=v;t0=ctx.currentTime-pos*spb()}else seq.bpm=v;saveSeq();ui()}
 let rep;const hold=(el,fn)=>{el.addEventListener('pointerdown',e=>{fn();clearInterval(rep);const st=Date.now();rep=setInterval(()=>{if(Date.now()-st>350)fn()},70)});['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>clearInterval(rep)));el.addEventListener('click',e=>{if(e.detail===0)fn()})};
-hold($('bDn'),()=>setBpm(seq.bpm-1));hold($('bUp'),()=>setBpm(seq.bpm+1));
+/* ---------- TEMPO panel (tap the BPM on the display) ---------- */
+function bpShow(){$('bpV').innerHTML=String(seq.bpm).padStart(3,'0')+'<small>BPM</small>';$('bpR').value=seq.bpm}
+function bpOpen(){unlock();bpShow();$('bp').hidden=false}
+$('lBpm').onclick=bpOpen;$('lBpm').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bpOpen()}};
+$('bpX').onclick=()=>{$('bp').hidden=true};$('bp').addEventListener('click',e=>{if(e.target===$('bp'))$('bp').hidden=true});
+$('bpR').oninput=e=>{setBpm(+e.target.value);bpShow()};
+$('bp').querySelectorAll('.bpB [data-d]').forEach(b=>hold(b,()=>{setBpm(seq.bpm+(+b.dataset.d));bpShow()}));
+$('bpTap').onclick=e=>{if(e.detail===0){tapTempo();bpShow()}};$('bpTap').addEventListener('pointerdown',e=>{e.preventDefault();tapTempo();bpShow();const b=$('bpTap');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90);$('bpH').textContent=tapTs.length<4?'KEEP TAPPING… ('+tapTs.length+')':'TEMPO SET BY TAP · '+seq.bpm+' BPM'});
 /* ---------- mixer ---------- */
 let mixOn=false,mxd=null;
 function gNode(g){if(!grpG[g]){const n=ctx.createGain();n.gain.value=gVol(g);n.connect(master);grpG[g]=n}return grpG[g]}
@@ -1253,7 +1291,7 @@ document.addEventListener('keydown',e=>{
 
 const tl=$('tl');
 function fit(c){const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[g,w,h]}
-const GC=['#ff3b30','#ff8a1f','#ffd60a','#34d058','#00d4c8','#2f86ff','#9b5cff','#ff3fa5'];
+const GC0=['#ff3b30','#ff8a1f','#ffd60a','#34d058','#00d4c8','#2f86ff','#9b5cff','#ff3fa5','#a8e01e','#2fe0a0','#3cc6ff','#5b6bff','#c45bff','#ff3fd2','#ff6f61','#ffb02e'],GC=Array.from({length:26},(_,g)=>GC0[g%16]);
 let DK=document.documentElement.classList.contains('dk');
 {const tb=document.querySelector('#app .brand>b');if(tb){tb.setAttribute('role','button');tb.setAttribute('aria-label','Switch look: classic or black');tb.onclick=()=>{setLook(!DK,true);updPads();msg(DK?'BLACK LOOK · TAP TITLE TO SWITCH':'CLASSIC LOOK · TAP TITLE TO SWITCH')}}if(DK){const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute('content','#0b0c0d')}}
 function PAL(){if(!DK)return{ink:'#1f2a17',wv:'#1f2a17',a:x=>'rgba(31,42,23,'+x+')',mk:'#c0261d',mk2:'#1f2a17',bg:'#a9b98f',rec:'#b8281f',ph:'#1f2a17',vin:'#2a2926',font:'18px VT323, ui-monospace, monospace'};
