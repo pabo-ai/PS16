@@ -797,17 +797,6 @@ body.scr #scrBar #sCut.held{color:#281b19;background:#ffb5aa}
 #deckOptions label{display:grid;grid-template-columns:1fr auto}
 #deckOptions label input{grid-column:1/-1;width:100%;height:34px}
 #deckOptions p{margin:0;font-size:12px;line-height:1.45;color:#b9c1cc}
-@media(orientation:landscape) and (max-height:540px){
- body.scr #app{grid-template-columns:minmax(205px,34%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:11px}
- body.scr #app>.lcd{height:auto;display:flex;flex-direction:column}
- body.scr #app>.lcd #lcdW{min-height:0;flex:1;position:relative}
- body.scr #app>.lcd #wv{height:100%;position:absolute;inset:0;margin:0}
- body.scr #app #scrP{grid-column:2;grid-row:1/-1;gap:7px}
- body.scr #app #vin{min-height:0}
- body.scr #app #scrBar .tb{height:36px;font-size:10px}
- body.scr #deckOptions:not([hidden]){inset:43px 0 0;gap:6px;padding:9px}
- body.scr #sStrip #sFader{height:40px}
-}
 #sTake,#sDeckName{display:none}
 body.scr #app .brand #sTake{display:block;min-width:100px;padding:0 9px;font:750 12px/1 system-ui,sans-serif;color:#ff9f95;background:linear-gradient(#312424,#231819);box-shadow:inset 0 0 0 1px #8b4c48,0 2px 2px #0004}
 body.scr #app .brand #sTake.taking{background:#ec4538;color:white}
@@ -815,10 +804,138 @@ body.scr #app .brand #sDeckName{display:block;flex:1;text-align:center;font:800 
 body.scr #app #sPlay{color:#eee;background:linear-gradient(#36393f,#282a2e)}
 body.scr #app #sPlay.on{color:#15291a;background:#96e4a0}
 body.scr #app #scrBar .tb:not(.light,.held,.on,#sCut){color:#e0e2e4}
-@media(orientation:landscape) and (max-height:540px) and (max-width:751px){
- body.scr #app .brand #sDeckName{display:none}
- body.scr #app .brand #sTake{font-size:11px}
+/* Landscape performance deck. Keep the same live controls and audio nodes
+   when rotating. The mixer and platter can trade places independently of
+   the crossfader's normal/reverse setting. */
+#sSwap{display:none}
+#sEndOptions{display:contents}
+#sFader{--cap:29px}
+#iTm{flex-shrink:0;max-width:72%;font-variant-numeric:tabular-nums}
+#iT{flex:1}
+body.ei:not(.scr) #lcdW{overflow:hidden}
+@media(orientation:landscape) and (max-height:330px){
+ body.ei:not(.scr) #app{row-gap:5px;padding-block:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-bottom))}
+ body.ei:not(.scr) #app .lcd{padding:2px 6px;border-width:4px}
+ body.ei:not(.scr) #app .lcd .wv{margin:1px 0}
+ body.ei:not(.scr) #app .brand .tb,body.ei:not(.scr) #app #grps .tb{height:32px}
 }
+@media(orientation:landscape) and (max-height:290px){
+ body.ei:not(.scr) #app .lcd .r.eo:last-child{display:none}
+ body.ei:not(.scr) #app #ip:not(.noSample) .tb{height:27px}
+ body.ei:not(.scr) #app .lcd .wv{height:clamp(18px,calc(100dvh - 226px),58px)}
+}
+body.ei:not(.scr) #app .lcd .r.eo{line-height:1.08}
+@media(orientation:landscape){
+ body.scr #app{
+  --edge:clamp(6px,2.3vh,16px);--gap:clamp(6px,1vw,11px);
+  --panel:clamp(218px,35vw,448px);--unit:calc((var(--panel) - 5 * var(--gap)) / 6);
+  --bank:2;--disc:1;
+  display:grid;position:fixed;inset:0;margin:0!important;max-width:none;height:auto!important;border-radius:0;
+  grid-template-columns:minmax(0,1fr) repeat(6,var(--unit));
+  grid-template-rows: .8fr 1.65fr .9fr 1.9fr 1.15fr;
+  gap:clamp(5px,2vh,12px) var(--gap);
+  padding:max(var(--edge),env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+          max(11px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  touch-action:none;overscroll-behavior:none;
+ }
+ body.scr #app.rightDeck{--bank:1;--disc:7;grid-template-columns:repeat(6,var(--unit)) minmax(0,1fr)}
+ body.scr #app .brand,body.scr #app #scrP,body.scr #app #scrBar{display:contents}
+ body.scr #app .brand #sDeckName{display:none}
+ body.scr #app #vin{
+  grid-column:var(--disc);grid-row:1/-1;display:block;width:100%;height:100%;min-height:0;
+  background:#171719;box-shadow:0 0 0 2px #0006,0 2px 0 #fff6;border-radius:12px;touch-action:none;
+ }
+ body.scr #app #scrBar .tb,body.scr #app .brand :is(#sPlay,#sTake){
+  display:block;height:100%;width:100%;min-height:0;min-width:0;padding:0 2px;white-space:nowrap;
+  font:700 clamp(12px,1.8vw,18px)/1 "Archivo Narrow","Arial Narrow",Arial,sans-serif;
+  letter-spacing:.015em;touch-action:none;
+ }
+ body.scr #app #sSwap{display:block}
+ body.scr #app #sDeck{grid-area:1/var(--bank)/2/span 3}
+ body.scr #app #sDone{grid-area:1/calc(var(--bank) + 3)/2/span 3}
+ body.scr #app .lcd{
+  grid-area:2/var(--bank)/3/span 6;min-height:0;height:auto;display:flex;flex-direction:column;
+  border-width:4px;padding:3px 7px;justify-content:space-between;gap:1px;
+ }
+ body.scr #app .lcd .r.eo{line-height:1;flex:none;font-size:clamp(16px,2.15vw,21px)}
+ html.dk body.scr #app .lcd .r.eo{font-size:clamp(11px,1.35vw,15px);letter-spacing:0}
+ body.scr #app .lcd #lcdW{min-height:0;flex:1;position:relative}
+ body.scr #app .lcd #wv{height:100%;width:100%;position:absolute;inset:0;margin:0}
+ body.scr #app #sPlay{grid-area:3/var(--bank)/4/span 2}
+ body.scr #app #sMot{grid-area:3/calc(var(--bank) + 2)/4/span 2}
+ body.scr #app #sTake{grid-area:3/calc(var(--bank) + 4)/4/span 2}
+ body.scr #app #sStrip{
+  grid-area:4/var(--bank)/5/span 6;display:grid;position:relative;
+  grid-template-columns:1fr 1fr;grid-template-rows:17px minmax(0,1fr);
+  padding:clamp(3px,1.7vh,12px) clamp(12px,2vw,32px);gap:0;touch-action:none;
+  border:2px solid #141417;border-radius:9px;
+  background:linear-gradient(#2c2d2e,#19191b);box-shadow:inset 0 2px 5px #000a,0 1px 0 #ffffff50;
+ }
+ #sStrip :is(#sLeft,#sRight){display:flex;align-items:center;gap:6px;font:700 clamp(12px,1.56vw,16px)/1 "Archivo Narrow",Arial,sans-serif;
+  letter-spacing:.08em;color:#bcbcbc;pointer-events:none;grid-row:1}
+ #sStrip #sRight{justify-self:end;flex-direction:row-reverse}
+ #sStrip :is(#sLeft,#sRight)::before{content:"";width:6px;height:6px;background:#111;border-radius:50%;box-shadow:0 1px 1px #fff3}
+ #sStrip :is(#sLeft,#sRight).lit{color:#faf6ed}
+ #sStrip :is(#sLeft,#sRight).lit::before{background:var(--lamp);box-shadow:0 0 7px var(--lamp)}
+ #sStrip::before{
+  content:"";grid-area:2/1/3/-1;margin:0 18px;height:24px;align-self:center;pointer-events:none;
+  background:linear-gradient(#ddd9ce,#ddd9ce) center/2px 100% no-repeat,
+   repeating-linear-gradient(90deg,#999991 0 1px,transparent 1px 10%) center/100% 16px no-repeat;
+  border-right:1px solid #999991;
+ }
+ body.scr #sStrip #sFader{
+  --cap:36px;grid-area:2/1/3/-1;z-index:1;height:100%;min-height:0;align-self:stretch;cursor:ew-resize;
+ }
+ #sFader::-webkit-slider-thumb{
+  width:var(--cap);height:clamp(32px,13vh,66px);margin-top:calc(3.5px - clamp(16px,6.5vh,33px));
+  border:1px solid #070708;border-radius:4px;
+  background:linear-gradient(90deg,#141414,#595957 9%,#2a2a29 15%,#151514 43%,#efece2 44% 56%,#151514 57%,#2a2a29 85%,#575753 91%,#111);
+  box-shadow:0 3px 4px #000c,0 0 0 1px #0007,inset 0 2px 0 #fff4,inset 0 -3px 2px #000;
+ }
+ #sFader::-moz-range-thumb{width:var(--cap);height:clamp(32px,13vh,66px);box-sizing:border-box}
+ body.scr #app #sCue{grid-area:5/var(--bank)/6/span 3}
+ body.scr #app #sCut{grid-area:5/calc(var(--bank) + 3)/6/span 3}
+ body.scr #app.rightDeck #sCue{grid-column:4/span 3}
+ body.scr #app.rightDeck #sCut{grid-column:1/span 3}
+ body.scr #app #scrBar :is(#sCue,#sCut){font-size:clamp(16px,2vw,23px);letter-spacing:.08em}
+ body.scr #app #scrBar #sCut.held{background:#ffb761;color:#1b1713}
+ body.scr #app #deckOptions:not([hidden]){
+  grid-area:2/var(--bank)/-1/span 6;position:relative;inset:auto;z-index:3;min-height:0;
+  padding:clamp(6px,1.6vh,14px);gap:clamp(4px,1.6vh,13px);grid-template-rows:repeat(5,minmax(31px,1fr));
+  overflow:auto;touch-action:pan-y;box-shadow:0 0 0 2px #0004;
+ }
+ body.scr #deckOptions p{display:none}
+ body.scr #app #sEndOptions{display:grid}
+ body.scr #app #sEndOptions .tb{width:100%}
+ body.scr #deckOptions .tb{height:100%;padding:0 2px;font-size:clamp(11px,1.5vw,16px)}
+ body.scr #deckOptions label{grid-template-rows:auto 1fr;line-height:1.1;font-size:clamp(11px,1.5vw,15px)}
+ body.scr #deckOptions label input{height:100%;min-height:0;margin:0}
+}
+@media(orientation:landscape) and (max-height:295px){
+ body.scr #app{row-gap:5px;grid-template-rows:.85fr 1.4fr .92fr 1.58fr 1fr}
+ body.scr #app .lcd{padding:2px 5px;border-width:3px;gap:0}
+ body.scr #app .lcd .r.eo{font-size:13px}
+ body.scr #app #deckOptions:not([hidden]){padding:5px;gap:4px}
+ body.scr #app #sStrip{padding-block:2px;grid-template-rows:13px minmax(0,1fr)}
+}
+@media(orientation:landscape) and (max-width:680px){
+ body.scr #app #scrBar .tb,body.scr #app .brand :is(#sPlay,#sTake){font-size:11px;letter-spacing:0}
+}
+/* Leave room for each parameter name even under Safari's expanded bars. */
+#deckOptions #sEndOptions{display:contents}
+@media(orientation:landscape){
+ body.scr #deckOptions label input::-webkit-slider-thumb{width:20px;height:20px;margin-top:-6px}
+ body.scr #deckOptions label input::-moz-range-thumb{width:18px;height:18px}
+ body.scr #deckOptions label{align-items:center}
+ body.scr #deckOptions label output{font-variant-numeric:tabular-nums}
+ body.scr #app:has(#sDeck[aria-expanded=true]) :is(.lcd,#sPlay,#sTake,#sMot,#sStrip,#sCut,#sCue){visibility:hidden}
+}
+@media(orientation:landscape) and (max-height:315px){
+ body.scr #deckOptions label{grid-template-columns:75px 1fr 32px;grid-template-rows:1fr;gap:3px}
+ body.scr #deckOptions label input{grid-area:1/2/2/3}
+ body.scr #deckOptions label output{grid-area:1/3/2/4;text-align:right}
+}
+
 /* Hardware legends. Use drawn strokes so mobile fonts cannot substitute emoji. */
 .nudge::before{content:"";display:block;width:8px;height:8px;margin:auto;border:solid currentColor;border-width:0 2.5px 2.5px 0;pointer-events:none}
 .nudge.left::before{transform:translateX(2px) rotate(135deg)}
@@ -906,7 +1023,10 @@ body.scr #look{display:none}
    <label>Surface <output id="sWearVal"></output><input id="sWear" type="range" min="0" max="100" step="1"></label>
    <label>Motor torque <output id="sDriveVal"></output><input id="sDrive" type="range" min="50" max="175" step="5"></label>
    <div class="dPair"><button class="tb nl" id="sCurve">SHARP</button><button class="tb nl" id="sFlip">NORMAL</button></div>
-   <button class="tb nl" id="sReset">RESET CUE</button>
+   <div class="dPair" id="sEndOptions">
+    <button class="tb nl" id="sReset">RESET CUE</button>
+    <button class="tb nl" id="sSwap" title="Move the record to the other hand">SWAP SIDES</button>
+   </div>
    <p>Hold CUE to mark a spot. Drag the record and use the fader with your other hand. CUT opens a closed fader.</p>
   </div>
   <canvas id="vin" aria-label="Vinyl record. Drag to scratch"></canvas>
@@ -1597,9 +1717,9 @@ const LAND='(orientation:landscape) and (max-height:540px)';
 function fitPads(){const pd=$('pads'),app=$('app');if(!pd||!app)return;if(matchMedia(LAND).matches){pd.style.width=pd.style.height='';return}
  const cs=getComputedStyle(app),W=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),gap=parseFloat(cs.rowGap)||10;
  let other=0,n=0;for(const el of app.children){if(getComputedStyle(el).display==='none')continue;n++;if(el===pd||el.classList.contains('lcd'))continue;other+=el.offsetHeight}
- const avail=H-other-gap*(n-1)-(ein?70:118),pg=parseFloat(getComputedStyle(pd).columnGap)||9,pt=parseFloat(getComputedStyle(pd).paddingTop)||0;
+ const avail=H-other-gap*(n-1)-(ein?110:118),pg=parseFloat(getComputedStyle(pd).columnGap)||9,pt=parseFloat(getComputedStyle(pd).paddingTop)||0;
  if(seq.p16){const ph=Math.max(160,Math.min(W,avail-pt));pd.style.width=Math.min(W,ph*1.42)+'px';pd.style.height=(ph+pt)+'px'}
- else{const w=W,c=(w-3*pg)/4;pd.style.width=w+'px';pd.style.height=(2*c+pg+pt)+'px'}}
+ else{const w=W,c=(w-3*pg)/4;pd.style.width=w+'px';pd.style.height=Math.min(2*c+pg+pt,Math.max(130,avail))+'px'}}
 function ui(){
  mixSwitches();
  $('bPlay').textContent=playing?'STOP':'PLAY';if($('pkPlay')){$('pkPlay').textContent=playing?'STOP':'PLAY';$('pkPlay').classList.toggle('on',playing);$('pkRec').classList.toggle('on',rec)}pkSync();$('sPlay').textContent=playing?'STOP':'PLAY';$('sPlay').classList.toggle('on',playing);$('bPlay').classList.toggle('on',playing);
@@ -2184,7 +2304,7 @@ function syncMode(){const p=pads[cur];$('mOne').classList.toggle('sel',!!p&&p.mo
 const setMode=m=>{const p=pads[cur];if(!p)return;p.mode=m;syncMode();savePad(cur)};
 function times(){const p=pads[cur];$('iTm').textContent=p?'S '+p.s.toFixed(2)+' E '+p.e.toFixed(2):'';$('tS').textContent='S '+(p?p.s.toFixed(3):'0.000');$('tE').textContent='E '+(p?p.e.toFixed(3):'0.000');$('tL').textContent=(p?(p.e-p.s).toFixed(3):'0.000')+' s'}
 function setSel(m){markSel=m;$('iS').classList.toggle('sel',m==='s');$('iE').classList.toggle('sel',m==='e');$('mS').classList.toggle('sel',m==='s');$('mE').classList.toggle('sel',m==='e')}
-$('mS').onclick=()=>setSel('s');$('mE').onclick=()=>setSel('e');
+$('mS').onclick=()=>{setSel('s');drawW()};$('mE').onclick=()=>{setSel('e');drawW()};
 const dur=()=>{const p=pads[cur];return p?p.data.length/p.sr:1};
 function setView(a,span){const D=dur();span=Math.max(Math.min(.02,D),Math.min(D,span));a=Math.max(0,Math.min(D-span,a));view={a,b:a+span}}
 function setMark(m,t){const p=pads[cur];if(!p)return;const D=dur();t=Math.max(0,Math.min(D,t));if(m==='s')p.s=Math.min(t,p.e-.005);else p.e=Math.max(t,p.s+.005);p.s=Math.max(0,p.s);p.e=Math.min(D,p.e);times()}
@@ -2462,14 +2582,30 @@ const up=e=>{
 wv.addEventListener('pointerup',up);wv.addEventListener('pointercancel',up);wv.addEventListener('lostpointercapture',up);
 let phWas=false;
 function playPos(){const p=pads[cur],v=voices[cur];if(!p||!p.proc||!v)return null;const now=ctx.currentTime;if(now<v.t||(v.end&&now>v.end))return null;const el=(now-v.t)*v.rate;return el<p.proc.duration?el:null}
+// Keep marker flags, audio and zoom labels in separate lanes. A short
+// selection still has two legible flags even at the ends of the canvas.
+function trimLayout(w,h,xs,xe,zoomed){
+ const tag=h>=42&&w>=44?16:0,scale=zoomed&&h>=78?18:0;
+ const inside=x=>x>=-.5&&x<=w+.5;
+ const shownS=inside(xs),shownE=inside(xe);
+ const clip=x=>Math.max(0,Math.min(w-19,Math.round(x)));
+ let s=clip(xs),e=clip(xe-19);
+ if(shownS&&shownE&&s+22>e){
+  s=Math.max(0,Math.min(w-41,Math.round((xs+xe-41)/2)));
+  e=s+22;
+ }
+ return {tag,scale,top:tag?tag+2:0,bottom:h-scale,shownS,shownE,s,e};
+}
 function drawW(){if(scrOn){drawScrW();return}
- const[g,w,h]=fit(wv);g.clearRect(0,0,w,h);if(!w)return;
+ const[g,w,h]=fit(wv);g.clearRect(0,0,w,h);if(!w||!h)return;
  const P=PAL(),ink=P.ink,p=pads[cur];
  g.font=P.font;
  if(!p){g.fillStyle=ink;g.textAlign='center';g.fillText('HOLD PAD TO RECORD',w/2,h/2+6,w-8);return}
- const sp=view.b-view.a,sr=p.sr,d=p.data,mid=h/2,amp=(h<110?h/2-2:h/2-16)/p.gpk;
- const xs=tToX(p.s),xe=tToX(p.e);
- g.fillStyle=DK?'rgba(0,0,0,.55)':P.a(.15);g.fillRect(0,0,Math.max(0,xs),h);g.fillRect(xe,0,w-xe,h);
+ const sp=view.b-view.a,sr=p.sr,d=p.data,xs=tToX(p.s),xe=tToX(p.e);
+ const lanes=trimLayout(w,h,xs,xe,view.a>0||view.b<dur()-.0001);
+ const {top,bottom}=lanes,mid=(top+bottom)/2,amp=Math.max(1,(bottom-top)/2-2)/Math.max(.000001,p.gpk);
+ g.fillStyle=DK?'rgba(0,0,0,.55)':P.a(.15);
+ g.fillRect(0,top,Math.max(0,xs),bottom-top);g.fillRect(xe,top,w-xe,bottom-top);
  g.fillStyle=P.a(.3);g.fillRect(0,mid,w,1);
  g.fillStyle=P.wv;
  for(let x=0;x<w;x++){
@@ -2479,12 +2615,41 @@ function drawW(){if(scrOn){drawScrW();return}
   else{const k1=Math.min(d.length,i1);for(let k=Math.max(0,i0);k<k1;k++){const v=d[k];if(v<mn)mn=v;if(v>mx)mx=v}}
   if(mx<mn)continue;const y0=mid-mx*amp,y1=mid-mn*amp;g.fillRect(x,y0,1,Math.max(1,y1-y0));
  }
- const mk=(x,l,on)=>{if(x<-20||x>w+20)return;g.fillStyle=on?P.mk:P.mk2;g.fillRect(Math.round(x)-1,0,2,h);const tx=l==='S'?x:x-20;g.fillRect(tx,0,20,18);g.fillStyle=P.bg;g.textAlign='center';g.fillText(l,tx+10,15)};
- mk(xs,'S',markSel==='s');mk(xe,'E',markSel==='e');
- g.fillStyle=ink;g.textAlign='left';g.fillText(view.a.toFixed(2)+'s',4,h-5);g.textAlign='right';g.fillText(view.b.toFixed(2)+'s',w-4,h-5);
- const v=voices[cur];
+ const line=(x,active)=>{
+  g.fillStyle=active?P.mk:P.mk2;
+  g.fillRect(Math.max(0,Math.min(w-2,Math.round(x)-1)),top,2,bottom-top);
+ };
+ if(lanes.shownS)line(xs,markSel==='s');
+ if(lanes.shownE)line(xe,markSel==='e');
  const ph=playPos();
- if(ph!=null){const x=tToX(p.s+ph);if(x>=-2&&x<=w+2){g.fillStyle=DK?P.wv:P.mk;g.fillRect(Math.round(x)-1,0,2,h);g.beginPath();g.moveTo(x-6,0);g.lineTo(x+6,0);g.lineTo(x,8);g.closePath();g.fill()}}
+ if(ph!=null){
+  const x=tToX(p.s+ph);
+  if(x>=-2&&x<=w+2){
+   g.fillStyle=DK?P.wv:P.mk;g.fillRect(Math.round(x)-1,top,2,bottom-top);
+   g.beginPath();g.moveTo(x-4,top);g.lineTo(x+4,top);g.lineTo(x,top+5);g.closePath();g.fill();
+  }
+ }
+ // On compact LCDs the header already gives S and E. Use two small
+ // opposing ticks on the waveform instead of another pair of timecodes.
+ const flag=(x,tx,l,active)=>{
+  g.fillStyle=active?P.mk:P.mk2;
+  if(!lanes.tag){
+   const wide=Math.min(7,w),edge=l==='S'?top:bottom-4;
+   g.fillRect(Math.max(0,Math.min(w-wide,x-(l==='S'?0:wide))),edge,wide,4);
+   return;
+  }
+  g.fillRect(tx,0,19,lanes.tag);
+  g.fillStyle=DK?'#101113':(active?'#fff8de':P.bg);
+  g.font='bold 12px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(l,tx+9.5,lanes.tag/2+.5);
+ };
+ if(lanes.shownS)flag(xs,lanes.s,'S',markSel==='s');
+ if(lanes.shownE)flag(xe,lanes.e,'E',markSel==='e');
+ if(lanes.scale){
+  g.fillStyle=ink;g.font=P.font;g.textBaseline='middle';g.textAlign='left';
+  g.fillText(view.a.toFixed(2)+'s',1,h-8,w/2-4);
+  g.textAlign='right';g.fillText(view.b.toFixed(2)+'s',w-1,h-8,w/2-4);
+ }
 }
 const roW=new ResizeObserver(drawW);roW.observe(wv);
 
@@ -2982,7 +3147,7 @@ function drawSl(){const c=$('slW'),[g,w,h]=fit(c);g.clearRect(0,0,w,h);const p=p
  g.font='16px VT323, monospace';g.textAlign='left';
  slCur.forEach(([s0],k)=>{const x=(s0-a)/sp*w;g.fillStyle=PAL().mk;g.fillRect(Math.round(x),0,2,h);g.fillText(String(k+1),x+4,14)})}
 /* ---------- scratch (vinyl) ---------- */
-let scrDur=1,scrOn=false,scrNode=null,scrMode=null,scrPos=0,scrTgt=0,scrDrag=null,scrMotor=true,scrPad=-1,scrDisc=null,scrSR=1,scrSp=null;
+let scrDur=1,scrOn=false,scrNode=null,scrMode=null,scrPos=0,scrTgt=0,scrDrag=null,scrMotor=true,scrPad=-1,scrDisc=null,scrSR=1;
 const RPM_T=1.8,SCR_SPAN=2.4; // one turn at 33 1/3 rpm, seconds (positions below are in seconds of the sample)
 /* Speed-adaptive, windowed-sinc interpolation. The filter is evaluated in
    record coordinates and is symmetric in both directions. Coarser levels
@@ -3242,8 +3407,10 @@ function grooveNoise(sr){const L=Math.round(RPM_T*sr),n=new Float32Array(L);let 
  const ticks=14+Math.floor((rnd()+.5)*6);for(let k=0;k<ticks;k++){const at=Math.floor((rnd()+.5)*(L-8)),a=(.05+(rnd()+.5)*.15)*(rnd()<0?-1:1),w=1+Math.floor((rnd()+.5)*3);for(let j=0;j<w;j++)n[at+j]+=a*(j?-.6:1)}
  return n}
 let scrLL=true,scrWear=18,scrTorque=100,scrFast=false,scrReverse=false,scrSharp=true;
+let scrRight=true;
 let scrLoading=false,scrCue=0,scrHeld=false,scrPeak=1,scrAnim=0,scrCueTimer=0;
 try{
+ scrRight=localStorage.getItem('ps16RightDeck')!=='0';
  scrLL=localStorage.getItem('ps16scrll')!=='0';
  const prefs=JSON.parse(localStorage.getItem('ps16deck')||'{}');
  if(Number.isFinite(prefs.wear))scrWear=Math.min(100,Math.max(0,prefs.wear));
@@ -3258,6 +3425,12 @@ function faderGain(){
 }
 function syncFader(){
  const gain=faderGain(),open=gain>.002;
+ const audible=scrHeld?!open:open;
+ for(const id of ['sLeft','sRight']){
+  const isOpen=(id==='sRight')!==scrReverse;
+  $(id).classList.toggle('lit',audible===isOpen);
+  $(id).style.setProperty('--lamp',isOpen?'#92f288':'#ff685e');
+ }
  $('sCut').textContent=open?'CUT':'OPEN';
  $('sCut').classList.toggle('held',scrHeld);
  $('sFader').setAttribute('aria-valuetext',open?Math.round(gain*100)+'% open':'Cut');
@@ -3284,6 +3457,8 @@ function deckControls(save){
  }catch(_){}
 }
 function deckOptions(open){
+
+ if(open)releaseDeckHands();
  $('deckOptions').hidden=!open;$('sDeck').setAttribute('aria-expanded',String(open));
  $('sDeck').classList.toggle('on',open);$('sDeck').textContent=open?'BACK':'DECK';
 }
@@ -3315,7 +3490,7 @@ async function scrEnter(){
   scrMotor=false;scrHeld=false;scrCue=0;scrPos=scrTgt=0;
   scrMode.send({...deckParams(),L:levels,ssr:bsr,N:noise,nl:1,de:riaa(ctx.sampleRate,true),seek:0,drag:false,motor:false},
    [...levels.flat().map(a=>a.buffer),noise.buffer]);
-  scrOn=true;lastTake=-1;takeUI();document.body.classList.add('scr');
+  syncDeckOrientation();scrOn=true;lastTake=-1;takeUI();deckDirection();document.body.classList.add('scr');
   $('sFader').value=scrReverse?0:1000;syncFader();deckControls(false);deckOptions(false);
   $('iT').textContent=pname(index)+' '+p.name;$('iMsg').textContent='DRAG VINYL · HOLD CUE TO SET';
   scrDisc=null;scrAnim=requestAnimationFrame(scrFrame);
@@ -3324,41 +3499,123 @@ async function scrEnter(){
 }
 function scrExit(){
  if(!scrOn)return;
- if(deckTake)finishTake();scrOn=false;clearTimeout(scrCueTimer);cancelAnimationFrame(scrAnim);
+ if(deckTake)finishTake();releaseDeckHands();scrOn=false;clearTimeout(scrCueTimer);cancelAnimationFrame(scrAnim);
  scrNode?.disconnect();scrMode?.send({unload:true});
  document.body.classList.remove('scr');scrDrag=null;scrDisc=null;deckOptions(false);
- iTitle();$('iMsg').textContent='TAP PAD = EDIT IT';fitPads();drawW();
+ iTitle();times();$('iMsg').textContent='TAP PAD = EDIT IT';fitPads();drawW();
 }
-function scrBuildDisc(R,dpr){const D=Math.ceil(2*R),c=document.createElement('canvas');c.width=c.height=D;const g=c.getContext('2d'),o=D/2;
+function scrBuildDisc(R,dpr,wide){const D=Math.ceil(2*R),c=document.createElement('canvas');c.width=c.height=D;const g=c.getContext('2d'),o=D/2;
  g.fillStyle='#0c0c0d';g.beginPath();g.arc(o,o,R,0,7);g.fill();
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  for(let r=R*.36;r<R*.985;r+=1.3*dpr){const gap=[.52,.63,.76,.88].some(x=>Math.abs(r/R-x)<.006);g.strokeStyle=gap?'rgba(0,0,0,.9)':'rgba(255,255,255,'+(.025+rnd()*.05).toFixed(3)+')';g.lineWidth=.6*dpr;g.beginPath();g.arc(o,o,r,0,7);g.stroke()}
  g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2*dpr;g.beginPath();g.arc(o,o,R*.985,0,7);g.stroke();
  for(let k=0;k<260;k++){const a=rnd()*6.283,r=R*(.37+rnd()*.6);g.fillStyle='rgba(255,255,255,'+(.08+rnd()*.25).toFixed(2)+')';g.fillRect(o+Math.cos(a)*r,o+Math.sin(a)*r,dpr*(.6+rnd()),dpr*(.6+rnd()))}
  const lr=R*.33,lg=g.createRadialGradient(o,o,lr*.1,o,o,lr);lg.addColorStop(0,'#e0533f');lg.addColorStop(1,'#b8301f');g.fillStyle=lg;g.beginPath();g.arc(o,o,lr,0,7);g.fill();
+ if(wide){
+  const ring=(r,t,color)=>{g.lineWidth=t;g.strokeStyle=color;g.beginPath();g.arc(o,o,r,0,7);g.stroke()};
+  ring(lr*.945,dpr,'#611a1777');ring(lr*.90,dpr*.65,'#ffce9977');ring(lr*.32,1.5*dpr,'#84241966');
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffedd3';
+  g.font='900 '+Math.round(lr*.355)+'px "Archivo Narrow",Arial,sans-serif';
+  g.fillText('PS-16',o,o-lr*.56);
+  g.font='700 '+Math.round(lr*.145)+'px "Archivo Narrow",Arial,sans-serif';
+  g.fillText(scrFast?'45 RPM':'33 ⅓ RPM',o,o+lr*.62);
+  g.font='700 '+Math.round(lr*.205)+'px "Archivo Narrow",Arial,sans-serif';
+  g.fillText(GL[scrPad>>4],o-lr*.61,o);g.fillText(String((scrPad%16)+1).padStart(2,'0'),o+lr*.61,o);
+  const cap=g.createLinearGradient(o-lr*.08,o-lr*.06,o+lr*.06,o+lr*.09);
+  for(const [p,c] of [[0,'#080909'],[.35,'#eeeae3'],[.56,'#bdbbb8'],[1,'#181818']])cap.addColorStop(p,c);
+  g.fillStyle=cap;g.beginPath();g.arc(o,o,lr*.083,0,7);g.fill();ring(lr*.086,dpr,'#221919');
+  return c;
+ }
  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1.5*dpr;g.beginPath();g.arc(o,o,lr*.72,0,7);g.stroke();
  g.fillStyle='#f4efe6';g.textAlign='center';g.textBaseline='middle';g.font='800 '+Math.round(lr*.22)+'px "Archivo Narrow",Arial,sans-serif';g.fillText('PS-16',o+lr*.5,o-lr*.18);
  g.font='700 '+Math.round(lr*.09)+'px Arial,sans-serif';g.fillText(scrFast?'45 RPM · SIDE A':'33 ⅓ RPM · SIDE A',o+lr*.55,o+lr*.22);
  g.fillStyle='#d9d4c8';g.beginPath();g.arc(o,o,lr*.06,0,7);g.fill();
- g.fillStyle='#f6f3ec';g.save();g.translate(o,o);g.fillRect(R*.4,-R*.012,R*.26,R*.024);g.restore();
  return c}
-function scrFrame(){if(!scrOn)return;const c=$('vin'),[g,w,h]=fit(c);const dpr=window.devicePixelRatio||1;
- const R=Math.max(w*1.02,h*.62),cx=w-8-R,cy=h/2;if(!scrDisc||scrDisc.R!==R){scrDisc=scrBuildDisc(R*dpr,dpr);scrDisc.R=R}
+// The hit test and the drawing share one spindle, including after a turn.
+// In portrait the original zoomed-in right edge remains a vertical strip.
+const wideDeck=matchMedia('(orientation:landscape)');
+function discGeometry(w,h){
+ const wide=wideDeck.matches;
+ const R=wide?Math.max(1,Math.min(w*.457,h*.64)):Math.max(w*1.02,h*.62);
+ return {R,cx:wide?w/2:w-8-R,cy:h/2,wide};
+}
+// Pre-render the brushed rim, strobe dots and fixed reflections just once
+// per layout. Only the groove texture, label and cue tape turn with audio.
+function deckBed(w,h,R,cx,cy,scale){
+ const bed=document.createElement('canvas');
+ bed.width=Math.ceil(w*scale);bed.height=Math.ceil(h*scale);
+ const g=bed.getContext('2d');
+ g.scale(scale,scale);g.translate(cx,cy);
+ const steel=g.createLinearGradient(-w*.32,-h*.5,w*.34,h*.55);
+ steel.addColorStop(0,'#373739');steel.addColorStop(.52,'#1b1c1d');steel.addColorStop(1,'#2a2929');
+ g.fillStyle=steel;g.fillRect(-cx,-cy,w,h);
+ function circle(r,fill){g.fillStyle=fill;g.beginPath();g.arc(0,0,r,0,2*Math.PI);g.fill()}
+ g.shadowColor='#000';g.shadowOffsetY=3*scale;g.shadowBlur=9*scale;
+ circle(R*1.075,'#08080a');g.shadowColor='transparent';
+ const ring=g.createLinearGradient(-R*.68,-R*.9,R*.7,R*.85);
+ for(const [p,c] of [[0,'#605e5d'],[.16,'#f0e9db'],[.32,'#8c8a81'],[.5,'#494848'],[.71,'#d3d0c9'],[1,'#757472']])ring.addColorStop(p,c);
+ circle(R*1.061,ring);circle(R*1.05,'#181819');
+ for(let row=0;row<3;row++){
+  const radius=R*(1.013+row*.013),count=[144,136,128][row];
+  for(let i=0;i<count;i++){
+   const a=2*Math.PI*(i+row*.33)/count;
+   const x=radius*Math.cos(a),y=radius*Math.sin(a);
+   g.fillStyle=ring;g.beginPath();g.arc(x,y,Math.max(.65,R*(row===1?.0057:.0035)),0,7);g.fill();
+  }
+ }
+ circle(R*1.006,'#060606');
+ // A fixed index on the mixer side stays visible under the scratching hand.
+ const index=scrRight?-1:1;
+ g.fillStyle='#ffb448';g.beginPath();g.moveTo(index*R*1.007,0);
+ g.lineTo(index*R*1.06,-5);g.lineTo(index*R*1.06,5);g.closePath();g.fill();
+ return bed;
+}
+function vinylSheen(g,cx,cy,R){
+ if(!g.createConicGradient)return null;
+ const glow=g.createConicGradient(0,cx,cy);
+ const peaks=[[.064,.021,.07],[.334,.054,.13],[.405,.023,.055],[.68,.025,.05],[.83,.062,.16],[.909,.012,.035]];
+ glow.addColorStop(0,'#ffffff00');
+ for(const [p,s,a] of peaks){
+  glow.addColorStop(p-s,'#ffffff00');glow.addColorStop(p,'rgba(238,239,255,'+a+')');glow.addColorStop(p+s,'#ffffff00');
+ }
+ glow.addColorStop(1,'#ffffff00');return glow;
+}
+function scrFrame(){
+ if(!scrOn)return;
+ syncDeckOrientation();
+ const c=$('vin'),[g,w,h]=fit(c);
+ scrAnim=requestAnimationFrame(scrFrame);
+ if(!w||!h)return;
+ const {R,cx,cy,wide}=discGeometry(w,h),scale=Math.min(window.devicePixelRatio||1,2);
  const pos=scrDrag?scrTgt:scrPos,ang=pos/scrSR/RPM_T*2*Math.PI;
- g.fillStyle=PAL().vin;g.fillRect(0,0,w,h);
- g.save();g.translate(cx,cy);g.rotate(ang);g.drawImage(scrDisc,-R,-R,2*R,2*R);g.restore();
- if(g.createConicGradient){if(!scrSp||scrSp.R!==R||scrSp.cx!==cx){const cg=g.createConicGradient(0,cx,cy);[[0,0],[.93,0],[.965,.09],[1,0]].forEach(([o,a])=>cg.addColorStop(o,'rgba(255,255,255,'+a+')'));
-  const cg2=g.createConicGradient(0,cx,cy);[[0,0],[.025,.07],[.06,0],[1,0]].forEach(([o,a])=>cg2.addColorStop(o,'rgba(255,255,255,'+a+')'));scrSp={R,cx,g1:cg,g2:cg2}}
-  g.save();g.beginPath();g.arc(cx,cy,R*.98,0,7);g.arc(cx,cy,R*.34,0,7,true);g.fillStyle=scrSp.g1;g.fill('evenodd');g.fillStyle=scrSp.g2;g.fill('evenodd');g.restore()}
- g.fillStyle='#e8a23a';g.fillRect(w-7,cy-1.5,7,3);
- drawScrW();scrAnim=requestAnimationFrame(scrFrame)}
+ if(!scrDisc||scrDisc.w!==w||scrDisc.h!==h||scrDisc.wide!==wide||scrDisc.scale!==scale||scrDisc.side!==scrRight){
+  scrDisc={w,h,wide,scale,side:scrRight,face:scrBuildDisc(R*scale,scale,wide),
+   bed:wide?deckBed(w,h,R,cx,cy,scale):null,sheen:vinylSheen(g,cx,cy,R)};
+ }
+ if(scrDisc.pos===pos&&scrDisc.cue===scrCue&&scrDisc.dark===DK)return;
+ scrDisc.pos=pos;scrDisc.cue=scrCue;scrDisc.dark=DK;
+ if(wide)g.drawImage(scrDisc.bed,0,0,w,h);
+ else{g.fillStyle=PAL().vin;g.fillRect(0,0,w,h)}
+ g.save();g.translate(cx,cy);g.rotate(ang);g.drawImage(scrDisc.face,-R,-R,2*R,2*R);g.restore();
+ if(scrDisc.sheen){
+  g.save();g.beginPath();g.arc(cx,cy,R*.982,0,2*Math.PI);g.arc(cx,cy,R*.345,0,2*Math.PI,true);
+  g.fillStyle=scrDisc.sheen;g.fill('evenodd');g.restore();
+ }
+ // The tape lines up with the index at CUE, without rotating the label
+ // or moving playback just because the user set a different cue.
+ g.save();g.translate(cx,cy);g.rotate(ang-scrCue/RPM_T*2*Math.PI+(wide&&scrRight?Math.PI:0));
+ g.fillStyle='#faf4df';g.fillRect(R*(wide?.69:.4),-R*.013,R*.276,R*.026);g.restore();
+ if(!wide){g.fillStyle='#e8a23a';g.fillRect(w-7,cy-1.5,7,3)}
+ drawScrW();
+}
 function drawScrW(){const p=pads[scrPad];const[g,w,h]=fit(wv);g.clearRect(0,0,w,h);if(!w||!p||!p.proc)return;const d=p.proc.getChannelData(0),sr=p.proc.sampleRate;
  const pos=(scrDrag?scrTgt:scrPos)*sr,span=sr*SCR_SPAN,a=pos-span/2,step=span/w,ink=PAL().wv,mid=h/2;const pk=scrPeak;
- g.fillStyle=ink;for(let x=0;x<w;x++){const i0=Math.floor(a+x*step),i1=Math.floor(a+(x+1)*step);if(i1<0||i0>=d.length)continue;let m=0;for(let i=Math.max(0,i0);i<Math.min(d.length,i1);i+=4){const v=Math.abs(d[i]);if(v>m)m=v}const y=m/pk*(h/2-6);g.fillRect(x,mid-y,1,Math.max(1,2*y))}
+ g.fillStyle=ink;for(let x=0;x<w;x++){const i0=Math.floor(a+x*step),i1=Math.floor(a+(x+1)*step);if(i1<0||i0>=d.length)continue;let m=0;for(let i=Math.max(0,i0);i<Math.min(d.length,i1);i+=4){const v=Math.abs(d[i]);if(v>m)m=v}const y=m/pk*Math.max(1,h/2-2);g.fillRect(x,mid-y,1,Math.max(1,2*y))}
  if(a<0){g.fillStyle=PAL().mk;g.fillRect(-a/step,4,2,h-8)}
  if(scrCue>0){g.fillStyle='#f7aa47';g.fillRect((scrCue*sr-a)/step,1,2,h-2)}
  g.fillStyle=DK?'#fff':'#c53a2c';g.fillRect(w/2-1,0,3,h);
- const t=pos/sr;$('iTm').textContent=(t<-.004?'−'+(-t).toFixed(2):Math.max(0,t).toFixed(2))+'s'}
+ const t=pos/sr,label=(t<-.004?'−'+(-t).toFixed(2):Math.max(0,t).toFixed(2))+'s';
+ if($('iTm').textContent!==label)$('iTm').textContent=label}
 /* Capture only the deck after the crossfader, ahead of the group strip.
    The user can scratch over the running beat without printing it twice. */
 let deckTake=null,lastTake=-1;
@@ -3375,7 +3632,7 @@ function takeUI(){
  b.disabled=dest===-1||!!take?.ending;
  b.classList.toggle('taking',!!take);
  b.setAttribute('aria-pressed',String(!!take));
- b.textContent=dest===-1?'PADS FULL':take?(take.ending?'SAVING…':'■ SAVE '+pname(dest)):'● REC → '+pname(dest);
+ b.textContent=dest===-1?'PADS FULL':take?(take.ending?'SAVING…':'■ SAVE '+pname(dest)):'● REC '+pname(dest);
  b.title='Record up to 30 seconds of scratch only. Saves to an unused pad.';
  $('sDeckName').textContent=take?'REC':lastTake<0?'PS–16':'✓ '+pname(lastTake);
 }
@@ -3456,6 +3713,7 @@ function scrAttach(el,start,delta){
  const hist=[];
  const push=(t,x)=>{hist.push([t,x]);if(hist.length>24)hist.shift()};
  el.addEventListener('pointerdown',e=>{
+  syncDeckOrientation();
   if(!scrOn||scrDrag||e.button!==0)return;
   e.preventDefault();e.stopPropagation();unlock();
   try{el.setPointerCapture(e.pointerId)}catch(_){}
@@ -3463,6 +3721,7 @@ function scrAttach(el,start,delta){
   const t=scrT(e);push(t,scrTgt);scrMode.send({drag:true,pt:[t,0]});
  });
  el.addEventListener('pointermove',e=>{
+  syncDeckOrientation();
   if(!scrDrag||scrDrag.id!==e.pointerId||scrDrag.el!==el)return;
   const events=e.getCoalescedEvents?.();
   const list=events?.length?events:[e];
@@ -3477,6 +3736,7 @@ function scrAttach(el,start,delta){
   scrTgt=next;push(t,next);scrMode.send({pt:[t,next-scrDrag.x0],packet,sent});
  }
  function up(e){
+  syncDeckOrientation();
   if(!scrDrag||scrDrag.id!==e.pointerId||scrDrag.el!==el)return;
   const cancel=e.type!=='pointerup';
   const now=scrT(e);
@@ -3507,20 +3767,50 @@ function scrAttach(el,start,delta){
  for(const name of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(name,up);
 }
 {
- const c=$('vin');let la=0,cx=0,cy=0,minRadius=0;
- const ang=e=>Math.atan2(e.clientY-cy,e.clientX-cx);
+ const c=$('vin');
+ let cx,cy,hub,x,y;
  scrAttach(c,e=>{
-  const r=c.getBoundingClientRect(),R=Math.max(r.width*1.02,r.height*.62);
-  cx=r.left+r.width-8-R;cy=r.top+r.height/2;minRadius=.25*R;la=ang(e);
+  const r=c.getBoundingClientRect(),disc=discGeometry(r.width,r.height);
+  cx=r.left+disc.cx;cy=r.top+disc.cy;hub=disc.R*.24;
+  x=e.clientX-cx;y=e.clientY-cy;
  },q=>{
-  const a=ang(q);let d=a-la;
-  if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;la=a;
-  const grip=Math.min(1,Math.hypot(q.clientX-cx,q.clientY-cy)/minRadius);
-  return d*grip/(2*Math.PI)*RPM_T;
+  const nx=q.clientX-cx,ny=q.clientY-cy;
+  const cross=x*ny-y*nx,dot=x*nx+y*ny;
+  // Avoid a sudden half-turn when a stroke crosses the spindle. Farther
+  // out, use the signed arc, including when it crosses the -pi/pi seam.
+  const d=Math.atan2(cross,Math.max(hub*hub,dot));
+  x=nx;y=ny;
+  return d/(2*Math.PI)*RPM_T;
  });
 }
 {let lx=0;scrAttach(wv,e=>{lx=e.clientX},q=>{const d=q.clientX-lx;lx=q.clientX;return -d*SCR_SPAN/Math.max(1,wv.clientWidth)})}
 $('iScr').onclick=scrEnter;$('sDone').onclick=async()=>{if(deckTake)await finishTake();scrExit()};
+// Discard touches with old coordinates after changing sides or rotating.
+// Neither the motor nor a recording should restart as a result.
+let cutId=null,cueId=null,faderId=null;
+function releaseDeckHands(){
+ clearTimeout(scrCueTimer);cueId=cutId=faderId=null;
+ if(scrDrag){scrDrag=null;scrMode?.send({drag:false,v:0,motor:scrMotor,cancel:true})}
+ if(scrHeld){scrHeld=false;syncFader()}
+}
+function deckDirection(){
+ $('app').classList.toggle('rightDeck',scrRight);
+ $('sSwap').setAttribute('aria-label',scrRight?'Swap sides, move record to left':'Swap sides, move record to right');
+}
+$('sSwap').onclick=()=>{
+ releaseDeckHands();scrRight=!scrRight;deckDirection();deckOptions(false);
+ try{localStorage.setItem('ps16RightDeck',scrRight?'1':'0')}catch(_){}
+};
+let deckWide=wideDeck.matches;
+function syncDeckOrientation(){
+ if(deckWide===wideDeck.matches)return;
+ deckWide=wideDeck.matches;
+ if(scrOn){releaseDeckHands();scrDisc=null}
+}
+// WebKit can deliver the media query event after the resize. Check at
+// layout and input boundaries too, but cancel only once per direction.
+window.addEventListener('resize',syncDeckOrientation);
+wideDeck.addEventListener?.('change',syncDeckOrientation);
 $('sMot').onclick=()=>{scrMotor=!scrMotor;deckControls(false)};
 $('sDeck').onclick=()=>deckOptions($('deckOptions').hidden);
 $('sRPM').onclick=()=>{scrFast=!scrFast;scrDisc=null;deckControls(true)};
@@ -3540,6 +3830,7 @@ $('sReset').onclick=()=>{scrCue=0;scrSeek();deckOptions(false)};
 {
  const b=$('sCue');let held=false;
  b.onpointerdown=e=>{
+  if(cueId!=null)return;cueId=e.pointerId;
   e.preventDefault();held=false;clearTimeout(scrCueTimer);
   try{b.setPointerCapture(e.pointerId)}catch(_){}
   scrCueTimer=setTimeout(()=>{
@@ -3547,12 +3838,12 @@ $('sReset').onclick=()=>{scrCue=0;scrSeek();deckOptions(false)};
    $('iMsg').textContent='CUE SET · '+scrCue.toFixed(3)+' s';
   },420);
  };
- b.onpointerup=()=>{clearTimeout(scrCueTimer);if(!held)scrSeek()};
- b.onpointercancel=()=>{clearTimeout(scrCueTimer);held=true};
+ b.onpointerup=e=>{if(cueId!==e.pointerId)return;cueId=null;clearTimeout(scrCueTimer);if(!held)scrSeek()};
+ b.onpointercancel=b.onlostpointercapture=e=>{if(cueId!==e.pointerId)return;cueId=null;clearTimeout(scrCueTimer);held=true};
  b.onclick=e=>{if(e.detail===0)scrSeek()};
 }
 {
- const b=$('sCut');let cutId=null;
+ const b=$('sCut');
  b.onpointerdown=e=>{
   if(cutId!=null)return;
   e.preventDefault();cutId=e.pointerId;scrHeld=true;
@@ -3564,7 +3855,7 @@ $('sReset').onclick=()=>{scrCue=0;scrSeek();deckOptions(false)};
  b.onkeyup=b.onblur=()=>{if(cutId==null){scrHeld=false;syncFader()}};
  const pause=()=>{
   if(!scrOn)return;
-  if(deckTake)finishTake();clearTimeout(scrCueTimer);scrHeld=false;cutId=null;scrMotor=false;scrDrag=null;
+  if(deckTake)finishTake();releaseDeckHands();scrMotor=false;
   scrMode.send({drag:false,v:0,motor:false,cancel:true});syncFader();deckControls(false);
  };
  addEventListener('blur',pause);
@@ -3573,28 +3864,31 @@ $('sReset').onclick=()=>{scrCue=0;scrSeek();deckOptions(false)};
 // A second finger on the fader may be a non-primary pointer. Handle the
 // whole track ourselves, keeping native keyboard and VoiceOver input.
 {
- const f=$('sFader');let id=null;
+ const f=$('sFader'),rail=$('sStrip');let left=0,travel=1;
  function slide(e){
-  const box=f.getBoundingClientRect(),travel=Math.max(1,box.width-29);
-  const position=Math.max(0,Math.min(1,(e.clientX-box.left-14.5)/travel));
+  const position=Math.max(0,Math.min(1,(e.clientX-left)/travel));
   f.value=Math.round(1000*position);
   syncFader();
  }
- f.addEventListener('pointerdown',e=>{
-  if(id!==null||e.button!==0)return;
-  e.preventDefault();id=e.pointerId;
-  try{f.setPointerCapture(id)}catch(_){}
+ rail.addEventListener('pointerdown',e=>{
+  syncDeckOrientation();
+  if(faderId!==null||e.button!==0)return;
+  if(!scrOn||!$('deckOptions').hidden)return;
+  e.preventDefault();faderId=e.pointerId;
+  const box=f.getBoundingClientRect(),cap=parseFloat(getComputedStyle(f).getPropertyValue('--cap'))||29;
+  left=box.left+cap/2;travel=Math.max(1,box.width-cap);
+  try{rail.setPointerCapture(faderId)}catch(_){}
   slide(e);
  });
- f.addEventListener('pointermove',e=>{if(e.pointerId===id)slide(e)});
+ rail.addEventListener('pointermove',e=>{syncDeckOrientation();if(e.pointerId===faderId)slide(e)});
  for(const name of ['pointerup','pointercancel','lostpointercapture']){
-  f.addEventListener(name,e=>{
-   if(e.pointerId!==id)return;
+  rail.addEventListener(name,e=>{
+   syncDeckOrientation();
+   if(e.pointerId!==faderId)return;
    if(name==='pointerup')slide(e);
-   id=null;
+   faderId=null;
   });
  }
- addEventListener('blur',()=>{id=null});
 }
 /* ---------- landscape piano (secret: KEYBOARD + turn the phone) ---------- */
 const PK_LO=24,PK_HI=108,isBlk=m=>[1,3,6,8,10].includes(((m%12)+12)%12);
