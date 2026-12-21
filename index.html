@@ -241,6 +241,11 @@ body.scr #app>.lcd{flex:0 0 auto;height:30%}
 .brr.on .brp{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
 #ktMy{height:56px;font-size:16px;margin-bottom:6px}
 #nb .nbo{height:auto;min-height:64px;text-align:left;padding:12px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:17px}
+#nb .pjCur{display:grid;gap:2px;padding:10px 14px}#nb .pjCur span{font-size:12px;letter-spacing:.08em}#nb .pjCur b{font-size:22px}
+.pjRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pjRow .tb{height:52px;font-size:16px}
+.pjRow4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pjRow4 .tb{height:42px;font-size:14px}
+.pjH{margin:10px 0 0;font-size:15px;letter-spacing:.06em}
+#pjL .mk .kit{border-left-color:#c42f24}#pjL:empty::after{content:'No saved projects yet. Tap SAVE to keep this beat.';opacity:.7;font-size:14px}
 #nb .nbo small{font:500 13px/1.3 "Archivo Narrow",sans-serif;opacity:.8;text-align:left}
 #stG{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #stG .tb{height:84px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
@@ -460,7 +465,7 @@ html.dk #bpV small,html.dk #lnV small{font-size:22px;color:#c7cbd1}html.dk #bpTa
   <button class="tb" id="bKeys" style="font-size:9.5px">KEYBOARD</button>
   <button class="tb nl r2" id="bUndo">UNDO</button>
   <button class="tb nl r2" id="bRedo">REDO</button>
-  <button class="tb nl r2" id="bClr">CLEAR</button>
+  <button class="tb nl r2" id="bClr" style="font-size:10.5px">PROJECT</button>
   <button class="tb nl r2" id="bPads">16 PADS</button>
   <button class="tb nl r2" id="bQ" style="font-size:10px">QUANTIZE</button>
   <button class="tb light r2" id="bEdit" style="font-size:9.5px">SAMPLING</button>
@@ -604,7 +609,17 @@ html.dk #bpV small,html.dk #lnV small{font-size:22px;color:#c7cbd1}html.dk #bpTa
 </div></div>
 <section id="nb" hidden aria-label="New beat">
  <div class="in">
-  <div class="eh"><h2>Clear / New beat</h2><button class="tb light nl" id="nbX">CLOSE</button></div>
+  <div class="eh"><h2>Project</h2><button class="tb light nl" id="nbX">CLOSE</button></div>
+  <div class="ab pjCur"><span>NOW EDITING</span><b id="pjName">UNSAVED BEAT</b></div>
+  <div class="pjRow" id="pjBtns"><button class="tb rec nl" id="pjSave">SAVE</button><button class="tb nl" id="pjSaveAs">SAVE AS NEW</button></div>
+  <h3 class="pjH">EXPORT MP3</h3>
+  <div class="pjRow4" id="exL"><button class="tb nl" data-n="1">LOOP ×1</button><button class="tb nl sel" data-n="2">×2</button><button class="tb nl" data-n="4">×4</button><button class="tb nl" data-n="8">×8</button></div>
+  <button class="tb light nl" id="exGo" style="height:54px;font-size:16px">EXPORT MP3</button>
+  <p class="hint" id="exMsg">Renders the whole beat (all groups that are not muted, with mixer volumes) to a 192 kbps MP3. ×2 means the loop plays twice.</p>
+  <button class="tb rec nl" id="exShare" hidden style="height:54px;font-size:16px">SAVE / SHARE MP3</button>
+  <h3 class="pjH">MY PROJECTS</h3>
+  <div id="pjL"></div>
+  <h3 class="pjH">CLEAR / NEW BEAT</h3>
   <button class="tb nl nbo" id="nbGrp"><span>CLEAR GROUP <span id="nbG">A</span> PATTERN</span><small>Erase the pattern of this group only. Its sounds and other groups stay.</small></button>
   <button class="tb nl nbo" id="nbGS"><span>EMPTY GROUP <span id="nbG2">A</span></span><small>Remove all 16 sounds and the pattern of this group. Other groups stay.</small></button>
   <button class="tb nl nbo" id="nbAll">CLEAR ALL PATTERNS<small>Erase every pattern in all groups. All your pads and sounds stay, so you can start a new beat with the same kit.</small></button>
@@ -708,7 +723,7 @@ const put=(k,v)=>{if(!idb)return;try{idb.transaction('kv','readwrite').objectSto
 const get=k=>new Promise(r=>{if(!idb)return r(undefined);try{const q=idb.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)}catch(e){r(undefined)}});
 const padT=[];let seqT;
 function savePad(i){clearTimeout(padT[i]);padT[i]=setTimeout(()=>{const p=pads[i];put('pad'+i,p?{name:p.name,sr:p.sr,data:p.data,data2:p.data2,src:p.src,s:p.s,e:p.e,enh:p.enh,tune:p.tune,vol:p.vol,demo:p.demo,mode:p.mode,norm:p.norm,gain:p.gain,rev:p.rev,role:p.role,mute:p.mute,orig:p.orig,soff:p.soff,stOff:p.stOff}:{empty:true})},400)}
-function saveSeq(){clearTimeout(seqT);seqT=setTimeout(()=>put('seq',{bpm:seq.bpm,bars:seq.bars,q:seq.q,click:seq.click,p16:seq.p16,rpt:seq.rpt,rate:seq.rate,swing:seq.swing,ks:seq.ks,kr:seq.kr,ko:seq.ko,qg:seq.qg,qs:seq.qs,lat:seq.lat,grp:grp,mutes:seq.mutes,gvol:seq.gvol,mvol:seq.mvol,msnd:seq.msnd,cin:seq.cin,mfree:seq.mfree,gate1:seq.gate1,events:evCopy()}),300)}
+function saveSeq(){clearTimeout(seqT);seqT=setTimeout(()=>put('seq',{bpm:seq.bpm,bars:seq.bars,q:seq.q,click:seq.click,p16:seq.p16,rpt:seq.rpt,rate:seq.rate,swing:seq.swing,ks:seq.ks,kr:seq.kr,ko:seq.ko,qg:seq.qg,qs:seq.qs,lat:seq.lat,grp:grp,mutes:seq.mutes,gvol:seq.gvol,mvol:seq.mvol,msnd:seq.msnd,cin:seq.cin,mfree:seq.mfree,gate1:seq.gate1,projId:seq.projId,projName:seq.projName,events:evCopy()}),300)}
 
 /* ---------- sound design: synthesized kits ---------- */
 const n2f=m=>440*Math.pow(2,(m-69)/12);
@@ -1280,8 +1295,13 @@ hold($('mtDn'),()=>{setBpm(seq.bpm-1);$('mtBpm').textContent=seq.bpm});hold($('m
 /* ---------- CLEAR / NEW BEAT ---------- */
 const padSer=p=>p?{name:p.name,sr:p.sr,data:p.data,data2:p.data2,src:p.src,s:p.s,e:p.e,enh:p.enh,tune:p.tune,vol:p.vol,demo:p.demo,mode:p.mode,norm:p.norm,gain:p.gain,rev:p.rev,role:p.role,mute:p.mute,orig:p.orig,soff:p.soff,stOff:p.stOff}:null;
 const SEQK=['bpm','bars','swing','p16','mutes','gvol','grp'];
-async function snapBeat(){const o={t:Date.now(),seq:{events:evCopy()},pads:pads.map(padSer)};SEQK.forEach(k=>o.seq[k]=k==='grp'?grp:JSON.parse(JSON.stringify(seq[k]??null)));await putA('prevbeat',o)}
-async function nbOpen(){$('nbG').textContent=GL[grp];$('nbG2').textContent=GL[grp];const pb=await get('prevbeat');$('nbRes').hidden=!pb;if(pb){const d=new Date(pb.t);$('nbResT').textContent='Saved '+d.toLocaleDateString()+' '+d.toTimeString().slice(0,5)+' · '+(pb.seq.bpm||90)+' BPM · '+pb.seq.events.length+' notes'}$('nb').hidden=false}
+function projSnap(){const o={t:Date.now(),seq:{events:evCopy()},pads:pads.map(padSer)};SEQK.forEach(k=>o.seq[k]=k==='grp'?grp:JSON.parse(JSON.stringify(seq[k]??null)));return o}
+async function snapBeat(){await putA('prevbeat',projSnap())}
+async function applySnap(pb){
+ for(let i=0;i<TOT;i++){const x=pb.pads[i];try{if(voices[i])voices[i].s.stop()}catch(_){}pads[i]=x&&x.data?Object.assign({},x):null;if(pads[i]){mkPeaks(pads[i]);await proc(pads[i])}savePad(i)}
+ seq.events=pb.seq.events||[];SEQK.forEach(k=>{if(k!=='grp'&&pb.seq[k]!=null)seq[k]=pb.seq[k]});grpG.forEach((n,g)=>{if(n)n.gain.value=gVol(g)});setGrpRaw(pb.seq.grp|0);
+ undo.length=0;redo.length=0;saveSeq();updPads();ui();drawTL()}
+async function nbOpen(){projShow();projIdx().then(projRender);$('nbG').textContent=GL[grp];$('nbG2').textContent=GL[grp];const pb=await get('prevbeat');$('nbRes').hidden=!pb;if(pb){const d=new Date(pb.t);$('nbResT').textContent='Saved '+d.toLocaleDateString()+' '+d.toTimeString().slice(0,5)+' · '+(pb.seq.bpm||90)+' BPM · '+pb.seq.events.length+' notes'}$('nb').hidden=false}
 $('bClr').onclick=()=>{unlock();nbOpen()};$('nbX').onclick=()=>{$('nb').hidden=true};
 $('nbGrp').onclick=()=>{pushUndo();seq.events=seq.events.filter(e=>(e.p>>4)!==grp);demoMsg=false;saveSeq();drawTL();$('nb').hidden=true;msg('GROUP '+GL[grp]+' CLEARED')};
 $('nbGS').onclick=async()=>{const g=grp;if(playing)stop();await snapBeat().catch(()=>{});pushUndo();
@@ -1291,13 +1311,66 @@ $('nbAll').onclick=async()=>{await snapBeat();pushUndo();seq.events=[];demoMsg=f
 $('nbNew').onclick=async()=>{if(playing)stop();$('nbNew').disabled=true;msg('NEW BEAT…',true);
  try{await snapBeat();pushUndo();for(let i=0;i<TOT;i++){pads[i]=null;savePad(i)}seq.events=[];seq.mutes=Array(NG).fill(false);seq.gvol=Array(NG).fill(100);grpG.forEach((n,g)=>{if(n)n.gain.value=1});
   setGrpRaw(0);try{const P=await getPacks();await loadPack(P.find(k=>k.id==='classic')||P[0],true)}catch(e){loadKit('boom',true)}
-  seq.events=[];seq.bpm=90;seq.bars=2;seq.swing=0;seq.p16=true;demoMsg=false;saveSeq();updPads();ui();selPad(G(0));$('nb').hidden=true;msg('NEW BEAT · READY',true)}
+  seq.events=[];seq.bpm=90;seq.bars=2;seq.swing=0;seq.p16=true;seq.projId=null;seq.projName='';demoMsg=false;saveSeq();updPads();ui();selPad(G(0));$('nb').hidden=true;msg('NEW BEAT · READY',true)}
  finally{$('nbNew').disabled=false}};
 $('nbRes').onclick=async()=>{const pb=await get('prevbeat');if(!pb)return;if(playing)stop();msg('RESTORING…',true);
- await snapBeat().catch(()=>{});
- for(let i=0;i<TOT;i++){const x=pb.pads[i];pads[i]=x&&x.data?Object.assign({},x):null;if(pads[i]){mkPeaks(pads[i]);await proc(pads[i])}savePad(i)}
- seq.events=pb.seq.events||[];SEQK.forEach(k=>{if(k!=='grp'&&pb.seq[k]!=null)seq[k]=pb.seq[k]});grpG.forEach((n,g)=>{if(n)n.gain.value=gVol(g)});setGrpRaw(pb.seq.grp|0);
- saveSeq();updPads();ui();drawTL();$('nb').hidden=true;msg('PREVIOUS BEAT BACK ✓',true)};
+ await snapBeat().catch(()=>{});await applySnap(pb);$('nb').hidden=true;msg('PREVIOUS BEAT BACK ✓',true)};
+/* ---------- PROJECTS (saved beats you can come back to) ---------- */
+let projs=[];
+async function projIdx(){projs=(await get('projs'))||[]}
+function projShow(){$('pjName').textContent=seq.projId&&seq.projName?seq.projName:'UNSAVED BEAT';$('pjSave').textContent=seq.projId?'SAVE':'SAVE AS…'}
+function projRender(){const box=$('pjL');box.innerHTML='';
+ projs.forEach(k=>{const w=document.createElement('div');w.className='mk';w.dataset.id=k.id;
+  const b=document.createElement('button');b.className='kit pjLd';b.innerHTML='<b></b><span></span><small></small>';b.children[0].textContent=(k.id===seq.projId?'● ':'')+k.name;
+  const d=new Date(k.t);b.children[1].textContent=k.bpm+' BPM · '+k.bars+(k.bars>1?' BARS':' BAR')+' · '+k.n+' NOTES · '+k.np+' SOUNDS';b.children[2].textContent='Saved '+d.toLocaleDateString()+' '+d.toTimeString().slice(0,5)+' · tap to open';
+  const r=document.createElement('div');r.className='row2';r.innerHTML='<button class="tb nl pjR">✎ RENAME</button><button class="tb nl pjD">DELETE</button>';
+  w.append(b,r);box.appendChild(w)})}
+async function projSave(asNew,name){if(playing)stop();await projIdx();
+ let e=asNew?null:projs.find(x=>x.id===seq.projId);if(!e){e={id:'pj'+Date.now().toString(36)}}
+ e.name=name||e.name||'BEAT '+(projs.length+1);e.t=Date.now();e.bpm=seq.bpm;e.bars=seq.bars;e.n=seq.events.length;e.np=pads.filter(Boolean).length;
+ msg('SAVING…',true);if(!(await putA('proj:'+e.id,projSnap()))){msg('PHONE STORAGE FULL');return}
+ projs=[e,...projs.filter(x=>x.id!==e.id)];await putA('projs',projs);seq.projId=e.id;seq.projName=e.name;saveSeq();projShow();projRender();msg('SAVED '+e.name.toUpperCase()+' ✓')}
+function projNameEdit(asNew){const w=$('pjBtns'),keep=w.innerHTML;const back=()=>{w.innerHTML=keep;$('pjSave').onclick=pjSaveFn;$('pjSaveAs').onclick=pjSaveAsFn;projShow()};
+ rnEdit(w,asNew||!seq.projName?'BEAT '+(projs.length+1):seq.projName,async v=>{back();await projSave(asNew,v)},back,'SAVE')}
+const pjSaveFn=()=>{if(seq.projId&&projs.some(x=>x.id===seq.projId))projSave(false);else projNameEdit(true)},pjSaveAsFn=()=>projNameEdit(true);
+$('pjSave').onclick=pjSaveFn;$('pjSaveAs').onclick=pjSaveAsFn;
+$('pjL').onclick=async e=>{const w=e.target.closest('.mk');if(!w)return;const id=w.dataset.id,k=projs.find(x=>x.id===id);if(!k)return;
+ if(e.target.closest('.pjR')){rnEdit(w.querySelector('.row2'),k.name,async v=>{k.name=v;if(seq.projId===id){seq.projName=v;saveSeq();projShow()}await putA('projs',projs);projRender()},projRender);return}
+ if(e.target.closest('.pjD')){const b=e.target.closest('.pjD');if(b.textContent!=='TAP AGAIN'){b.textContent='TAP AGAIN';setTimeout(()=>{if(b.isConnected)b.textContent='DELETE'},2500);return}
+  await delA('proj:'+id);projs=projs.filter(x=>x!==k);await putA('projs',projs);if(seq.projId===id){seq.projId=null;seq.projName='';saveSeq();projShow()}projRender();msg('PROJECT DELETED');return}
+ if(e.target.closest('.pjLd')){const o=await get('proj:'+id);if(!o){msg('PROJECT NOT FOUND');return}if(playing)stop();$('nb').hidden=true;msg('OPENING '+k.name.toUpperCase()+'…',true);
+  await snapBeat().catch(()=>{});try{await applySnap(o)}catch(err){msg('COULD NOT OPEN');return}seq.projId=id;seq.projName=k.name;saveSeq();msg(k.name.toUpperCase()+' OPEN · OLD BEAT IN RESTORE')}};
+/* ---------- EXPORT MP3: render the beat offline, then encode with LAME (vendor/lame.min.js, LGPL) ---------- */
+let exN=2,exBlob=null,exName='';
+$('exL').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;exN=+b.dataset.n;$('exL').querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('sel',x===b))};
+async function renderMix(loops){const sr=ctx.sampleRate,spbv=60/seq.bpm,Ln=L(),tail=2.5,len=Math.ceil((loops*Ln*spbv+tail)*sr);
+ const oc=new OfflineAudioContext(2,len,sr),m=oc.createGain();m.gain.value=master.gain.value;m.connect(oc.destination);
+ const gg=[],gn=g=>{if(!gg[g]){const n=oc.createGain();n.gain.value=gVol(g);n.connect(m);gg[g]=n}return gg[g]};
+ const evs=[];for(let k=0;k<loops;k++)for(const e of seq.events){if(e.b>=Ln)continue;const pp=pads[e.p];if(!pp||!pp.proc||isMuted(e.p>>4)||pp.mute)continue;evs.push([(k*Ln+e.b+swOff(e.b))*spbv,e])}
+ evs.sort((a,b)=>a[0]-b[0]);const last={};
+ for(const[t,e]of evs){const p=pads[e.p],key=e.t==null?e.p:e.p+':'+e.t,old=last[key];if(old){old.g.gain.setTargetAtTime(0,t,.006);old.s.stop(t+.06)}
+  const s=oc.createBufferSource(),g=oc.createGain(),lv=p.vol*(e.v==null?1:e.v);s.buffer=p.proc;s.playbackRate.value=Math.pow(2,(p.tune+(e.t||0))/12);g.gain.value=lv;s.connect(g);g.connect(gn(e.p>>4));s.start(t);
+  const gate=p.mode==='hold'&&e.d?e.d*spbv:0;if(gate){g.gain.setValueAtTime(lv,t+gate);g.gain.setTargetAtTime(0,t+gate,.012);s.stop(t+gate+.12)}last[key]={s,g}}
+ const b=await oc.startRendering(),Lc=b.getChannelData(0),Rc=b.getChannelData(1);let pk=0;for(let i=0;i<len;i++){const a=Math.abs(Lc[i]),c=Math.abs(Rc[i]);if(a>pk)pk=a;if(c>pk)pk=c}
+ if(pk>.94){const env=limEnv([Lc,Rc],len,1,.94,sr).b;for(let i=0;i<len;i++){Lc[i]*=env[i];Rc[i]*=env[i]}}
+ const fo=Math.round(.25*sr);for(let i=0;i<fo;i++){const f=1-i/fo;Lc[len-fo+i]*=f;Rc[len-fo+i]*=f}
+ return{Lc,Rc,sr,n:evs.length}}
+let lameP=null;function loadLame(){if(window.lamejs)return Promise.resolve();if(!lameP)lameP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='vendor/lame.min.js';sc.onload=()=>window.lamejs?res():rej(new Error('lame'));sc.onerror=()=>{lameP=null;rej(new Error('lame load'))};document.head.appendChild(sc)});return lameP}
+async function toMp3(r,kbps,onp){await loadLame();const enc=new lamejs.Mp3Encoder(2,r.sr,kbps),n=r.Lc.length,B=1152*16,l=new Int16Array(B),rr=new Int16Array(B),out=[];
+ for(let i=0,k=0;i<n;i+=B,k++){const m=Math.min(B,n-i);for(let j=0;j<m;j++){const a=r.Lc[i+j],c=r.Rc[i+j];l[j]=Math.max(-32767,Math.min(32767,Math.round(a*32767)));rr[j]=Math.max(-32767,Math.min(32767,Math.round(c*32767)))}
+  const d=enc.encodeBuffer(l.subarray(0,m),rr.subarray(0,m));if(d.length)out.push(new Uint8Array(d));if(k%6===0){onp(i/n);await new Promise(z=>setTimeout(z,0))}}
+ const f=enc.flush();if(f.length)out.push(new Uint8Array(f));return new Blob(out,{type:'audio/mpeg'})}
+$('exGo').onclick=async()=>{if(!seq.events.length){$('exMsg').textContent='There is no pattern to export yet. Record or step in a beat first.';return}
+ if(playing)stop();const b=$('exGo');b.disabled=true;$('exShare').hidden=true;exBlob=null;
+ try{$('exMsg').textContent='Rendering the beat…';await new Promise(z=>setTimeout(z,30));const r=await renderMix(exN);
+  $('exMsg').textContent='Encoding MP3… 0%';const blob=await toMp3(r,192,f=>{$('exMsg').textContent='Encoding MP3… '+Math.round(f*100)+'%'});
+  exBlob=blob;exName=((seq.projId&&seq.projName)||'PS-16 beat').replace(/[^A-Za-z0-9 _.-]+/g,'').trim().replace(/\s+/g,' ')||'PS-16 beat';
+  const secs=r.Lc.length/r.sr;$('exMsg').textContent='Ready: '+exName+'.mp3 · '+Math.floor(secs/60)+':'+String(Math.round(secs%60)).padStart(2,'0')+' · '+(blob.size/1048576).toFixed(1)+' MB · '+seq.bpm+' BPM';$('exShare').hidden=false}
+ catch(err){$('exMsg').textContent='Export failed ('+(err&&err.message||err)+'). Check the connection once so the MP3 encoder can load, then try again.'}
+ finally{b.disabled=false}};
+$('exShare').onclick=async()=>{if(!exBlob)return;const f=new File([exBlob],exName+'.mp3',{type:'audio/mpeg'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:exName});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)};
 function setGrpRaw(g){grp=Math.max(0,Math.min(NG-1,g));seq.grp=grp;renderGrps()}
 document.addEventListener('keyup',e=>{const k='12345678'.indexOf(e.key);if(k>=0)padUp(k)});
 document.addEventListener('keydown',e=>{
