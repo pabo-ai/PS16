@@ -663,7 +663,7 @@ const master=ctx.createGain();master.gain.value=0.9;
 const grpG=[];
 /* clean safety limiter: transparent below -2 dBFS, soft-rounds only real overs (no compressor pumping or crackle) */
 const limIn=ctx.createGain();limIn.gain.value=.25;const lim=ctx.createWaveShaper();{const n=16385,c=new Float32Array(n),T=.85;for(let i=0;i<n;i++){const x=i/(n-1)*8-4,a=Math.abs(x);c[i]=a<=T?x:Math.sign(x)*(T+(1-T)*Math.tanh((a-T)/(1-T)))}lim.curve=c;lim.oversample='4x'}
-master.gain.value=1;master.connect(limIn);limIn.connect(lim);lim.connect(ctx.destination);
+master.gain.value=.7;master.connect(limIn);limIn.connect(lim);lim.connect(ctx.destination);
 /* upgrade: transparent 2 ms look-ahead brickwall limiter at -0.2 dBFS (like a mastering limiter: loud, never clips, no pumping below the ceiling) */
 (async()=>{try{if(!ctx.audioWorklet)return;const src=`class PL extends AudioWorkletProcessor{constructor(){super();const sr=sampleRate,L=this.L=Math.max(8,Math.round(sr*.002));this.C=.977;this.rk=1-Math.exp(-1/(sr*.09));
  this.dl=new Float32Array(L);this.dr=new Float32Array(L);this.rr=new Float64Array(L);this.qi=new Int32Array(L+2);this.qv=new Float64Array(L+2);this.h=0;this.t=0;this.i=0;this.r=1;this.sum=L;this.rr.fill(1);this.gr=1;this.n=0}
@@ -1827,7 +1827,7 @@ function scrAttach(el,start,delta){const hist=[];const push=(t,x)=>{hist.push([t
  el.addEventListener('pointerdown',e=>{if(!scrOn||scrDrag)return;e.preventDefault();e.stopPropagation();unlock();try{el.setPointerCapture(e.pointerId)}catch(_){}scrDrag={id:e.pointerId};start(e);scrTgt=scrPos;scrDrag.x0=scrTgt;hist.length=0;const t=scrT(e);push(e.timeStamp/1000,scrTgt);scrMode.send({drag:true});scrMode.send({pt:[t,0]})});
  el.addEventListener('pointermove',e=>{if(!scrDrag||scrDrag.id!==e.pointerId)return;const evs=e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e];
   scrDrag.n=(scrDrag.n||0)+evs.length;scrDrag.tf=scrDrag.tf||evs[0].timeStamp;scrDrag.tl=evs[evs.length-1].timeStamp;for(const q of evs){scrTgt=Math.max(-.6,Math.min(scrDur,scrTgt+delta(q)));const t=scrT(q);push(q.timeStamp/1000,scrTgt);scrMode.send({pt:[t,scrTgt-scrDrag.x0]})}});
- const up=e=>{if(!scrDrag||scrDrag.id!==e.pointerId)return;{const d=scrDrag;if(d.n>8&&d.tl>d.tf){const hz=Math.round((d.n-1)*1000/(d.tl-d.tf)),au=Math.round(((ctx.outputLatency||0)+(ctx.baseLatency||0))*1000);$('iMsg').textContent='TOUCH '+hz+'/S · OUT '+au+' MS · '+(scrMode&&scrMode.kind||'')+' V65'}}scrDrag=null;const t=e.timeStamp/1000;let v=0;const last=hist[hist.length-1];
+ const up=e=>{if(!scrDrag||scrDrag.id!==e.pointerId)return;{const d=scrDrag;if(d.n>8&&d.tl>d.tf){const hz=Math.round((d.n-1)*1000/(d.tl-d.tf)),au=Math.round(((ctx.outputLatency||0)+(ctx.baseLatency||0))*1000);$('iMsg').textContent='TOUCH '+hz+'/S · OUT '+au+' MS · '+(scrMode&&scrMode.kind||'')+' V66'}}scrDrag=null;const t=e.timeStamp/1000;let v=0;const last=hist[hist.length-1];
   if(last&&t-last[0]<.06){let j=hist.length-1;while(j>0&&last[0]-hist[j-1][0]<.05)j--;const a=hist[j];if(last[0]-a[0]>.004)v=(last[1]-a[1])/(last[0]-a[0])}
   v=Math.max(-12,Math.min(12,v));scrMode.send({drag:false,motor:scrMotor,v})};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 {const c=$('vin');let la=0;
