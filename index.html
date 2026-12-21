@@ -1092,6 +1092,80 @@ body:not(.scr) #app #lvN{font-size:11px;white-space:normal}
  body:not(.scr) #app #lvN{font-size:9px}
 }
 
+/* Physical pad bank: every cap occupies one square track. The frame and bevel
+   are part of that square, not painted over adjacent pads. */
+body:not(.scr) #app{container-type:inline-size}
+body.scr #padStage{display:none!important}
+body:not(.scr) #app #padStage{
+ --pad-gap:clamp(8px,calc(var(--space) * 1.05),14px);
+ display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);
+ align-items:center;justify-items:center;min-width:0;min-height:0;
+ padding:4px 4px 6px;container-type:size;
+}
+body:not(.scr) #app #pads,body:not(.scr) #app #pads.p16{
+ --rows:4;
+ --edge-size:max(0px,min(calc((100cqw - 3 * var(--pad-gap)) / 4),calc((100cqh - (var(--rows) - 1) * var(--pad-gap)) / var(--rows))));
+ width:calc(4 * var(--edge-size) + 3 * var(--pad-gap));
+ height:calc(var(--rows) * var(--edge-size) + (var(--rows) - 1) * var(--pad-gap));
+ display:grid;grid-area:1/1/2/2;grid-template-columns:repeat(4,var(--edge-size));
+ grid-template-rows:repeat(var(--rows),var(--edge-size));
+ gap:var(--pad-gap);margin:0;padding:0;align-self:center;justify-self:center;
+}
+body:not(.scr) #app #pads:not(.p16){--rows:2;grid-template-rows:repeat(2,var(--edge-size))}
+body:not(.scr) #app #pads .pad{width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:1;overflow:hidden;animation:none;rotate:0deg;transform:none}
+body:not(.scr) #app #pads .pad.lift{outline:3px solid #d3901a;outline-offset:-5px;filter:brightness(1.08)}
+html:not(.dk) body:not(.scr) #app #pads .pad{
+ box-shadow:inset 0 0 0 3px #aaa499,inset 0 0 0 4px rgba(50,47,40,.35),inset 0 0 0 6px rgba(255,255,255,.48),inset 0 -8px 14px rgba(0,0,0,.08),0 2px 3px rgba(0,0,0,.22);
+}
+html:not(.dk) body:not(.scr) #app #pads .pad.hit{
+ box-shadow:inset 0 0 0 3px #aaa499,inset 0 0 0 4px rgba(50,47,40,.35),inset 0 0 0 6px rgba(255,255,255,.48),inset 0 0 20px rgba(217,53,43,.32),0 1px 2px rgba(0,0,0,.18);
+}
+html.dk body:not(.scr) #app #pads .pad{box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px #101113,inset 0 0 0 4px #292b30,inset 0 -6px 12px rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.25)}
+html.dk body:not(.scr) #app #pads .pad:not(.empty){box-shadow:inset 0 0 0 2px #0d0e0f,inset 0 0 0 3px color-mix(in srgb,var(--gc) 35%,#222),inset 0 -6px 12px rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.25)}
+html.dk body:not(.scr) #app #pads .pad.hit{box-shadow:inset 0 0 0 2px #0d0e0f,inset 0 0 0 3px color-mix(in srgb,var(--gc) 65%,#fff),inset 0 0 15px color-mix(in srgb,var(--gc) 55%,transparent),0 1px 2px rgba(0,0,0,.2)}
+body:not(.scr) #app #pads .pad .pn{left:8px;top:7px}
+body:not(.scr) #app #pads .pad .nm{left:8px;right:8px;bottom:7px}
+body:not(.scr) #app #pads .pad .led{right:8px;top:8px}
+body:not(.scr) #app #pads .pad .vv{font-size:clamp(15px,calc(var(--edge-size) * .25),27px);left:8px;top:5px}
+body:not(.scr) #app #look{gap:9px;max-width:100%;padding:0 6px}
+body:not(.scr) #app #look b{font-size:clamp(18px,calc(var(--usable) * .028),29px);letter-spacing:-.045em}
+body:not(.scr) #app #look span{font-size:clamp(12px,calc(var(--usable) * .018),19px);letter-spacing:.13em;font-weight:800}
+@media(orientation:portrait){
+ body:not(.scr) #app{--nameplate:clamp(32px,calc(var(--usable) * .065),64px)}
+ body:not(.scr) #app>.lcd{flex:1 0 clamp(67px,calc(var(--usable) * .135),180px)}
+ body.ei:not(.scr) #app>.lcd{flex-basis:clamp(73px,calc(var(--usable) * .145),184px)}
+ body:not(.scr) #app:has(#pads:not(.p16))>.lcd{flex-basis:clamp(75px,calc(var(--usable) * .16),180px)}
+ body:not(.scr) #app #padStage{flex:0 1 calc(100cqw + 2px);width:100%}
+ body:not(.scr) #app #padStage:has(#pads:not(.p16)){flex-basis:calc(50cqw + 6px - .5 * var(--pad-gap))}
+ body:not(.scr) #app #pads{flex:none}
+}
+@media(orientation:portrait) and (min-width:600px) and (min-height:700px){
+ body:not(.scr) #app{max-width:min(calc(100% - 24px),760px,calc(var(--ps-vh) * .62))}
+}
+@media(orientation:landscape){
+ body:not(.scr) #app>#padStage{grid-area:1/2/5/3;margin-bottom:calc(var(--nameplate) + var(--space));align-self:stretch}
+ body:not(.scr) #app #look{width:max-content;max-width:100%;white-space:nowrap}
+ body:not(.scr) #app #look b{font-size:clamp(17px,calc(var(--usable) * .03),27px)}
+ body:not(.scr) #app #look span{font-size:clamp(11px,calc(var(--usable) * .02),18px);letter-spacing:.1em}
+}
+@media (max-width:370px),(orientation:landscape) and (max-height:420px),(orientation:portrait) and (max-height:660px){
+ body:not(.scr) #app #pads .pad .pn{top:5px;left:6px;font-size:10px;line-height:1.05}
+ body:not(.scr) #app #pads .pad .nm{bottom:5px;left:6px;right:6px;font-size:10px;line-height:1.05}
+ body:not(.scr) #app #pads .pad .led{top:6px;right:6px}
+ body:not(.scr) #app #pads .pad .vv{left:6px;top:4px}
+ body:not(.scr) #app #padStage{--pad-gap:8px}
+}
+@media(orientation:landscape) and (max-width:620px){
+ body:not(.scr) #app #look b{font-size:16px}
+ body:not(.scr) #app #look span{font-size:11px;letter-spacing:.08em}
+ body:not(.scr) #app #look{gap:5px}
+}
+/* Explicit fallback for WebKit versions predating container query units. */
+@supports not (width:1cqw){
+ body:not(.scr) #app #padStage{flex:1 1 0}
+ body:not(.scr) #app>.lcd{flex:0 0 clamp(73px,calc(var(--usable) * .145),180px)}
+}
+
 </style>
 <style>html,body{margin:0}</style>
 </head>
@@ -1166,7 +1240,7 @@ body:not(.scr) #app #lvN{font-size:11px;white-space:normal}
   <div id="sStrip"><span id="sLeft">CUT</span><input id="sFader" aria-label="Scratch crossfader" type="range" min="0" max="1000" value="1000"><span id="sRight">OPEN</span></div>
  </div>
  <div id="grpW"><div id="grps" role="group" aria-label="Groups. Swipe for more groups"></div><div id="grpPg" aria-hidden="true"></div></div>
- <div id="pads"></div>
+ <div id="padStage"><div id="pads"></div></div>
  <button type="button" id="look" aria-label="PS-16 Pocket Sampler · Black look" title="Switch look">
   <b>PS-16</b><span>Pocket Sampler</span>
  </button>
@@ -1813,7 +1887,7 @@ function renderPads(){
    if(!dg||dg.id!==e.pointerId||dg.i!==i)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;
    if(!dg.lift&&Math.hypot(dx,dy)>12)liftPad();
    if(!dg.lift)return;
-   b.style.transform=`translate(${dx}px,${dy}px) scale(1.06)`;
+   // Keep the physical pad in its square; only the drop target moves.
    const t=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.classList&&el.classList.contains('pad')&&el!==b);
    const j=t?padEls.indexOf(t):-1;
    if(j!==dg.tgt){padEls.forEach(p=>p.classList.remove('tgt'));if(j>=0)t.classList.add('tgt');dg.tgt=j}
@@ -1848,7 +1922,11 @@ function modeMsg(){
  $('lMsg').textContent=shiftOn()&&!keys&&!edit&&!mixOn?'SHIFT · TAP PAD TO EDIT':mixOn?'DRAG PAD UP/DOWN':keys?('KEYBOARD '+NOTES[seq.kr||0]+' '+SCALES[seq.ks??2][0]+(seq.ko?' OCT'+(seq.ko>0?'+':'')+seq.ko:'')):edit?'HOLD + DRAG TO SWAP':erase?'ERASE: TAP A PAD':rec?(playing?(ctx.currentTime<recFrom?'REC NEXT BAR':'● RECORDING'):'REC ARMED'):demoMsg?(kitName||'KIT'):playing?'PLAYING':'READY'}
 // Pad geometry now follows the CSS viewport budget. Keep the UI refresh hook
 // for legacy callers without writing sizes back during ResizeObserver callbacks.
-function fitPads(){const pd=$('pads');if(pd&&(pd.style.width||pd.style.height)){pd.style.width=pd.style.height=''}}
+function fitPads(){const pd=$('pads'),stage=$('padStage');if(!pd||!stage||!stage.offsetWidth)return;
+ if(CSS.supports('width','1cqw'))return;
+ const cs=getComputedStyle(stage),w=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=stage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),g=parseFloat(getComputedStyle(pd).columnGap)||8,n=pd.classList.contains('p16')?4:2;
+ const edge=Math.max(0,Math.min((w-3*g)/4,(h-(n-1)*g)/n));pd.style.setProperty('--edge-size',edge+'px')}
+
 function ui(){
  mixSwitches();
  $('bPlay').textContent=playing?'STOP':'PLAY';if($('pkPlay')){$('pkPlay').textContent=playing?'STOP':'PLAY';$('pkPlay').classList.toggle('on',playing);$('pkRec').classList.toggle('on',rec)}pkSync();$('sPlay').textContent=playing?'STOP':'PLAY';$('sPlay').classList.toggle('on',playing);$('bPlay').classList.toggle('on',playing);
@@ -4329,7 +4407,7 @@ renderPads();ui();$('lMsg').textContent='LOADING…';
  grp=Math.min(NG-1,Math.max(0,seq.grp|0));
  resetBuses();
  bootReady=true;updPads();ui();selPad(G(sel%16));requestAnimationFrame(frame);
- try{const ro=new ResizeObserver(()=>{fitPads();drawTL();if(ein)drawW()});ro.observe($('app'));ro.observe(document.querySelector('.lcd'))}catch(_){addEventListener('resize',()=>{fitPads();drawTL()})}
+ try{const ro=new ResizeObserver(()=>{fitPads();drawTL();if(ein)drawW()});ro.observe($('app'));ro.observe(document.querySelector('.lcd'));ro.observe($('padStage'))}catch(_){addEventListener('resize',()=>{fitPads();drawTL()})}
 })();
 }
 </script>
