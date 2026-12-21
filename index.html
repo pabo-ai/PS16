@@ -1202,6 +1202,13 @@ html:not(.dk) body:not(.scr) #app #pads .pad{box-shadow:inset 0 0 0 3px #aaa499,
  body:not(.scr) #app #padStage{flex:1 1 0}
 }
 
+/* Landscape-only platter framing; preserve the existing fader area. */
+#sView{display:none}
+@media(orientation:landscape){
+ body.scr #app #scrBar #sDeck{grid-area:1/var(--bank)/2/span 2}
+ body.scr #app #scrBar #sView{display:block;grid-area:1/calc(var(--bank) + 2)/2/span 2;font-size:clamp(11px,1.55vw,15px)}
+ body.scr #app #scrBar #sDone{grid-area:1/calc(var(--bank) + 4)/2/span 2}
+}
 </style>
 <style>html,body{margin:0}</style>
 </head>
@@ -1259,7 +1266,7 @@ html:not(.dk) body:not(.scr) #app #pads .pad{box-shadow:inset 0 0 0 3px #aaa499,
    <button class="tb nl" id="sMot" aria-pressed="false">MOTOR</button>
    <button class="tb nl" id="sCut" aria-label="Momentary fader cut">CUT</button>
    <button class="tb nl" id="sDeck" aria-controls="deckOptions" aria-expanded="false">DECK</button>
-   <button class="tb light nl" id="sDone">DONE</button>
+   <button class="tb nl" id="sView" title="Pinch the vinyl to zoom" aria-label="Vinyl view: full record. Tap for close-up">FULL</button><button class="tb light nl" id="sDone">DONE</button>
   </div>
   <div id="deckOptions" hidden>
    <div class="dPair"><button class="tb nl" id="sLat">FAST</button><button class="tb nl" id="sRPM">33 ⅓ RPM</button></div>
@@ -3650,7 +3657,8 @@ function grooveNoise(sr){const L=Math.round(RPM_T*sr),n=new Float32Array(L);let 
  const ticks=14+Math.floor((rnd()+.5)*6);for(let k=0;k<ticks;k++){const at=Math.floor((rnd()+.5)*(L-8)),a=(.05+(rnd()+.5)*.15)*(rnd()<0?-1:1),w=1+Math.floor((rnd()+.5)*3);for(let j=0;j<w;j++)n[at+j]+=a*(j?-.6:1)}
  return n}
 let scrLL=true,scrWear=18,scrTorque=100,scrFast=false,scrReverse=false,scrSharp=true;
-let scrRight=true;
+let scrRight=true,vinylZoom=0;
+try{const z=Number(localStorage.getItem("ps16VinylZoom"));if(Number.isFinite(z))vinylZoom=Math.max(0,Math.min(1,z))}catch(_){}
 let scrLoading=false,scrCue=0,scrHeld=false,scrPeak=1,scrAnim=0,scrCueTimer=0;
 try{
  scrRight=localStorage.getItem('ps16RightDeck')!=='0';
@@ -3734,7 +3742,7 @@ async function scrEnter(){
   scrMode.send({...deckParams(),L:levels,ssr:bsr,N:noise,nl:1,de:riaa(ctx.sampleRate,true),seek:0,drag:false,motor:false},
    [...levels.flat().map(a=>a.buffer),noise.buffer]);
   syncDeckOrientation();scrOn=true;lastTake=-1;takeUI();deckDirection();document.body.classList.add('scr');
-  $('sFader').value=scrReverse?0:1000;syncFader();deckControls(false);deckOptions(false);
+  $('sFader').value=scrReverse?0:1000;syncFader();deckControls(false);deckOptions(false);vinylViewLabel();
   $('iT').textContent=pname(index)+' '+p.name;$('iMsg').textContent='DRAG VINYL · HOLD CUE TO SET';
   scrDisc=null;scrAnim=requestAnimationFrame(scrFrame);
  }catch(err){$('iMsg').textContent='CANNOT LOAD · TRY A SHORTER CUT';if(scrOn)scrExit()}
@@ -3779,9 +3787,31 @@ function scrBuildDisc(R,dpr,wide){const D=Math.ceil(2*R),c=document.createElemen
 const wideDeck=matchMedia('(orientation:landscape)');
 function discGeometry(w,h){
  const wide=wideDeck.matches;
- const R=wide?Math.max(1,Math.min(w*.457,h*.64)):Math.max(w*1.02,h*.62);
- return {R,cx:wide?w/2:w-8-R,cy:h/2,wide};
+ if(!wide){const R=Math.max(w*1.02,h*.62);return {R,cx:w-8-R,cy:h/2,wide,baseR:R,zoom:1,maxZoom:1}}
+ // At 1x even the metal rim fits the available canvas; at maximum zoom the
+ // spindle moves off-screen and the playable edge fills the same viewport.
+ const baseR=Math.max(1,Math.min(w*.445,h*.445));
+ const maxZoom=Math.max(2,Math.min(4.5,Math.max(w*1.02,h*.82)/baseR));
+ const zoom=1+vinylZoom*(maxZoom-1),R=baseR*zoom;
+ const edge=scrRight?w-8-R:8+R;
+ return {R,cx:w/2+(edge-w/2)*vinylZoom,cy:h/2,wide,baseR,zoom,maxZoom};
 }
+function vinylViewLabel(){
+ const b=$('sView'),c=$('vin');
+ const {zoom}=discGeometry(c.clientWidth,c.clientHeight);
+ b.textContent=vinylZoom<.005?'FULL':vinylZoom>.995?'CLOSE':zoom.toFixed(1)+'×';
+ b.setAttribute('aria-pressed',String(vinylZoom>.005));
+ b.setAttribute('aria-label',vinylZoom<.005?'Full record. Tap for close-up':'Zoomed record. Tap for full record');
+}
+function setVinylZoom(z,save=false){
+ vinylZoom=Math.max(0,Math.min(1,z));vinylViewLabel();
+ if(save)try{localStorage.setItem('ps16VinylZoom',String(vinylZoom))}catch(_){}
+}
+$('sView').onclick=()=>{
+ if(!wideDeck.matches)return;
+ cancelVinylDrag();resetVinylPinch();setVinylZoom(vinylZoom>.005?0:1,true);
+ if(!$('deckOptions').hidden)deckOptions(false);
+};
 // Pre-render the brushed rim, strobe dots and fixed reflections just once
 // per layout. Only the groove texture, label and cue tape turn with audio.
 function deckBed(w,h,R,cx,cy,scale){
@@ -3829,16 +3859,23 @@ function scrFrame(){
  const c=$('vin'),[g,w,h]=fit(c);
  scrAnim=requestAnimationFrame(scrFrame);
  if(!w||!h)return;
- const {R,cx,cy,wide}=discGeometry(w,h),scale=Math.min(window.devicePixelRatio||1,2);
+ const {R,cx,cy,wide,baseR,zoom,maxZoom}=discGeometry(w,h),scale=Math.min(window.devicePixelRatio||1,2);
  const pos=scrDrag?scrTgt:scrPos,ang=pos/scrSR/RPM_T*2*Math.PI;
  if(!scrDisc||scrDisc.w!==w||scrDisc.h!==h||scrDisc.wide!==wide||scrDisc.scale!==scale||scrDisc.side!==scrRight){
-  scrDisc={w,h,wide,scale,side:scrRight,face:scrBuildDisc(R*scale,scale,wide),
-   bed:wide?deckBed(w,h,R,cx,cy,scale):null,sheen:vinylSheen(g,cx,cy,R)};
+  // A high-resolution groove texture is cached once, not rebuilt on every
+  // pinch frame. Keep the maximum bitmap within a predictable memory budget.
+  const px=Math.min(1024,baseR*maxZoom*scale),detail=px/baseR;
+  scrDisc={w,h,wide,scale,side:scrRight,face:scrBuildDisc(px,detail,wide),
+   bed:wide?deckBed(w,h,baseR,w/2,h/2,scale):null};
+  vinylViewLabel();
  }
- if(scrDisc.pos===pos&&scrDisc.cue===scrCue&&scrDisc.dark===DK)return;
- scrDisc.pos=pos;scrDisc.cue=scrCue;scrDisc.dark=DK;
- if(wide)g.drawImage(scrDisc.bed,0,0,w,h);
- else{g.fillStyle=PAL().vin;g.fillRect(0,0,w,h)}
+ if(scrDisc.pos===pos&&scrDisc.cue===scrCue&&scrDisc.dark===DK&&scrDisc.zoom===zoom)return;
+ if(scrDisc.zoom!==zoom||!scrDisc.sheen)scrDisc.sheen=vinylSheen(g,cx,cy,R);
+ scrDisc.pos=pos;scrDisc.cue=scrCue;scrDisc.dark=DK;scrDisc.zoom=zoom;
+ if(wide){
+  g.fillStyle='#1b1c1d';g.fillRect(0,0,w,h);
+  g.drawImage(scrDisc.bed,cx-w/2*zoom,cy-h/2*zoom,w*zoom,h*zoom);
+ }else{g.fillStyle=PAL().vin;g.fillRect(0,0,w,h)}
  g.save();g.translate(cx,cy);g.rotate(ang);g.drawImage(scrDisc.face,-R,-R,2*R,2*R);g.restore();
  if(scrDisc.sheen){
   g.save();g.beginPath();g.arc(cx,cy,R*.982,0,2*Math.PI);g.arc(cx,cy,R*.345,0,2*Math.PI,true);
@@ -3952,6 +3989,55 @@ function finishTake(){
 }
 $('sTake').onclick=()=>deckTake?finishTake():recordTake();
 
+// Two touches ON THE RECORD enter a separate view-zoom gesture. A finger on
+// the crossfader is not counted. Do not turn a remaining pinch finger into
+// a scratch until every pinch finger has lifted.
+const vinylTouches=new Map();let vinylPinch=null,vinylPinching=false;
+function cancelVinylDrag(){
+ if(scrDrag?.el!==$('vin'))return;
+ scrDrag=null;scrMode?.send({drag:false,v:0,motor:scrMotor,cancel:true});
+}
+function resetVinylPinch(){vinylTouches.clear();vinylPinch=null;vinylPinching=false}
+function pinchDistance(){
+ const [a,b]=[...vinylTouches.values()];return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;
+}
+{
+ const c=$('vin');
+ function swallow(e){e.preventDefault();e.stopImmediatePropagation()}
+ c.addEventListener('pointerdown',e=>{
+  syncDeckOrientation();
+  if(!scrOn||!wideDeck.matches||e.pointerType!=='touch')return;
+  vinylTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(vinylTouches.size>=2||vinylPinching){
+   cancelVinylDrag();vinylPinching=true;
+   try{c.setPointerCapture(e.pointerId)}catch(_){}
+   if(vinylTouches.size===2){const d=discGeometry(c.clientWidth,c.clientHeight);vinylPinch={dist:Math.max(12,pinchDistance()),zoom:d.zoom,max:d.maxZoom}}
+   swallow(e);
+  }
+ },{capture:true});
+ c.addEventListener('pointermove',e=>{
+  if(!vinylTouches.has(e.pointerId))return;
+  vinylTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!vinylPinching)return;
+  if(vinylPinch&&vinylTouches.size>=2){
+   const z=vinylPinch.zoom*pinchDistance()/vinylPinch.dist;
+   setVinylZoom((z-1)/(vinylPinch.max-1));
+  }
+  swallow(e);
+ },{capture:true});
+ function end(e){
+  if(!vinylTouches.has(e.pointerId))return;
+  vinylTouches.delete(e.pointerId);
+  if(!vinylPinching)return;
+  if(vinylTouches.size>=2){
+   const d=discGeometry(c.clientWidth,c.clientHeight);
+   vinylPinch={dist:Math.max(12,pinchDistance()),zoom:d.zoom,max:d.maxZoom};
+  }else vinylPinch=null;
+  if(!vinylTouches.size){setVinylZoom(vinylZoom,true);resetVinylPinch()}
+  swallow(e);
+ }
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(name,end,{capture:true});
+}
 function scrAttach(el,start,delta){
  const hist=[];
  const push=(t,x)=>{hist.push([t,x]);if(hist.length>24)hist.shift()};
@@ -4032,6 +4118,7 @@ $('iScr').onclick=scrEnter;$('sDone').onclick=async()=>{if(deckTake)await finish
 // Neither the motor nor a recording should restart as a result.
 let cutId=null,cueId=null,faderId=null;
 function releaseDeckHands(){
+ resetVinylPinch();
  clearTimeout(scrCueTimer);cueId=cutId=faderId=null;
  if(scrDrag){scrDrag=null;scrMode?.send({drag:false,v:0,motor:scrMotor,cancel:true})}
  if(scrHeld){scrHeld=false;syncFader()}
