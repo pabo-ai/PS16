@@ -201,7 +201,7 @@ body.pt.ei #ptP{display:flex}body.pt.ei #ip{display:none!important}
 body.scr #scrP{display:flex;flex:1 1 auto}
 body.scr #ip,body.scr #grpW,body.scr #pads{display:none!important}
 body.scr #app>.lcd{flex:0 0 auto;height:30%}
-#scrBar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;flex:none}
+#scrBar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;flex:none}
 #scrBar .tb{font-size:12px;height:44px}
 #scrBar .tb.on{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
 #scrBar #sCut.held{background:linear-gradient(#e2574c,#b8281e);color:#fff}
@@ -487,7 +487,7 @@ html.dk #bpV small,html.dk #lnV small{font-size:22px;color:#c7cbd1}html.dk #bpTa
   <div class="ptB2"><button class="tb light nl" id="ptPlay">▶ PLAY</button><button class="tb light nl" id="ptDone">DONE</button></div>
  </div>
  <div id="scrP" aria-label="Scratch">
-  <div id="scrBar"><button class="tb nl" id="sCue">CUE</button><button class="tb nl on" id="sMot">MOTOR ON</button><button class="tb nl" id="sCut">CUT</button><button class="tb light nl" id="sDone">DONE</button></div>
+  <div id="scrBar"><button class="tb nl" id="sCue">CUE</button><button class="tb nl on" id="sMot">MOTOR ON</button><button class="tb nl" id="sCut">CUT</button><button class="tb nl" id="sLat">FAST</button><button class="tb light nl" id="sDone">DONE</button></div>
   <canvas id="vin" aria-label="Vinyl record. Drag up or down to scratch"></canvas>
  </div>
  <div id="grpW"><div id="grps" role="group" aria-label="Groups. Swipe for more groups"></div><div id="grpPg" aria-hidden="true"></div></div>
@@ -1710,7 +1710,7 @@ function scrRun(s,oL,oR,t0){const n=oL.length,Ls=s.L;if(!Ls){oL.fill(0);if(oR)oR
  const len=Ls[0][0].length,sr=s.sr,dt=1/sr,ssr=s.ssr,w=s.w,w2=w*w,P=s.pts;
  for(let i=0;i<n;i++){
   if(s.drag){const T=t0+i*dt-s.dly;let xt;const m=s.np;
-   if(m===0)xt=s.x;else if(T>=P[2*(m-1)])xt=P[2*(m-1)+1];else if(T<=P[0])xt=P[1];
+   if(m===0)xt=s.x;else if(T>=P[2*(m-1)]){const tl=P[2*m-2];xt=P[2*m-1];if(s.ll&&m>1){const u=Math.min(T-tl,s.ivl*1.3),tp=P[2*m-4],sl=tl>tp?(xt-P[2*m-3])/(tl-tp):0;xt+=sl*u*(1-u/(2.6*s.ivl))}}else if(T<=P[0])xt=P[1];
    else{let k=s.k;if(k>m-2)k=m-2;while(k>0&&P[2*k]>T)k--;while(k<m-2&&P[2*(k+1)]<T)k++;s.k=k;
     const ta=P[2*k],tb=P[2*k+2],xa=P[2*k+1],xb=P[2*k+3],h=tb-ta;if(h<=0)xt=xb;else{
      const sl=(xb-xa)/h,ma=k>0?(xb-P[2*k-1])/(tb-P[2*k-2]):sl,mb=k+2<m?(P[2*k+5]-xa)/(P[2*k+4]-ta):sl,u=(T-ta)/h,u2=u*u,u3=u2*u;
@@ -1743,9 +1743,9 @@ function scrCoef(s,f){const T=s.tab,c=s.cf,q=f*512,p=q|0,a=q-p,o=p*24,o2=o+24;fo
 function scrDot(X,k,c){let y=0;const b=k-11;for(let j=0;j<24;j++)y+=X[b+j]*c[j];return y}
 function scrH(X,k,f){const y0=X[k-1],y1=X[k],y2=X[k+1],y3=X[k+2],c1=.5*(y2-y0),c2=y0-2.5*y1+2*y2-.5*y3,c3=.5*(y3-y0)+1.5*(y1-y2);return((c3*f+c2)*f+c1)*f+y1}
 function scrSc(v){const a=v<0?-v:v;return a<.8?v:(v<0?-1:1)*(.8+.2*Math.tanh((a-.8)/.2))}
-function scrState(sr){return{L:null,sr,ssr:sr,x:0,v:0,drag:false,motor:false,dly:.02,w:2*Math.PI*38,up:1-Math.exp(-1/(sr*.05)),dn:1-Math.exp(-1/(sr*.18)),pts:new Float64Array(256),np:0,k:0,tab:scrTab(),cf:new Float32Array(24),ivl:1/60,dmin:0,ff:4.5,fm:14,ns:12345,ck:0,lp1:0,lp2:0,lpa:1-Math.exp(-2*Math.PI*16000/sr),ax:0,N:null,nl:1,de:[1,0,0,1,0,0],q:new Float64Array(10),hpa:1/(1+2*Math.PI*18/sr),hx1:0,hx2:0}}
+function scrState(sr){return{L:null,sr,ssr:sr,x:0,v:0,drag:false,motor:false,dly:.02,w:2*Math.PI*38,up:1-Math.exp(-1/(sr*.05)),dn:1-Math.exp(-1/(sr*.18)),pts:new Float64Array(256),np:0,k:0,tab:scrTab(),cf:new Float32Array(24),ivl:1/60,dmin:0,ll:false,ff:4.5,fm:14,ns:12345,ck:0,lp1:0,lp2:0,lpa:1-Math.exp(-2*Math.PI*16000/sr),ax:0,N:null,nl:1,de:[1,0,0,1,0,0],q:new Float64Array(10),hpa:1/(1+2*Math.PI*18/sr),hx1:0,hx2:0}}
 function scrMsg(s,d,now){if(d.L){s.L=d.L;s.ssr=d.ssr;s.q.fill(0)}if(d.N)s.N=d.N;if(d.nl!=null)s.nl=d.nl;if(d.de)s.de=d.de;if(d.seek!=null){s.x=d.seek;s.v=0;s.np=0}
- if(d.drag===true){s.drag=true;s.np=0;s.k=0;s.ax=s.x;s.dly=Math.max(s.dmin,Math.min(.026,s.ivl*1.3+.003))}
+ if(d.ll!=null)s.ll=d.ll;if(d.drag===true){s.drag=true;s.np=0;s.k=0;s.ax=s.x;s.dly=Math.max(s.dmin,s.ll?Math.min(.012,s.ivl*.45+.002):Math.min(.026,s.ivl*1.3+.003))}
  if(d.pt){const P=s.pts;if(s.np>=P.length/2){P.copyWithin(0,P.length/2);s.np=P.length/4;s.k=0}if(s.np){const dd=d.pt[0]-P[2*(s.np-1)];if(dd>.002&&dd<.05)s.ivl=s.ivl*.8+dd*.2}if(s.np&&d.pt[0]<=P[2*(s.np-1)])d.pt[0]=P[2*(s.np-1)]+1e-4;P[2*s.np]=d.pt[0];P[2*s.np+1]=s.ax+d.pt[1];s.np++}
  if(d.drag===false){s.drag=false;if(d.v!=null)s.v=d.v}if(d.dly!=null)s.dmin=s.dly=d.dly;if(d.motor!=null)s.motor=d.motor}
 async function scrMakeNode(){
@@ -1771,6 +1771,7 @@ function zlp(x,fc,sr){const y=Float32Array.from(x),K=Math.tan(Math.PI*fc/sr),q=M
 function riaa(sr,inv){const K=2*sr,sec=(ta,tb)=>{const d=1+K*tb;return[(1+K*ta)/d,(1-K*ta)/d,(1-K*tb)/d]};
  let A=sec(3180e-6,318e-6),B=sec(75e-6,3.18e-6);const w=2*Math.PI*1000/sr,mag=c=>{const re=c[0]+c[1]*Math.cos(w),im=-c[1]*Math.sin(w),rd=1+c[2]*Math.cos(w),id=-c[2]*Math.sin(w);return Math.hypot(re,im)/Math.hypot(rd,id)};
  const m=mag(A)*mag(B);A=[A[0]/m,A[1]/m,A[2]];if(inv){const iv=c=>[1/c[0],c[2]/c[0],c[1]/c[0]];A=iv(A);B=iv(B)}return[...A,...B]}
+function dcb(x,sr){const y=new Float32Array(x.length),a=1/(1+2*Math.PI*15/sr);let px=0,py=0;for(let i=0;i<x.length;i++){py=a*(py+x[i]-px);px=x[i];y[i]=py}return y}
 function biq1(x,C){const y=new Float32Array(x.length);let x1=0,y1=0,x2=0,y2=0;for(let i=0;i<x.length;i++){const a=C[0]*x[i]+C[1]*x1-C[2]*y1;x1=x[i];y1=a;const b=C[3]*a+C[4]*x2-C[5]*y2;x2=a;y2=b;y[i]=b}return y}
 function grooveNoise(sr){const L=Math.round(RPM_T*sr),n=new Float32Array(L);let seed=99991;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647-.5;
  for(let i=0;i<L;i++)n[i]=rnd()*.0045;
@@ -1782,8 +1783,8 @@ async function scrEnter(){const p=pads[cur];if(!p||!p.proc){msg('LOAD A SOUND FI
  scrNode.disconnect();scrNode.connect(gNode(cur>>4));scrNode.gain.value=p.vol;
  const b=p.proc,ch=[...Array(b.numberOfChannels)].map((_,c)=>b.getChannelData(c).slice()),bsr=b.sampleRate;
  $('iMsg').textContent='PREPARING RECORD…';await new Promise(r=>setTimeout(r,0));
- const pre=riaa(bsr,false),cg=ch.map(x=>biq1(x,pre)),lv=[cg,cg.map(x=>zlp(x,bsr*.21,bsr)),cg.map(x=>zlp(x,bsr*.105,bsr))];
- scrSR=1;scrDur=Math.max(.01,(bf=>bf.length/bf.sampleRate)(b)-.001);scrPad=cur;scrMotor=false;scrMode.send({L:lv,ssr:bsr,N:grooveNoise(bsr),nl:1,de:riaa(ctx.sampleRate,true),seek:0,drag:false,motor:false});scrPos=scrTgt=0;
+ const pre=riaa(bsr,false),cg=ch.map(x=>biq1(dcb(x,bsr),pre)),lv=[cg,cg.map(x=>zlp(x,bsr*.21,bsr)),cg.map(x=>zlp(x,bsr*.105,bsr))];
+ scrSR=1;scrDur=Math.max(.01,(bf=>bf.length/bf.sampleRate)(b)-.001);scrPad=cur;scrMotor=false;scrMode.send({ll:scrLL,L:lv,ssr:bsr,N:grooveNoise(bsr),nl:1,de:riaa(ctx.sampleRate,true),seek:0,drag:false,motor:false});scrPos=scrTgt=0;
  scrOn=true;document.body.classList.add('scr');$('sMot').classList.toggle('on',scrMotor);$('sMot').textContent=scrMotor?'MOTOR ON':'MOTOR OFF';
  $('iT').textContent=pname(cur)+' '+p.name;$('iMsg').textContent='DRAG RECORD OR TRACK';
  scrDisc=null;requestAnimationFrame(scrFrame)}
@@ -1820,8 +1821,8 @@ function drawScrW(){const p=pads[scrPad];const[g,w,h]=fit(wv);g.clearRect(0,0,w,
 function scrAttach(el,start,delta){const hist=[];const push=(t,x)=>{hist.push([t,x]);if(hist.length>12)hist.shift()};
  el.addEventListener('pointerdown',e=>{if(!scrOn||scrDrag)return;e.preventDefault();e.stopPropagation();unlock();try{el.setPointerCapture(e.pointerId)}catch(_){}scrDrag={id:e.pointerId};start(e);scrTgt=scrPos;scrDrag.x0=scrTgt;hist.length=0;const t=scrT(e);push(e.timeStamp/1000,scrTgt);scrMode.send({drag:true});scrMode.send({pt:[t,0]})});
  el.addEventListener('pointermove',e=>{if(!scrDrag||scrDrag.id!==e.pointerId)return;const evs=e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e];
-  for(const q of evs){scrTgt=Math.max(0,Math.min(scrDur,scrTgt+delta(q)));const t=scrT(q);push(q.timeStamp/1000,scrTgt);scrMode.send({pt:[t,scrTgt-scrDrag.x0]})}});
- const up=e=>{if(!scrDrag||scrDrag.id!==e.pointerId)return;scrDrag=null;const t=e.timeStamp/1000;let v=0;const last=hist[hist.length-1];
+  scrDrag.n=(scrDrag.n||0)+evs.length;scrDrag.tf=scrDrag.tf||evs[0].timeStamp;scrDrag.tl=evs[evs.length-1].timeStamp;for(const q of evs){scrTgt=Math.max(0,Math.min(scrDur,scrTgt+delta(q)));const t=scrT(q);push(q.timeStamp/1000,scrTgt);scrMode.send({pt:[t,scrTgt-scrDrag.x0]})}});
+ const up=e=>{if(!scrDrag||scrDrag.id!==e.pointerId)return;{const d=scrDrag;if(d.n>8&&d.tl>d.tf){const hz=Math.round((d.n-1)*1000/(d.tl-d.tf)),au=Math.round(((ctx.outputLatency||0)+(ctx.baseLatency||0))*1000);$('iMsg').textContent='TOUCH '+hz+'/S · AUDIO OUT '+au+' MS'}}scrDrag=null;const t=e.timeStamp/1000;let v=0;const last=hist[hist.length-1];
   if(last&&t-last[0]<.06){let j=hist.length-1;while(j>0&&last[0]-hist[j-1][0]<.05)j--;const a=hist[j];if(last[0]-a[0]>.004)v=(last[1]-a[1])/(last[0]-a[0])}
   v=Math.max(-12,Math.min(12,v));scrMode.send({drag:false,motor:scrMotor,v})};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 {const c=$('vin');let la=0;
@@ -1829,6 +1830,10 @@ function scrAttach(el,start,delta){const hist=[];const push=(t,x)=>{hist.push([t
  scrAttach(c,e=>{la=ang(e)},q=>{const a=ang(q);let d=a-la;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;la=a;return d/(2*Math.PI)*RPM_T})}
 {let lx=0;scrAttach(wv,e=>{lx=e.clientX},q=>{const d=q.clientX-lx;lx=q.clientX;return -d*SCR_SPAN/Math.max(1,wv.clientWidth)})}
 $('iScr').onclick=scrEnter;$('sDone').onclick=()=>{scrExit()};
+let scrLL=true;try{scrLL=localStorage.getItem('ps16scrll')!=='0'}catch(_){}
+function scrLLui(){$('sLat').classList.toggle('on',scrLL);$('sLat').textContent=scrLL?'FAST':'SMOOTH'}scrLLui();
+$('sLat').onclick=()=>{scrLL=!scrLL;scrLLui();try{localStorage.setItem('ps16scrll',scrLL?'1':'0')}catch(_){}scrMode&&scrMode.send({ll:scrLL});
+ $('iMsg').textContent=scrLL?'FAST: LESS DELAY':'SMOOTH: SOFTER, MORE DELAY'};
 $('sCue').onclick=()=>{scrMode&&scrMode.send({seek:0});scrPos=scrTgt=0};
 $('sMot').onclick=()=>{scrMotor=!scrMotor;$('sMot').classList.toggle('on',scrMotor);$('sMot').textContent=scrMotor?'MOTOR ON':'MOTOR OFF';if(!scrDrag)scrMode&&scrMode.send({motor:scrMotor})};
 {const b=$('sCut');const dn=e=>{e.preventDefault();b.classList.add('held');if(scrNode)scrNode.gain.setTargetAtTime(0,ctx.currentTime,.003)},upc=()=>{b.classList.remove('held');const p=pads[scrPad];if(scrNode)scrNode.gain.setTargetAtTime(p?p.vol:1,ctx.currentTime,.003)};
