@@ -3021,14 +3021,14 @@ function scrRead(s,level,x,rate,weight){
 function scrState(sr){
  return {L:null,N:null,sr,ssr:sr,x:0,v:0,ax:0,motor:false,speed:1,torque:1,
   drag:false,ll:true,ivl:1/60,dly:.012,dmin:0,pts:new Float64Array(384),np:0,k:0,
-  throwV:0,throwT:0,tab:scrKernel(),left:0,right:0,
+  releaseAt:Infinity,throwV:0,throwT:0,tab:scrKernel(),left:0,right:0,
   wear:.18,nl:1,hz:2*Math.PI*42,de:[1,0,0,1,0,0],q:new Float64Array(14),
   hp:1/(1+2*Math.PI*19/sr),lp:1-Math.exp(-2*Math.PI*16500/sr),
-  wow:0,flutter:0,prevL:0,prevR:0,fade:0};
+  prevL:0,prevR:0,fade:0};
 }
-function scrMsg(s,d){
+function scrMsg(s,d,audioNow){
  if(d.unload){s.L=null;s.N=null;s.drag=false;s.motor=false;s.v=0;return}
- if(d.L){s.L=d.L;s.ssr=d.ssr;s.q.fill(0);s.prevL=s.prevR=s.fade=s.wow=s.flutter=0}
+ if(d.L){s.L=d.L;s.ssr=d.ssr;s.q.fill(0);s.prevL=s.prevR=s.fade=0}
  if(d.N)s.N=d.N;
  if(d.de)s.de=d.de;
  if(d.nl!=null)s.nl=d.nl;
@@ -3039,32 +3039,52 @@ function scrMsg(s,d){
  if(d.ll!=null)s.ll=d.ll;
  if(d.dly!=null)s.dmin=d.dly;
  if(d.seek!=null){
+  s.releaseAt=Infinity;
   s.x=d.seek;s.v=0;s.k=s.np=s.throwT=0;s.drag=false;
   s.q.fill(0);s.fade=1;
  }
  if(d.drag===true){
-  s.drag=true;s.np=s.k=s.throwT=0;s.ax=s.x;
-  s.dly=Math.max(s.dmin,s.ll?Math.min(.014,.002+.56*s.ivl):Math.min(.031,.004+1.4*s.ivl));
+  s.drag=true;s.releaseAt=Infinity;s.np=s.k=s.throwT=0;s.ax=s.x;
+  s.dly=Math.max(s.dmin,s.ll?Math.min(.024,.0026+.84*s.ivl):Math.min(.031,.004+1.4*s.ivl));
   s.hz=2*Math.PI*(s.ll?48:32);
  }
  if(d.pt){
-  const pts=s.pts,t=d.pt[0],x=s.ax+d.pt[1];
+  const pts=s.pts,x=s.ax+d.pt[1];
+  let t=d.pt[0];
+  // Anchor the gesture to the render clock. A busy UI or a suspended tab
+  // can leave the two clocks far apart. Bound the queue, while retaining
+  // sub-frame timing within a batch of coalesced touches.
+  if(Number.isFinite(audioNow)){
+   const sent=d.sent??t;
+   if(!s.np)s.origin=audioNow-sent;
+   const lead=sent+s.origin-audioNow;
+   if(lead>.006)s.origin-=lead-.006;
+   if(lead<-.024)s.origin-=lead+.024;
+   t+=s.origin;
+  }
   if(!Number.isFinite(t)||!Number.isFinite(x))return;
+  if(d.packet>.002&&d.packet<=.04)s.ivl+=.2*(d.packet-s.ivl);
   if(s.np){
    const dt=t-pts[2*s.np-2];
    // Multiple coalesced positions can share a timestamp. Combining them
    // avoids fake high velocities caused by inventing 0.1 ms intervals.
    if(dt<0)return;
    if(dt<.00075){pts[2*s.np-1]=x;return}
-   if(dt>.002&&dt<.04)s.ivl+=.12*(dt-s.ivl);
+   if(d.packet==null&&dt>.002&&dt<.04)s.ivl+=.12*(dt-s.ivl);
   }
   if(s.np>=pts.length/2){pts.copyWithin(0,pts.length/2);s.np=pts.length/4;s.k=0}
   pts[2*s.np]=t;pts[2*s.np+1]=x;s.np++;
  }
  if(d.drag===false){
-  s.drag=false;
-  // A release is a short torque impulse, never a discontinuous pitch jump.
-  if(Number.isFinite(d.v)){s.throwV=Math.min(12,Math.max(-12,d.v));s.throwT=.007}
+  // Play the last buffered points before releasing the record. A flick
+  // may be shorter than the interpolation delay, especially on a tablet.
+  s.throwV=Number.isFinite(d.v)?Math.min(12,Math.max(-12,d.v)):0;
+  if(s.drag&&s.np>1&&!d.cancel){
+   const last=s.pts[2*s.np-2];
+   s.releaseAt=last+(Math.abs(s.throwV)>.01?1.8:7)/s.hz;
+  }else{
+   s.throwT=s.drag ? .007 : 0;s.drag=false;
+  }
  }
 }
 function scrTangent(a,b){return a*b<=0?0:2*a*b/(a+b)}
@@ -3075,13 +3095,12 @@ function scrTarget(s,t){
  const end=n*2-2;
  if(t>=p[end]){
   const x=p[end+1],lag=t-p[end];
-  if(!s.ll||lag>s.ivl*2)return x;
+  // A critically damped follower tracking a ramp lags by 2/w. At
+  // lag = 1/w the remaining distance is v/w, so braking to the last
+  // point is monotonic. Longer prediction produces a phantom backspin.
+  if(!s.ll||lag>.96/s.hz)return x;
   const speed=(x-p[end-1])/(p[end]-p[end-2]);
-  const u=lag/s.ivl;
-  // A short prediction window covers a missing touch frame. Taper it to
-  // zero so a held record stays anchored to the finger.
-  const f=u<=.55?1:Math.max(0,(2-u)/1.45);
-  return x+Math.max(-12,Math.min(12,speed))*lag*f*f*(3-2*f);
+  return x+Math.max(-12,Math.min(12,speed))*lag;
  }
  let k=Math.min(s.k,n-2);
  while(k>0&&p[2*k]>t)k--;
@@ -3099,9 +3118,16 @@ function scrRun(s,oL,oR,t0){
  const sr=s.sr,dt=1/sr,ssr=s.ssr,len=levels[0][0].length,stop=(len-1)/ssr;
  const C=s.de,Q=s.q,noise=s.N,w=s.hz,turn=2*Math.PI/1.8;
  for(let i=0;i<oL.length;i++){
+  const touchTime=t0+i*dt-s.dly;
+  if(s.drag&&touchTime>=s.releaseAt){s.drag=false;s.throwT=.007}
   if(s.drag){
-   const target=scrTarget(s,t0+i*dt-s.dly);
+   const target=scrTarget(s,touchTime);
    s.v+=(w*w*(target-s.x)-2*w*s.v)*dt;
+   if(s.np&&touchTime>=s.pts[2*s.np-2]+.96/w){
+    // Suppress a late rebound if touch packets were delayed.
+    const err=s.pts[2*s.np-1]-s.x;
+    if(s.v*err>0&&Math.abs(s.v)>w*Math.abs(err))s.v=w*err;
+   }
   }else if(s.throwT>0){
    s.v+=(s.throwV-s.v)*Math.min(1,dt/.0025);s.throwT-=dt;
   }else{
@@ -3157,7 +3183,7 @@ async function scrMakeNode(){
  const out=ctx.createGain();out.gain.value=1;
  try{if(!ctx.audioWorklet)throw 0;
   const src=[scrKernel,scrRead,scrState,scrMsg,scrTangent,scrTarget,scrRun].map(f=>f.toString()).join('\n')+`
-class P extends AudioWorkletProcessor{constructor(){super();this.s=scrState(sampleRate);this.n=0;this.port.onmessage=e=>scrMsg(this.s,e.data)}
+class P extends AudioWorkletProcessor{constructor(){super();this.s=scrState(sampleRate);this.n=0;this.port.onmessage=e=>scrMsg(this.s,e.data,currentTime)}
 process(i,o){const a=o[0];scrRun(this.s,a[0],a[1],currentTime);if(this.s.L&&++this.n%4===0)this.port.postMessage(this.s.x);return true}}
 registerProcessor('ps-scr2',P);
 class Take extends AudioWorkletProcessor{
@@ -3187,7 +3213,7 @@ registerProcessor('ps16-take',Take);
  }catch(e){
   const st=scrState(ctx.sampleRate),n=ctx.createScriptProcessor(512,0,2);
   n.onaudioprocess=ev=>{const b=ev.outputBuffer;scrRun(st,b.getChannelData(0),b.getChannelData(1),ctx.currentTime);scrPos=st.x};n.connect(out);st.dly=st.dmin=.04;
-  scrMode={send:d=>scrMsg(st,d),node:n,kind:'SP'};
+  scrMode={send:d=>scrMsg(st,d,ctx.currentTime),node:n,kind:'SP'};
  }
  scrNode=out;return out}
 /* RIAA (3180/318/75 us + 3.18 us Neumann pole), bilinear, 0 dB at 1 kHz. inv=true gives the exact playback inverse. */
@@ -3200,11 +3226,6 @@ function grooveNoise(sr){const L=Math.round(RPM_T*sr),n=new Float32Array(L);let 
  for(let i=0;i<L;i++)n[i]=rnd()*.0045;
  const ticks=14+Math.floor((rnd()+.5)*6);for(let k=0;k<ticks;k++){const at=Math.floor((rnd()+.5)*(L-8)),a=(.05+(rnd()+.5)*.15)*(rnd()<0?-1:1),w=1+Math.floor((rnd()+.5)*3);for(let j=0;j<w;j++)n[at+j]+=a*(j?-.6:1)}
  return n}
-/* finger time -> audio time. iOS updates ctx.currentTime only once per (large) audio buffer, so reading it per event
-   squeezed all moves of ~90 ms into one instant: the record jumped and stopped ~10x a second (the rough "digital" crunch).
-   Keep a steady clock offset instead (running max of currentTime - wall time, slowly drifting). */
-let scrOff=null,scrOffW=0;
-function scrClk(){const w=performance.now()/1000,o=ctx.currentTime-w;if(scrOff===null||o>scrOff||o<scrOff-.3)scrOff=o;else scrOff-=Math.min(.05,Math.max(0,w-scrOffW))*.002;scrOffW=w;return scrOff}
 let scrLL=true,scrWear=18,scrTorque=100,scrFast=false,scrReverse=false,scrSharp=true;
 let scrLoading=false,scrCue=0,scrHeld=false,scrPeak=1,scrAnim=0,scrCueTimer=0;
 try{
@@ -3255,7 +3276,7 @@ function scrT(e){
  let t=e.timeStamp/1000;
  const now=performance.now()/1000;
  if(!Number.isFinite(t)||Math.abs(t-now)>2)t=now;
- return t+scrClk();
+ return t;
 }
 async function scrEnter(){
  const index=cur,p=pads[index];
@@ -3270,7 +3291,7 @@ async function scrEnter(){
   const b=p.proc,bsr=b.sampleRate,pre=riaa(bsr,false);
   const ch=Array.from({length:b.numberOfChannels},(_,c)=>biq1(dcb(b.getChannelData(c),bsr),pre));
   const levels=scrLevels(ch),noise=grooveNoise(bsr);
-  scrOff=null;scrClk();scrDur=(b.length-1)/bsr;scrPad=index;scrSR=1;
+  scrDur=(b.length-1)/bsr;scrPad=index;scrSR=1;
   scrPeak=.0001;
   const channel=b.getChannelData(0);
   for(let i=0;i<channel.length;i+=16)scrPeak=Math.max(scrPeak,Math.abs(channel[i]));
@@ -3306,7 +3327,7 @@ function scrBuildDisc(R,dpr){const D=Math.ceil(2*R),c=document.createElement('ca
  g.fillStyle='#d9d4c8';g.beginPath();g.arc(o,o,lr*.06,0,7);g.fill();
  g.fillStyle='#f6f3ec';g.save();g.translate(o,o);g.fillRect(R*.4,-R*.012,R*.26,R*.024);g.restore();
  return c}
-function scrFrame(){if(!scrOn)return;scrClk();const c=$('vin'),[g,w,h]=fit(c);const dpr=window.devicePixelRatio||1;
+function scrFrame(){if(!scrOn)return;const c=$('vin'),[g,w,h]=fit(c);const dpr=window.devicePixelRatio||1;
  const R=Math.max(w*1.02,h*.62),cx=w-8-R,cy=h/2;if(!scrDisc||scrDisc.R!==R){scrDisc=scrBuildDisc(R*dpr,dpr);scrDisc.R=R}
  const pos=scrDrag?scrTgt:scrPos,ang=pos/scrSR/RPM_T*2*Math.PI;
  g.fillStyle=PAL().vin;g.fillRect(0,0,w,h);
@@ -3384,7 +3405,7 @@ function finishTake(){
     });
     t.tap.port.onmessage=null;t.tap.port.close();
    }else t.tap.onaudioprocess=null;
-   scrNode.disconnect(t.tap);t.tap.disconnect();
+   try{scrNode.disconnect(t.tap)}catch(_){}t.tap.disconnect();
    if(t.n<ctx.sampleRate*.05){$('iMsg').textContent='TAKE TOO SHORT';return}
    const left=new Float32Array(t.n),right=new Float32Array(t.n);
    let k=0,pk=0,stereo=false;
@@ -3398,6 +3419,12 @@ function finishTake(){
    if(!Number.isFinite(pk)||pk<.0001){$('iMsg').textContent='SILENT TAKE · CHECK FADER';return}
    const p=mkPad('CUT '+pname(t.src),ctx.sampleRate,left,false);
    p.enh=0;p.src='scratch';p.mode='one';p.norm=false;p.vol=1;
+   // Keep the complete take editable. Cue the pad just before the first
+   // audible movement, leaving deliberate cuts within the phrase intact.
+   const gate=Math.max(.0001,pk*.002);
+   let start=0;
+   while(start<left.length&&Math.max(Math.abs(left[start]),Math.abs(right[start]))<gate)start++;
+   if(start<left.length)p.s=Math.max(0,Math.min(p.e-.01,start/p.sr-.004));
    if(stereo){p.data2=right;mkPeaks(p)}
    await proc(p);
    if(pads[t.pad]||seq.events.some(e=>e.p===t.pad)){$('iMsg').textContent='PAD IN USE';return}
@@ -3423,23 +3450,44 @@ function scrAttach(el,start,delta){
  el.addEventListener('pointermove',e=>{
   if(!scrDrag||scrDrag.id!==e.pointerId||scrDrag.el!==el)return;
   const events=e.getCoalescedEvents?.();
-  for(const q of events?.length?events:[e]){
-   const next=Math.max(-.6,Math.min(scrDur,scrTgt+delta(q))),t=scrT(q);
-   if(!Number.isFinite(next))continue;
-   scrTgt=next;push(t,next);scrMode.send({pt:[t,next-scrDrag.x0]});
-  }
+  const list=events?.length?events:[e];
+  const packet=(e.timeStamp-(scrDrag.packetAt??e.timeStamp))/1000;
+  scrDrag.packetAt=e.timeStamp;
+  const sent=scrT(e);
+  for(let i=0;i<list.length;i++)track(list[i],i===0?packet:0,sent);
  });
+ function track(q,packet,sent){
+  const next=Math.max(-.6,Math.min(scrDur,scrTgt+delta(q))),t=scrT(q);
+  if(!Number.isFinite(next)||t<hist.at(-1)[0])return;
+  scrTgt=next;push(t,next);scrMode.send({pt:[t,next-scrDrag.x0],packet,sent});
+ }
  function up(e){
   if(!scrDrag||scrDrag.id!==e.pointerId||scrDrag.el!==el)return;
+  const cancel=e.type!=='pointerup';
+  const now=scrT(e);
+  // Some touch screens send the last bit of movement only on lift.
+  if(!cancel){
+   const next=Math.max(-.6,Math.min(scrDur,scrTgt+delta(e)));
+   if(Number.isFinite(next)&&Math.abs(next-scrTgt)>.0001){
+    scrTgt=next;push(now,next);scrMode.send({pt:[now,next-scrDrag.x0],packet:0});
+   }
+  }
   scrDrag=null;
-  const last=hist.at(-1),age=Math.max(0,scrT(e)-last[0]);let v=0;
-  if(e.type==='pointerup'&&age<.05){
-   let j=hist.length-1;
-   while(j>0&&last[0]-hist[j-1][0]<=.032)j--;
+  const last=hist.at(-1),age=Math.max(0,now-last[0]);let v=0;
+  if(!cancel&&age<.05){
+   let j=hist.length-1,dir=0;
+   // Estimate release from the most recent stroke only. Averaging both
+   // sides of a reversal would throw the record in the wrong direction.
+   while(j>0&&last[0]-hist[j-1][0]<=.034){
+    const dx=hist[j][1]-hist[j-1][1];
+    if(dir*dx<-.00005)break;
+    if(Math.abs(dx)>.00005)dir=Math.sign(dx);
+    j--;
+   }
    const a=hist[j],dt=last[0]-a[0];
    if(dt>.002)v=(last[1]-a[1])/dt*Math.min(1,(.05-age)/.032);
   }
-  scrMode.send({drag:false,motor:scrMotor,v});
+  scrMode.send({drag:false,motor:scrMotor,v,cancel});
  }
  for(const name of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(name,up);
 }
@@ -3502,10 +3550,36 @@ $('sReset').onclick=()=>{scrCue=0;scrSeek();deckOptions(false)};
  const pause=()=>{
   if(!scrOn)return;
   if(deckTake)finishTake();clearTimeout(scrCueTimer);scrHeld=false;cutId=null;scrMotor=false;scrDrag=null;
-  scrMode.send({drag:false,v:0,motor:false});syncFader();deckControls(false);
+  scrMode.send({drag:false,v:0,motor:false,cancel:true});syncFader();deckControls(false);
  };
  addEventListener('blur',pause);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+}
+// A second finger on the fader may be a non-primary pointer. Handle the
+// whole track ourselves, keeping native keyboard and VoiceOver input.
+{
+ const f=$('sFader');let id=null;
+ function slide(e){
+  const box=f.getBoundingClientRect(),travel=Math.max(1,box.width-29);
+  const position=Math.max(0,Math.min(1,(e.clientX-box.left-14.5)/travel));
+  f.value=Math.round(1000*position);
+  syncFader();
+ }
+ f.addEventListener('pointerdown',e=>{
+  if(id!==null||e.button!==0)return;
+  e.preventDefault();id=e.pointerId;
+  try{f.setPointerCapture(id)}catch(_){}
+  slide(e);
+ });
+ f.addEventListener('pointermove',e=>{if(e.pointerId===id)slide(e)});
+ for(const name of ['pointerup','pointercancel','lostpointercapture']){
+  f.addEventListener(name,e=>{
+   if(e.pointerId!==id)return;
+   if(name==='pointerup')slide(e);
+   id=null;
+  });
+ }
+ addEventListener('blur',()=>{id=null});
 }
 /* ---------- landscape piano (secret: KEYBOARD + turn the phone) ---------- */
 const PK_LO=24,PK_HI=108,isBlk=m=>[1,3,6,8,10].includes(((m%12)+12)%12);
