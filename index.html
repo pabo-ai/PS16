@@ -1166,6 +1166,42 @@ body:not(.scr) #app #look span{font-size:clamp(12px,calc(var(--usable) * .018),1
  body:not(.scr) #app>.lcd{flex:0 0 clamp(73px,calc(var(--usable) * .145),180px)}
 }
 
+/* Give the physical pad bank priority over unused LCD/transport height.
+   The bank is flush with the control panel whenever the height permits it. */
+body:not(.scr) #app #padStage{--pad-gap:6px;padding:2px 0 3px}
+@media(orientation:portrait){
+ body:not(.scr) #app{
+  --panel-limit:100vw;
+  --room:calc(var(--usable) - var(--panel-limit) + 2 * var(--edge));
+  --space:clamp(5px,calc(var(--room) * .017),10px);
+  --key:clamp(28px,calc(var(--room) * .108),57px);
+  --editkey:clamp(26px,calc(var(--room) * .093),49px);
+  --groupkey:clamp(26px,calc(var(--room) * .092),48px);
+  --nameplate:clamp(29px,calc(var(--room) * .108),52px);
+ }
+ body:not(.scr) #app>.lcd{flex:1 0 clamp(62px,calc(var(--room) * .185),135px)}
+ body.ei:not(.scr) #app>.lcd{flex-basis:clamp(68px,calc(var(--room) * .185),143px)}
+ body:not(.scr) #app:has(#pads:not(.p16))>.lcd{flex-basis:clamp(80px,calc(var(--room) * .22),185px)}
+ body:not(.scr) #app #padStage{flex:0 1 calc(100cqw + 5px)}
+ body:not(.scr) #app #padStage:has(#pads:not(.p16)){flex-basis:calc(50cqw + 5px - .5 * var(--pad-gap))}
+}
+@media(orientation:portrait) and (min-width:600px) and (min-height:700px){
+ body:not(.scr) #app{--panel-limit:min(calc(100vw - 24px),760px,calc(var(--ps-vh) * .62))}
+}
+@media(orientation:landscape){
+ body:not(.scr) #app{--bankmax:58%}
+ body:not(.scr) #app:has(#pads.p16){
+  grid-template-columns:minmax(0,1fr) minmax(0,min(var(--bankmax),calc(var(--usable) - 3 * var(--space) - var(--nameplate) - 6px)))
+ }
+}
+@media(orientation:landscape) and (max-width:730px){body:not(.scr) #app{--bankmax:51%}}
+@media(orientation:landscape) and (max-width:620px){body:not(.scr) #app{--bankmax:47%}}
+/* Smaller soft shadows leave a visible gap even between fully pressed pads. */
+html:not(.dk) body:not(.scr) #app #pads .pad{box-shadow:inset 0 0 0 3px #aaa499,inset 0 0 0 4px rgba(50,47,40,.35),inset 0 0 0 6px rgba(255,255,255,.48),inset 0 -8px 14px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.20)}
+@supports not (width:1cqw){
+ body:not(.scr) #app #padStage{flex:1 1 0}
+}
+
 </style>
 <style>html,body{margin:0}</style>
 </head>
