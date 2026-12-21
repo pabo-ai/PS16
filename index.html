@@ -959,6 +959,139 @@ body.scr #look{display:none}
  #pads{margin-bottom:30px}
  #look{grid-column:2;grid-row:1/5;justify-self:center;align-self:end}
 }
+/* PS-16 responsive chassis. A single flexible pad bank consumes the usable viewport;
+   the LCD, hardware controls and nameplate have independent, adaptive budgets.
+   Scratch has its own performance layout and is intentionally excluded. */
+:root{
+ --ps-top:env(safe-area-inset-top,0px);--ps-bottom:env(safe-area-inset-bottom,0px);
+ --ps-left:env(safe-area-inset-left,0px);--ps-right:env(safe-area-inset-right,0px);
+ --ps-vh:100vh;
+}
+@supports(height:100dvh){:root{--ps-vh:100dvh}}
+body:not(.scr) #app{
+ --usable:calc(var(--ps-vh) - var(--ps-top) - var(--ps-bottom));
+ --space:clamp(6px,calc(var(--usable) * .012),14px);
+ --key:clamp(29px,calc(var(--usable) * .057),58px);
+ --editkey:clamp(27px,calc(var(--usable) * .05),49px);
+ --groupkey:clamp(28px,calc(var(--usable) * .048),51px);
+ --nameplate:clamp(27px,calc(var(--usable) * .064),58px);
+ --edge:clamp(12px,3.4vw,22px);
+ height:var(--ps-vh)!important;max-width:820px;
+ padding:calc(var(--ps-top) + var(--space)) max(var(--edge),var(--ps-right)) calc(var(--ps-bottom) + var(--space)) max(var(--edge),var(--ps-left));
+ gap:var(--space);
+}
+body:not(.scr) #app>.brand{min-height:0}
+body:not(.scr) #app :is(.brand,.tp) .tb{height:var(--key)}
+body:not(.scr) #app .brand #rateQ .tb{height:var(--key)}
+body:not(.scr) #app #ip .tb,body:not(.scr) #app :is(#ptP,#lvP) .tb{height:var(--editkey)}
+body:not(.scr) #app #ip.noSample{grid-template-rows:calc(var(--editkey) * 1.3) var(--editkey)}
+body:not(.scr) #app #ip.noSample>.tb{height:100%}
+body:not(.scr) #app :is(#ptR,#lvR){height:var(--editkey)}
+body:not(.scr) #app :is(.tp,#ip,#ptP,#lvP){gap:clamp(5px,calc(var(--space) * .8),10px)}
+body:not(.scr) #grps .tb{height:var(--groupkey)}
+body:not(.scr) #grpW{padding-bottom:6px}
+body:not(.scr) #grpPg{bottom:-3px}
+body:not(.scr) #app>.lcd{display:flex;flex-direction:column;min-height:0}
+body:not(.scr) #app>.lcd>.r{flex:none}
+body:not(.scr) #app :is(#tl,#gv){flex:1 1 0;height:auto;min-height:12px}
+body.ei:not(.scr) #app #lcdW{flex:1 1 0;min-height:16px;display:block;position:relative}
+body.ei:not(.scr) #app #lcdW .wv{position:absolute;inset:0;width:100%;height:100%;margin:0;min-height:0}
+body:not(.scr) #app #pads{width:100%;height:auto;min-height:0;align-self:stretch;margin:0;padding:4px 3px 5px;gap:clamp(7px,calc(var(--space) * 1.05),13px)}
+body:not(.scr) #app #pads:not(.p16){grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+body:not(.scr) #app #pads:not(.p16) .pad{grid-row:var(--lr);grid-column:var(--lc)}
+body:not(.scr) #app #look{height:var(--nameplate);min-height:0;width:max-content;padding:0 14px;align-self:center;gap:8px}
+body:not(.scr) #app #look b{font-size:clamp(15px,calc(var(--usable) * .019),22px)}
+body:not(.scr) #app #look span{font-size:clamp(10px,calc(var(--usable) * .013),14px)}
+@media(orientation:portrait){
+ body:not(.scr) #app{display:flex;flex-direction:column}
+ body:not(.scr) #app>*{flex:none}
+ body:not(.scr) #app>.lcd{flex:0 0 clamp(70px,calc(var(--usable) * .145),180px)}
+ body.ei:not(.scr) #app>.lcd{flex-basis:clamp(73px,calc(var(--usable) * .153),184px)}
+ body:not(.scr) #app:has(#pads:not(.p16))>.lcd{flex-basis:clamp(86px,calc(var(--usable) * .24),252px)}
+ body:not(.scr) #app #pads{flex:1 1 0}
+}
+@media(min-width:600px) and (min-height:700px){
+ body:not(.scr) #app{height:calc(var(--ps-vh) - 24px)!important;margin:12px auto;max-width:min(calc(100% - 24px),820px);--usable:calc(var(--ps-vh) - var(--ps-top) - var(--ps-bottom) - 24px)}
+ body:not(.scr) #app :is(.brand,.tp,#ip) .tb{font-size:14px}
+ body:not(.scr) #app #pads .nm{font-size:16px}
+ body:not(.scr) #app #pads .pn{font-size:13px}
+}
+@media(orientation:landscape){
+ body:not(.scr) #app{
+  --space:clamp(6px,calc(var(--usable) * .02),15px);
+  --key:clamp(27px,calc(var(--usable) * .105),62px);
+  --editkey:clamp(25px,calc(var(--usable) * .09),54px);
+  --groupkey:clamp(26px,calc(var(--usable) * .093),55px);
+  --nameplate:clamp(23px,calc(var(--usable) * .062),48px);
+  display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);
+  grid-template-rows:auto minmax(62px,1fr) auto auto;
+  max-width:1200px;column-gap:clamp(12px,2.4vw,26px)
+ }
+ body:not(.scr) #app>.brand{grid-area:1/1/2/2}
+ body:not(.scr) #app>.lcd{grid-area:2/1/3/2;align-self:stretch}
+ body:not(.scr) #app>:is(.tp,#ip,#ptP,#lvP){grid-area:3/1/4/2;align-self:start}
+ body:not(.scr) #app>#grpW{grid-area:4/1/5/2;align-self:end}
+ body:not(.scr) #app>#pads{grid-area:1/2/5/3;margin-bottom:calc(var(--nameplate) + var(--space));align-self:stretch}
+ body:not(.scr) #app>#look{grid-area:1/2/5/3;justify-self:center;align-self:end}
+}
+@media(orientation:landscape) and (min-width:600px) and (min-height:700px){
+ body:not(.scr) #app{max-width:min(calc(100% - 24px),1200px)}
+}
+@media(orientation:landscape) and (max-width:730px){
+ body:not(.scr) #app{grid-template-columns:minmax(0,49fr) minmax(0,51fr);column-gap:10px;--edge:10px}
+ body:not(.scr) #app .brand .tb{font-size:10px;padding:0 2px}
+ body:not(.scr) #app #tapB{min-width:36px}
+ body:not(.scr) #app #bRpt{min-width:0}
+ body.rq:not(.scr) #app .brand #bRpt{min-width:56px}
+ body:not(.scr) #app #ip .tb{font-size:9px}
+ body:not(.scr) #app .tp .tb{font-size:10px}
+}
+@media(max-height:660px) and (orientation:portrait),(max-height:420px) and (orientation:landscape){
+ body:not(.scr) #app{--space:6px;--edge:12px}
+ body:not(.scr) #app>.lcd{padding:4px 7px;font-size:18px}
+ body:not(.scr) #app #pads :is(.pn,.nm){font-size:11px;line-height:1.1}
+ body:not(.scr) #app #pads .pn{top:5px;left:6px}
+ body:not(.scr) #app #pads .nm{bottom:5px;left:6px;right:6px}
+ body:not(.scr) #app #pads .led{right:6px;top:7px}
+}
+@media(max-height:520px) and (orientation:portrait),(max-height:330px) and (orientation:landscape){
+ body:not(.scr) #app{--space:5px;--edge:10px;--nameplate:24px;--key:28px;--groupkey:26px;--editkey:25px}
+ body:not(.scr) #app>.lcd{border-width:4px;padding:3px 5px;font-size:16px}
+ body:not(.scr) #app #pads{gap:6px;padding:2px}
+ body:not(.scr) #app #pads .nm,body:not(.scr) #app #pads .pn{font-size:10px;line-height:1;left:4px}
+ body:not(.scr) #app #pads .pn{top:3px}
+ body:not(.scr) #app #pads .nm{bottom:3px;right:4px}
+ body:not(.scr) #app #pads .led{top:4px;right:4px;width:5px;height:5px}
+ body:not(.scr) #app #grps .tb{font-size:18px}
+ body:not(.scr) #app #look b{font-size:14px}
+ body:not(.scr) #app #look span{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:290px){
+ body:not(.scr) #app{grid-template-rows:auto minmax(48px,1fr) auto auto;--key:25px;--editkey:23px;--groupkey:24px;--space:4px;--nameplate:21px}
+ body:not(.scr) #app>.lcd .r{font-size:13px}
+ body:not(.scr) #app #lcdW{min-height:10px}
+}
+/* Keep long hardware labels within their own keys, including the dark theme. */
+body:not(.scr) #app :is(#lvP,#ptP) .tb{
+ font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:0;
+ font-size:12px;line-height:1.08;padding:0 2px
+}
+body:not(.scr) #app #lvN{font-size:11px;white-space:normal}
+@media(min-width:600px) and (min-height:700px){
+ body:not(.scr) #app #ip:not(.noSample) .tb{font-size:12px;letter-spacing:0}
+}
+@media(max-width:370px),(orientation:landscape) and (max-width:730px){
+ body:not(.scr) #app :is(#ptP,#lvP) .tb{font-size:10px;padding:0 1px;letter-spacing:0}
+ body:not(.scr) #app #lvN{font-size:10px}
+}
+@media(orientation:landscape) and (max-width:620px){
+ body:not(.scr) #app{grid-template-columns:minmax(0,53fr) minmax(0,47fr);--edge:9px}
+ body:not(.scr) #app .tp .tb,body:not(.scr) #app .tp :is(#bEdit,#bQ){font-size:9px!important;letter-spacing:0;padding:0 1px}
+ body:not(.scr) #app #ip:not(.noSample) .tb{font-size:9px;letter-spacing:0;padding:0}
+ body:not(.scr) #app :is(#ptP,#lvP) .tb{font-size:9px;padding:0}
+ body:not(.scr) #app #lvN{font-size:9px}
+}
+
 </style>
 <style>html,body{margin:0}</style>
 </head>
@@ -1713,13 +1846,9 @@ function msg(t,keep){$('lMsg').textContent=t;clearTimeout(msgT);if(!keep)msgT=se
 function modeMsg(){
  if(quick?.recording){$('lMsg').textContent='● MIC '+pname(quick.index)+' · RELEASE TO SAVE';return}
  $('lMsg').textContent=shiftOn()&&!keys&&!edit&&!mixOn?'SHIFT · TAP PAD TO EDIT':mixOn?'DRAG PAD UP/DOWN':keys?('KEYBOARD '+NOTES[seq.kr||0]+' '+SCALES[seq.ks??2][0]+(seq.ko?' OCT'+(seq.ko>0?'+':'')+seq.ko:'')):edit?'HOLD + DRAG TO SWAP':erase?'ERASE: TAP A PAD':rec?(playing?(ctx.currentTime<recFrom?'REC NEXT BAR':'● RECORDING'):'REC ARMED'):demoMsg?(kitName||'KIT'):playing?'PLAYING':'READY'}
-const LAND='(orientation:landscape) and (max-height:540px)';
-function fitPads(){const pd=$('pads'),app=$('app');if(!pd||!app)return;if(matchMedia(LAND).matches){pd.style.width=pd.style.height='';return}
- const cs=getComputedStyle(app),W=app.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),gap=parseFloat(cs.rowGap)||10;
- let other=0,n=0;for(const el of app.children){if(getComputedStyle(el).display==='none')continue;n++;if(el===pd||el.classList.contains('lcd'))continue;other+=el.offsetHeight}
- const avail=H-other-gap*(n-1)-(ein?110:118),pg=parseFloat(getComputedStyle(pd).columnGap)||9,pt=parseFloat(getComputedStyle(pd).paddingTop)||0;
- if(seq.p16){const ph=Math.max(160,Math.min(W,avail-pt));pd.style.width=Math.min(W,ph*1.42)+'px';pd.style.height=(ph+pt)+'px'}
- else{const w=W,c=(w-3*pg)/4;pd.style.width=w+'px';pd.style.height=Math.min(2*c+pg+pt,Math.max(130,avail))+'px'}}
+// Pad geometry now follows the CSS viewport budget. Keep the UI refresh hook
+// for legacy callers without writing sizes back during ResizeObserver callbacks.
+function fitPads(){const pd=$('pads');if(pd&&(pd.style.width||pd.style.height)){pd.style.width=pd.style.height=''}}
 function ui(){
  mixSwitches();
  $('bPlay').textContent=playing?'STOP':'PLAY';if($('pkPlay')){$('pkPlay').textContent=playing?'STOP':'PLAY';$('pkPlay').classList.toggle('on',playing);$('pkRec').classList.toggle('on',rec)}pkSync();$('sPlay').textContent=playing?'STOP':'PLAY';$('sPlay').classList.toggle('on',playing);$('bPlay').classList.toggle('on',playing);
