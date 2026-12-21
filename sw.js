@@ -1,10 +1,43 @@
-const C='ps8-v70',M='ps8-stems',SHELL=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==M).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{
- const q=e.request;if(q.method!=='GET')return;
- if(q.mode==='navigate'){e.respondWith(fetch(q,{cache:'no-cache'}).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put('./index.html',c));return r}).catch(()=>caches.match('./index.html')));return}
- if(/packs\.json(\?|$)/.test(q.url)){e.respondWith(fetch(q,{cache:'no-cache'}).then(r=>{if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put(q,c))}return r}).catch(()=>caches.match(q)));return}
- const k=q.url.includes('/stems/')?M:C;
- e.respondWith(caches.match(q).then(h=>h||fetch(q).then(r=>{if(r.ok||r.type==='opaque'){const c=r.clone();caches.open(k).then(x=>x.put(q,c))}return r})));
+// Keep large, optional stem models across shell upgrades.
+const C='ps8-v71', M='ps8-stems';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./packs/packs.json','./vendor/lame.min.js'];
+self.addEventListener('install',event=>{
+ event.waitUntil(caches.open(C).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',event=>{
+ event.waitUntil((async()=>{
+  const names=await caches.keys();
+  await Promise.all(names.filter(key=>/^ps8-v[0-9]+$/.test(key)&&key!==C).map(key=>caches.delete(key)));
+  await self.clients.claim();
+ })());
+});
+self.addEventListener('fetch',event=>{
+ const req=event.request;
+ if(req.method!=='GET'||req.headers.has('range'))return;
+ const nav=req.mode==='navigate';
+ // Opening another document (e.g. a licence) must not replace the offline app.
+ if(nav){
+  const page=new URL(req.url);
+  page.search=page.hash='';
+  const root=self.registration.scope;
+  if(page.href!==root&&page.href!==new URL('index.html',root).href)return;
+ }
+ const fresh=nav||/packs[.]json([?]|$)/.test(req.url);
+ const key=nav?'./index.html':req;
+ const name=req.url.includes('/stems/')?M:C;
+ event.respondWith((async()=>{
+  const cache=await caches.open(name);
+  if(!fresh){
+   const saved=await cache.match(key);
+   if(saved)return saved;
+  }
+  let response;
+  try{response=await fetch(req,fresh?{cache:'no-cache'}:{})}
+  catch(err){const saved=await cache.match(key);if(saved)return saved;throw err}
+  if(response.ok||response.type==='opaque'){
+   const save=cache.put(key,response.clone()).catch(()=>{});
+   event.waitUntil(save);
+  }
+  return response;
+ })());
 });
