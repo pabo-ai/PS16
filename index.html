@@ -24,10 +24,6 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 #app{height:100%;max-width:560px;margin:0 auto;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr);gap:10px;background:linear-gradient(var(--ch),var(--ch2));padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px))}
 @media(min-width:600px) and (min-height:700px){#app{height:calc(100% - 32px);margin:16px auto;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}}
 .brand{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13px;color:#4a4740}
-.brand b{font-size:17px;color:var(--ink);letter-spacing:.01em}
-.brand i{font-style:normal;display:flex;gap:3px}
-.brand i s{display:block;width:18px;height:4px;background:var(--red);text-decoration:none}
-.brand i s:nth-child(2){background:#e09a2a}.brand i s:nth-child(3){background:#4a4740}
 .lcd{background:var(--lcd);color:var(--li);border:6px solid var(--dk);border-radius:8px;padding:6px 9px 7px;font:20px/1 VT323,ui-monospace,monospace;box-shadow:inset 0 2px 10px rgba(0,0,0,.35)}
 .lcd .r{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 .lcd .r span{overflow:hidden;text-overflow:ellipsis}
@@ -114,7 +110,6 @@ body{background:#121110}
 #app,#ed,#kt,#sq,#qz,#mt,#sl,#st,#mc,#br,#nb{background:var(--grain),radial-gradient(130% 70% at 15% 0%,rgba(255,255,255,.38),transparent 60%),linear-gradient(#d4cfc3,#c0baad 55%,#b0aa9d)}
 #app{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.18),inset 2px 0 0 rgba(255,255,255,.25),inset -2px 0 0 rgba(0,0,0,.1)}
 @media(min-width:600px) and (min-height:700px){#app{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.18),0 30px 60px rgba(0,0,0,.6),0 0 0 1px #000}}
-.brand b{color:#2b2925;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .lcd{position:relative;overflow:hidden;border-color:#1c1b19;background:repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 1px,transparent 1px 3px),radial-gradient(120% 150% at 50% 35%,#bccca0,#9aac7f 70%,#8a9c70);box-shadow:inset 0 4px 14px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.6),0 -1px 0 rgba(0,0,0,.15);text-shadow:1.5px 1.5px 0 rgba(31,42,23,.16)}
 .lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,rgba(255,255,255,.3),rgba(255,255,255,.07) 36%,transparent 37%)}
 .wv{border-color:#1c1b19;background:repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 1px,transparent 1px 3px),radial-gradient(120% 150% at 50% 35%,#bccca0,#9aac7f 70%,#8a9c70);box-shadow:inset 0 4px 14px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.6)}
@@ -178,16 +173,16 @@ body.ei #ip{display:grid}
  .bk{position:absolute;top:0;height:58%;z-index:2;background:linear-gradient(#45433e,#151413 80%,#2b2a27);border-radius:0 0 5px 5px;box-shadow:0 3px 4px rgba(0,0,0,.5),inset 0 -5px 0 rgba(255,255,255,.08)}
  .bk.out{background:linear-gradient(#5a5852,#2d2c29 80%,#3b3a36)}.bk.root::after{bottom:10px}
  .wk.on{background:linear-gradient(#ffe2a3,#f0b456)}.bk.on{background:linear-gradient(#b8791f,#7a4b10)}
-.bx{display:flex;gap:5px;flex:0 1 auto;min-width:0;margin-left:auto}.bx .tb{min-width:0;flex:0 1 auto;white-space:nowrap}
-.brand b{white-space:nowrap;line-height:1.1}
-#app .brand>b{font-size:clamp(12.5px,3.75vw,17px);flex:0 0 auto}
-.brand{gap:6px}.bx{gap:4px}
+.bx{display:flex;gap:4px;flex:1 1 auto}
+.bx .tb{flex:1 1 auto;white-space:nowrap}
+body.rq #app .brand .bx{flex:0 0 auto}
+body.rq #app .brand #bRpt{min-width:72px}
+.brand{gap:6px}
 @media(max-width:560px){#app .bx .tb{font-size:clamp(10.5px,3.25vw,13px);padding:0 clamp(4px,1.4vw,8px)}#rateQ .tb{font-size:13px}}
 #rateQ{display:none;flex:1 1 auto;align-self:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0}
 body.rq #rateQ{display:grid}body.rq #bStep,body.rq #bRate,body.rq #bMix,body.rq #bKit{display:none}
 #rateQ .tb{font:700 15px "Archivo Narrow",sans-serif;padding:0;height:auto;align-self:stretch}
 #rateQ .tb.sel{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
-body.ei .brand b{display:none}
 #tapB{display:none;flex:0 0 auto;min-width:84px;font-size:14px;padding:0 12px}body.ei:not(.scr) #tapB{display:block}#tapB.hit{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
 #sPlay{display:none;flex:0 0 auto;min-width:96px;font-size:14px;padding:0 12px}body.scr #sPlay{display:block}#sPlay.on{background:linear-gradient(#7fd36a,#4fa83e);color:#132010}
 #ptP{display:none;flex-direction:column;gap:8px}
@@ -254,7 +249,7 @@ body.scr #app>.lcd{flex:0 0 auto;height:30%}
 #stG .tb small{font:600 11px/1 "Archivo Narrow",sans-serif;opacity:.8;letter-spacing:.04em}
 #stG .tb.off{opacity:.55;text-decoration:line-through}
 #stP{font:22px/1.1 VT323,ui-monospace,monospace;background:var(--lcd);color:var(--li);border:5px solid var(--dk);border-radius:7px;padding:8px 10px;min-height:22px}
-#st .tb:disabled{opacity:.45}.brand b{flex:none}
+#st .tb:disabled{opacity:.45}
 #gv{display:none;position:relative;height:44px;margin:5px 0;border:2px solid var(--li);border-radius:3px;touch-action:none;overflow:hidden;cursor:ew-resize}
 body.mix #gv{display:block}body.mix #tl{display:none}
 #gvF{position:absolute;left:0;top:0;bottom:0;width:100%;background:repeating-linear-gradient(90deg,var(--li) 0 6px,transparent 6px 8px);opacity:.75}
@@ -357,9 +352,6 @@ html.dk #app{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -2px 0 rgba(
 @media(min-width:600px) and (min-height:700px){html.dk #app{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px rgba(0,0,0,.8),0 0 0 1px #2a2b2e}}
 @media(max-width:599px),(max-height:699px){html.dk,html.dk body{background:#0b0c0d}}
 html.dk .brand{color:#8b8e94}
-html.dk .brand>b{font:700 clamp(11.5px,3.35vw,15px)/1.1 "Archivo Narrow",var(--ui)!important;letter-spacing:.03em;text-transform:uppercase;color:#d9dce0;text-shadow:none;cursor:pointer}
-html.dk .brand>b::first-letter{color:var(--gc)}
-html.dk .brand b{cursor:pointer}
 html.dk .bx .tb,html.dk #tapB,html.dk #sPlay,html.dk #rateQ .tb{letter-spacing:.02em;font-family:"Archivo Narrow",var(--ui);font-weight:700}html.dk .sqrow output{font:600 15px var(--ui)}@media(max-width:560px){html.dk #app .bx .tb{font-size:clamp(10px,3vw,12.5px)}}
 /* rubber buttons with back-lit labels */
 html.dk .tb,html.dk .tb.light,html.dk .file{background:linear-gradient(#26272a,#1c1d1f 70%,#18191b);color:#8f939a;font-family:var(--ui);font-weight:600;letter-spacing:.04em;text-shadow:none;border-radius:5px;box-shadow:0 0 0 1px #000,0 2px 0 #000,inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.5)}
@@ -508,10 +500,7 @@ html.dk .pad.empty .nm{color:#878b94}
 #app .tp #bEdit,#app .tp #bQ{font-size:11px!important}
 #ip.noSample #iLoad{overflow:hidden}
 @media(max-width:440px),(orientation:landscape) and (max-height:540px){
- #app .brand>b,html.dk #app .brand>b{line-height:1.15;font-size:16px!important}
- #app .brand>b span{display:block;font-size:10px;letter-spacing:.008em}
- #app .brand .bx{flex:1 1 auto}
- #app .brand .bx .tb{font-size:12px;flex:1 0 auto;padding:0 4px}
+ #app .brand .bx .tb{font-size:12px;padding:0 4px}
  #app .brand #bRate{min-width:32px}
  #app #tapB,#app #sPlay{min-width:50px;padding:0 5px;font-size:12px}
  #ip:not(.noSample) .tb{font-size:10.5px;line-height:1.05;padding:0 1px}
@@ -521,7 +510,6 @@ html.dk .pad.empty .nm{color:#878b94}
  #sq .sqrow,#sq .sqtop,#sqParts{font-family:"Archivo Narrow",Arial,sans-serif}
 }
 @media(max-width:370px),(orientation:landscape) and (max-height:540px){
- #app .brand>b span{display:none}
  #app .brand .bx .tb{font-size:11px;letter-spacing:0;padding:0 2px}
  #app .tp .tb{font-size:11px}
  #app .tp #bQ,#app .tp #bEdit{font-size:9.5px!important}
@@ -818,7 +806,6 @@ body.scr #scrBar #sCut.held{color:#281b19;background:#ffb5aa}
  body.scr #app #vin{min-height:0}
  body.scr #app #scrBar .tb{height:36px;font-size:10px}
  body.scr #deckOptions:not([hidden]){inset:43px 0 0;gap:6px;padding:9px}
- body.scr #app .brand>b span{display:none}
  body.scr #sStrip #sFader{height:40px}
 }
 #sTake,#sDeckName{display:none}
@@ -832,12 +819,35 @@ body.scr #app #scrBar .tb:not(.light,.held,.on,#sCut){color:#e0e2e4}
  body.scr #app .brand #sDeckName{display:none}
  body.scr #app .brand #sTake{font-size:11px}
 }
+/* Hardware legends. Use drawn strokes so mobile fonts cannot substitute emoji. */
+.nudge::before{content:"";display:block;width:8px;height:8px;margin:auto;border:solid currentColor;border-width:0 2.5px 2.5px 0;pointer-events:none}
+.nudge.left::before{transform:translateX(2px) rotate(135deg)}
+.nudge.right::before{transform:translateX(-2px) rotate(-45deg)}
+.brp>span::before{content:"";display:inline-block;border:solid transparent;border-width:4px 0 4px 7px;border-left-color:currentColor;margin-right:6px;vertical-align:1px}
+
+/* A single printed nameplate under the pads doubles as the theme switch. */
+#look{appearance:none;-webkit-appearance:none;display:flex;align-items:center;align-self:center;justify-content:center;gap:8px;
+ height:26px;border:0;padding:0 16px;background:none;color:#35332e;text-shadow:0 1px 0 #ffffff59;
+ font:700 11px/1 "Archivo Narrow","Arial Narrow",Arial,sans-serif;text-transform:uppercase;white-space:nowrap;touch-action:manipulation}
+#look b{font-size:16px;letter-spacing:-.035em}
+#look span{letter-spacing:.17em}
+#look:active{opacity:.7}
+html.dk #look{color:#b3b5b9;text-shadow:none}
+html.dk #look b{color:#e6e8eb}
+body.scr #look{display:none}
+@media not all and (orientation:landscape) and (max-height:540px){
+ body:not(.scr) #app{padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 2px);row-gap:8px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #pads{margin-bottom:30px}
+ #look{grid-column:2;grid-row:1/5;justify-self:center;align-self:end}
+}
 </style>
 <style>html,body{margin:0}</style>
 </head>
 <body>
 <div id="app">
- <div class="brand"><b>PS-16<span> Pocket Sampler</span></b><button class="tb" id="sPlay" aria-label="Play or stop the beat">▶ PLAY</button><span id="sDeckName">PS–16</span><button class="tb nl" id="sTake">● REC TAKE</button><button class="tb" id="tapB" aria-label="Tap tempo">TAP</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">STEP</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
+ <div class="brand"><button class="tb" id="sPlay" aria-label="Play or stop the beat">PLAY</button><span id="sDeckName">PS–16</span><button class="tb nl" id="sTake">● REC TAKE</button><button class="tb" id="tapB" aria-label="Tap tempo">TAP</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">STEP</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
  <div class="lcd" aria-live="polite">
   <div class="r"><span id="lPos">BAR 1.1.1</span><span id="lBpm" role="button" tabindex="0" aria-label="Tempo. Tap to change">090 BPM</span></div>
   <canvas id="tl" aria-label="Sequence timeline"></canvas>
@@ -869,19 +879,19 @@ body.scr #app #scrBar .tb:not(.light,.held,.on,#sCut){color:#e0e2e4}
   <button class="tb nl kp" id="kPads">16 PADS</button>
  </div>
  <div id="ip">
-  <button class="tb nl" id="iS">START</button><button class="tb nl" id="iE">END</button><button class="tb nl" id="iL" aria-label="Nudge left">◀</button><button class="tb nl" id="iR" aria-label="Nudge right">▶</button><button class="tb light nl" id="iPrev">▶ PLAY</button><button class="tb nl" id="iScr">SCRATCH</button>
+  <button class="tb nl" id="iS">START</button><button class="tb nl" id="iE">END</button><button class="tb nl nudge left" id="iL" aria-label="Nudge left"></button><button class="tb nl nudge right" id="iR" aria-label="Nudge right"></button><button class="tb light nl" id="iPrev">PLAY</button><button class="tb nl" id="iScr">SCRATCH</button>
   <button class="tb nl" id="iOut">ZOOM −</button><button class="tb nl" id="iIn">ZOOM +</button><button class="tb nl" id="iFit">ZOOM ALL</button><button class="tb nl" id="iStem">STEMS</button><button class="tb nl" id="iSlice">SLICE</button><button class="tb nl" id="iAuto">AUTO START</button>
   <label class="tb nl lbl r3" id="iLoad"><span>LOAD</span><input type="file" id="iFile" accept="video/*,audio/*"></label><button class="tb nl r3" id="iMic">RECORD</button><button class="tb nl r3" id="iLibrary" hidden>MY SOUNDS</button><button class="tb nl r3" id="iMore">MORE</button><button class="tb nl r3" id="iRev">REVERSE</button><button class="tb nl r3" id="iNorm" aria-label="Normalize and gain">GAIN</button><button class="tb nl r3" id="iPitch">PITCH</button><button class="tb light nl r3" id="iDone">DONE</button>
  </div>
  <div id="lvP" aria-label="Normalize and gain">
   <input type="range" id="lvR" min="-12" max="24" step="0.5" value="0" aria-label="Gain in dB">
   <div class="ptB" id="lvB"><button class="tb nl" data-g="-3">−3 DB</button><button class="tb nl" data-g="-1">−1</button><button class="tb nl" data-g="0">0 DB</button><button class="tb nl" data-g="1">+1</button><button class="tb nl" data-g="3">+3</button><button class="tb nl" data-g="6">+6</button><button class="tb nl" data-g="12">+12</button></div>
-  <div class="ptB2" style="grid-template-columns:1.3fr 1fr 1fr"><button class="tb nl" id="lvN">NORMALIZE 0 DB</button><button class="tb light nl" id="lvPlay">▶ PLAY</button><button class="tb light nl" id="lvDone">DONE</button></div>
+  <div class="ptB2" style="grid-template-columns:1.3fr 1fr 1fr"><button class="tb nl" id="lvN">NORMALIZE 0 DB</button><button class="tb light nl" id="lvPlay">PLAY</button><button class="tb light nl" id="lvDone">DONE</button></div>
  </div>
  <div id="ptP" aria-label="Pitch">
   <input type="range" id="ptR" min="-24" max="24" step="0.01" value="0" aria-label="Pitch in semitones">
   <div class="ptB"><button class="tb nl" data-d="-12">−12</button><button class="tb nl" data-d="-1">−1</button><button class="tb nl" data-d="-0.1">−FINE</button><button class="tb nl" data-d="0">RESET</button><button class="tb nl" data-d="0.1">+FINE</button><button class="tb nl" data-d="1">+1</button><button class="tb nl" data-d="12">+12</button></div>
-  <div class="ptB2"><button class="tb light nl" id="ptPlay">▶ PLAY</button><button class="tb light nl" id="ptDone">DONE</button></div>
+  <div class="ptB2"><button class="tb light nl" id="ptPlay">PLAY</button><button class="tb light nl" id="ptDone">DONE</button></div>
  </div>
  <div id="scrP" aria-label="Scratch">
   <div id="scrBar">
@@ -904,13 +914,16 @@ body.scr #app #scrBar .tb:not(.light,.held,.on,#sCut){color:#e0e2e4}
  </div>
  <div id="grpW"><div id="grps" role="group" aria-label="Groups. Swipe for more groups"></div><div id="grpPg" aria-hidden="true"></div></div>
  <div id="pads"></div>
+ <button type="button" id="look" aria-label="PS-16 Pocket Sampler · Black look" title="Switch look">
+  <b>PS-16</b><span>Pocket Sampler</span>
+ </button>
 </div>
 
 <section id="pk" aria-label="Piano keyboard">
  <div id="pkTop">
   <div class="pkC" id="pkC1"><button class="tb rec" id="pkRec">REC</button><button class="tb" id="pkPlay">PLAY</button></div>
   <div id="pkLcd"><span id="pkSnd">A01</span><b id="pkNote">—</b><span id="pkInfo"></span></div>
-  <div class="pkC" id="pkC2"><button class="tb nl" id="pkL" aria-label="Octave down">◀ OCT</button><button class="tb nl" id="pkR" aria-label="Octave up">OCT ▶</button><button class="tb nl" id="pkSus">SUSTAIN</button><button class="tb light nl" id="pkX">PADS</button></div>
+  <div class="pkC" id="pkC2"><button class="tb nl" id="pkL" aria-label="Octave down">OCT −</button><button class="tb nl" id="pkR" aria-label="Octave up">OCT +</button><button class="tb nl" id="pkSus">SUSTAIN</button><button class="tb light nl" id="pkX">PADS</button></div>
  </div>
  <canvas id="pkMap" aria-label="Keyboard range. Drag to move the keyboard"></canvas>
  <div id="pkKeys"><div id="pkIn"></div></div>
@@ -1036,7 +1049,7 @@ body.scr #app #scrBar .tb:not(.light,.held,.on,#sCut){color:#e0e2e4}
   <div id="brAct"><button class="tb nl" id="brRn">✎ RENAME PACK</button><button class="tb nl" id="brKit">SAVE GROUP <span id="brKG">A</span> AS MY KIT</button></div>
   <input id="brQ" type="search" placeholder="Search: kick, snare, loop…" autocomplete="off">
   <div id="brF"></div>
-  <div class="brT"><span>LOAD TO</span><button class="tb nl" id="brTp" aria-label="Previous pad">◀</button><b id="brT">A01</b><button class="tb nl" id="brTn" aria-label="Next pad">▶</button><button class="tb nl" id="brAll">FILL 16 PADS</button></div>
+  <div class="brT"><span>LOAD TO</span><button class="tb nl nudge left" id="brTp" aria-label="Previous pad"></button><b id="brT">A01</b><button class="tb nl nudge right" id="brTn" aria-label="Next pad"></button><button class="tb nl" id="brAll">FILL 16 PADS</button></div>
   <div id="brL"></div>
  </div>
 </section>
@@ -1126,12 +1139,12 @@ body.scr #app #scrBar .tb:not(.light,.held,.on,#sCut){color:#e0e2e4}
    <button class="tb nl" id="zOut">ZOOM −</button><button class="tb nl" id="zIn">ZOOM +</button><button class="tb nl" id="zFit">ZOOM ALL</button><button class="tb nl" id="zSel">ZOOM SEL</button>
   </div>
   <div class="row">
-   <button class="tb nl sel" id="mS">START</button><button class="tb nl" id="mE">END</button><button class="tb nl" id="nL" aria-label="Nudge marker left">◀</button><button class="tb nl" id="nR" aria-label="Nudge marker right">▶</button>
+   <button class="tb nl sel" id="mS">START</button><button class="tb nl" id="mE">END</button><button class="tb nl nudge left" id="nL" aria-label="Nudge marker left"></button><button class="tb nl nudge right" id="nR" aria-label="Nudge marker right"></button>
   </div>
   <button class="tb nl" id="aS">AUTO START (SNAP TO HIT)</button>
   <div class="kn"><span>PLAY MODE<small>trigger behaviour</small></span><div class="row"><button class="tb nl" id="mOne">ONE SHOT</button><button class="tb nl" id="mHold">GATE</button></div><span></span></div>
   <p class="hint" style="margin-top:-6px">ONE SHOT plays the whole region from a single hit. GATE plays only while you hold the pad, and records that way too.</p>
-  <button class="tb light nl" id="prev" style="height:52px;font-size:16px">▶ PREVIEW</button>
+  <button class="tb light nl" id="prev" style="height:52px;font-size:16px">PREVIEW</button>
   <div class="kn"><span>NORMALIZE<small>max level</small></span><div class="row"><button class="tb nl" id="nOn">ON</button><button class="tb nl" id="nOff">OFF</button></div><span></span></div>
   <div class="kn"><label for="enh">ENHANCE<small>depth & punch</small></label><input type="range" id="enh" min="0" max="100" value="0"><output id="enhV">0</output></div>
   <div class="kn"><label for="tune">TUNE<small>semitones</small></label><input type="range" id="tune" min="-24" max="24" step="0.01" value="0"><output id="tuneV">0</output></div>
@@ -1589,7 +1602,7 @@ function fitPads(){const pd=$('pads'),app=$('app');if(!pd||!app)return;if(matchM
  else{const w=W,c=(w-3*pg)/4;pd.style.width=w+'px';pd.style.height=(2*c+pg+pt)+'px'}}
 function ui(){
  mixSwitches();
- $('bPlay').textContent=playing?'STOP':'PLAY';if($('pkPlay')){$('pkPlay').textContent=playing?'STOP':'PLAY';$('pkPlay').classList.toggle('on',playing);$('pkRec').classList.toggle('on',rec)}pkSync();$('sPlay').textContent=playing?'■ STOP':'▶ PLAY';$('sPlay').classList.toggle('on',playing);$('bPlay').classList.toggle('on',playing);
+ $('bPlay').textContent=playing?'STOP':'PLAY';if($('pkPlay')){$('pkPlay').textContent=playing?'STOP':'PLAY';$('pkPlay').classList.toggle('on',playing);$('pkRec').classList.toggle('on',rec)}pkSync();$('sPlay').textContent=playing?'STOP':'PLAY';$('sPlay').classList.toggle('on',playing);$('bPlay').classList.toggle('on',playing);
  $('bRec').classList.toggle('on',rec);$('bRec').classList.toggle('wait',rec&&ctx.currentTime<recFrom);$('bShift').classList.toggle('on',shiftOn());$('bClick').classList.toggle('on',seq.click);mSync();$('bRpt').classList.toggle('on',!!seq.rpt||rptHeld);$('bKeys').classList.toggle('on',keys);$('bMix').classList.toggle('on',mixOn);document.body.classList.toggle('mix',mixOn);drawGv();document.body.classList.toggle('keys',keys);$('kSc').textContent=SCALES[seq.ks??2][0];$('kRt').textContent='ROOT '+NOTES[seq.kr||0];$('bRpt').textContent=seq.rpt?'RPT LOCK':'NOTE RPT';$('bRate').textContent=RATES[seq.rate??2][0];
  const shifted=shiftOn();
  $('bShift').setAttribute('aria-pressed',String(shifted));
@@ -2097,10 +2110,12 @@ const tl=$('tl');
 function fit(c){const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[g,w,h]}
 const GC0=['#ff3b30','#ff8a1f','#ffd60a','#34d058','#00d4c8','#2f86ff','#9b5cff','#ff3fa5','#a8e01e','#2fe0a0','#3cc6ff','#5b6bff','#c45bff','#ff3fd2','#ff6f61','#ffb02e'],GC=Array.from({length:26},(_,g)=>GC0[g%16]);
 let DK=document.documentElement.classList.contains('dk');
-{const tb=document.querySelector('#app .brand>b');if(tb){tb.setAttribute('role','button');tb.setAttribute('aria-label','Switch look: classic or black');tb.onclick=()=>{setLook(!DK,true);updPads();msg(DK?'BLACK LOOK · TAP TITLE TO SWITCH':'CLASSIC LOOK · TAP TITLE TO SWITCH')}}if(DK){const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute('content','#0b0c0d')}}
+$('look').setAttribute('aria-pressed',String(DK));
+$('look').onclick=()=>{setLook(!DK,true);updPads();msg(DK?'BLACK LOOK · TAP TITLE TO SWITCH':'CLASSIC LOOK · TAP TITLE TO SWITCH')};
+if(DK){const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute('content','#0b0c0d')}
 function PAL(){if(!DK)return{ink:'#1f2a17',wv:'#1f2a17',a:x=>'rgba(31,42,23,'+x+')',mk:'#c0261d',mk2:'#1f2a17',bg:'#a9b98f',rec:'#b8281f',ph:'#1f2a17',vin:'#2a2926',font:'18px VT323, ui-monospace, monospace'};
  return{ink:'#eef1f4',wv:GC[grp]||'#fff',a:x=>'rgba(255,255,255,'+(x*.75).toFixed(3)+')',mk:'#ffffff',mk2:'rgba(255,255,255,.5)',bg:'#07080a',rec:'#ff3b30',ph:'#ffffff',vin:'#0b0c0e',font:'600 12px -apple-system, system-ui, sans-serif'}}
-function setLook(d,save){DK=!!d;document.documentElement.classList.toggle('dk',DK);document.documentElement.style.setProperty('--gc',GC[grp]||GC[0]);
+function setLook(d,save){DK=!!d;$('look').setAttribute('aria-pressed',String(DK));document.documentElement.classList.toggle('dk',DK);document.documentElement.style.setProperty('--gc',GC[grp]||GC[0]);
  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute('content',DK?'#0b0c0d':'#d4cfc3');
  if(save)try{localStorage.setItem('ps16look',DK?'black':'classic')}catch(_){}
  try{drawTL();if(ein)drawW()}catch(_){}}
@@ -2150,7 +2165,7 @@ $('lvPlay').onclick=()=>{unlock();preview()};
 $('lvR').oninput=e=>lvSet(+e.target.value,false);$('lvR').onchange=e=>lvSet(+e.target.value,true);
 $('lvB').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;unlock();const d=+b.dataset.g,p=pads[cur];if(!p)return;lvSet(d===0?0:(p.gain||0)+d,true)};
 $('lvN').onclick=async()=>{const p=pads[cur];if(!p)return;unlock();p.norm=p.norm===false;await proc(p);savePad(cur);lvShow();msg(p.norm?'NORMALIZED · PEAK 0 DB':'NORMALIZE OFF',true);if(!playing)preview()};
-$('iRev').onclick=async()=>{const p=pads[cur];if(!p)return;unlock();p.rev=!p.rev;await proc(p);savePad(cur);$('iRev').classList.toggle('on',p.rev);$('iMsg').textContent=p.rev?'◀◀ REVERSE ON':'REVERSE OFF';msg(p.rev?'REVERSE ON':'REVERSE OFF',true);if(!playing)preview()};
+$('iRev').onclick=async()=>{const p=pads[cur];if(!p)return;unlock();p.rev=!p.rev;await proc(p);savePad(cur);$('iRev').classList.toggle('on',p.rev);$('iMsg').textContent=p.rev?'REVERSE ON':'REVERSE OFF';msg(p.rev?'REVERSE ON':'REVERSE OFF',true);if(!playing)preview()};
 new MutationObserver(()=>{$('iMsg').textContent=$('msg').textContent||'TAP PAD = EDIT IT'}).observe($('msg'),{childList:true,characterData:true,subtree:true});
 $('edMove').onclick=()=>{closeEd();edit=true;ui()};
 function syncKnobs(){const p=pads[cur];
@@ -2401,7 +2416,7 @@ $('mcGo').onclick=()=>{if(mrec){if(mrec.state==='recording')mrec.stop();return}i
    mcStop();$('mc').hidden=true;if(ein){loadEd(i);drawW()}msg('RECORDED '+pname(i)+' ✓',true)}catch(e){$('mcMsg').textContent='Could not read the recording.'}};
  try{rec.start()}catch(err){mrec=null;$('mcMsg').textContent=mcErr(err);return}
  $('mcMsg').textContent='Recording… tap STOP when done.';
- mTimer=setInterval(()=>{$('mcGo').textContent='■ STOP · '+((Date.now()-t0)/1000).toFixed(1)+' s'},100)};
+ mTimer=setInterval(()=>{$('mcGo').textContent='STOP · '+((Date.now()-t0)/1000).toFixed(1)+' s'},100)};
 $('mcX').onclick=closeRec;$('mcRf').onclick=async()=>{if(mrec)return;$('mcMsg').textContent='Scanning for microphones…';try{await mcOpen(mcDev)}catch(e){if($('mc').hidden)return;$('mcMsg').textContent=mcErr(e)}await mcList();setTimeout(()=>{if(!$('mc').hidden)mcList()},1200);
  const tr=mcStream&&mcStream.getAudioTracks()[0];if(tr)$('mcMsg').textContent='Using: '+tr.label+'. If your mic is missing: unplug it, plug it back in, then SCAN again.'};
 $('mcEn').onclick=()=>{mcEnh=!mcEnh;mcEnSync()};
@@ -3684,7 +3699,7 @@ function brRender(){const p=brPack();if(p)brCur=p.id;
  const L=brList(),box=$('brL');box.innerHTML='';
  if(!p){box.innerHTML='<p class="hint">No packs yet. Tap IMPORT PACK and pick a .zip from Files, iCloud Drive, Downloads or AirDrop.</p>';return}
  const show=L.slice(0,300);show.forEach(it=>{const r=document.createElement('div');r.className='brr';r.dataset.k=it.k;
-  const a=document.createElement('button');a.className='tb nl brp';a.innerHTML='<span></span><small></small>';a.firstChild.textContent='▶ '+it.n;a.lastChild.textContent=it.f||p.name;
+  const a=document.createElement('button');a.className='tb nl brp';a.innerHTML='<span></span><small></small>';a.firstChild.textContent=it.n;a.lastChild.textContent=it.f||p.name;
   const e=document.createElement('button');e.className='tb nl brn';e.textContent='✎';e.setAttribute('aria-label','Rename '+it.n);
   const l=document.createElement('button');l.className='tb light nl brl';l.textContent='→ '+pname(brTgt);r.append(a,e,l);box.appendChild(r)});
  if(L.length>show.length){const m=document.createElement('p');m.className='hint';m.textContent='Showing 300 of '+L.length+'. Search or pick a folder to narrow it down.';box.appendChild(m)}
@@ -3869,11 +3884,11 @@ function frame(){
  }
  if(ein||!$('ed').hidden){const on=playPos()!=null;if(on||phWas)drawW();phWas=on;if(!on)prevOn=false}
  if(ein){
-  const prev=prevOn?'■ STOP':'▶ PLAY',mic=mrec?'■ STOP':'RECORD';
+  const prev=prevOn?'STOP':'PLAY',mic=mrec?'STOP':'RECORD';
   if($('iPrev').textContent!==prev)$('iPrev').textContent=prev;
   if($('iMic').textContent!==mic)$('iMic').textContent=mic;
  }
- {const t=prevOn?'■ STOP':'▶ PREVIEW';if($('prev').textContent!==t)$('prev').textContent=t}
+ {const t=prevOn?'STOP':'PREVIEW';if($('prev').textContent!==t)$('prev').textContent=t}
  requestAnimationFrame(frame);
 }
 
