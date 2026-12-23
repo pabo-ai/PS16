@@ -1293,7 +1293,7 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
  body.keys:not(.scr):not(.ei) #app #kPads{grid-area:4/4}
  body.keys:not(.scr):not(.ei) #app #kUn{grid-area:5/4}
 }
-@media(orientation:landscape) and (max-height:550px){
+@media(orientation:landscape){
  body:not(.ei):not(.scr) #app:is(#app){
   --gap:clamp(4px,1.32dvh,7px);--middle:min(calc(var(--usable) - 12px),52%);
   grid-template-rows:repeat(7,minmax(0,1fr));padding-block:calc(var(--ps-top) + 5px) calc(var(--ps-bottom) + 7px)
@@ -1395,7 +1395,7 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
 #pageDelete{position:sticky;bottom:0}
 #sq #beatPages[hidden],#sq #toolPages[hidden],#pagePicker [hidden]{display:none!important}
 
-@media(orientation:landscape) and (max-height:550px){
+@media(orientation:landscape){
  body:not(.scr):not(.ei) #app #bRec{grid-area:3/1}
  body:not(.scr):not(.ei) #app #bPlay{grid-area:3/2}
  body:not(.scr):not(.ei) #app #bClick{grid-area:4/1}
@@ -1472,6 +1472,75 @@ html:not(.dk) #sq.wide :is(#rackZoomBox,#sqFoot){color:#282722}
 #grps .sel .pageStack{color:#fff}
 html.dk #grps .sel .pageStack{color:#101112}
 #grps .withPages{padding-left:3px}
+/* Keep the printed legend above the pad container and give both words a single hit area. */
+#app #look{position:relative;z-index:2;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app #look>*{pointer-events:none}
+#app #look:before{content:"";position:absolute;inset:min(0px,calc(50% - 22px)) 0}
+@media (orientation:landscape) and (min-height:551px){
+ html:not(.upright) body:not(.scr) #app#app{
+  --gap:clamp(6px,1.05dvh,11px);
+  --middle:min(56%,calc(var(--usable) - 26px));
+  max-width:min(100%,1600px);padding-inline:max(13px,var(--ps-left),var(--ps-right));
+  padding-block:calc(var(--ps-top) + 11px) calc(var(--ps-bottom) + 11px);
+  gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr)) var(--middle) repeat(2,minmax(0,1fr))!important
+ }
+ html:not(.upright) body:not(.scr) #app#app:has(#pads:not(.p16)){--middle:57%}
+ html:not(.upright) body:not(.scr) #app#app #padStage{grid-area:1/3/-1/4;align-self:stretch;margin:0;padding:2px 0 3px;--pad-gap:clamp(6px,.86dvh,10px)}
+ html:not(.upright) body:not(.scr) #app#app #look{grid-area:-2/1/-1/3;width:100%;height:100%;align-self:center;justify-self:center;flex-direction:column;gap:3px;padding:0}
+ html:not(.upright) body:not(.scr) #app#app #look b{font-size:clamp(17px,2.45dvh,26px)}
+ html:not(.upright) body:not(.scr) #app#app #look span{font-size:clamp(10px,1.14vw,16px)}
+ html:not(.upright) body:not(.scr) #app#app #grpW{align-self:stretch;margin:0;min-width:0;min-height:0;padding-bottom:9px}
+ html:not(.upright) body:not(.scr) #app#app #grps{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:calc((100% - 15px)/4);height:100%;min-height:0}
+ html:not(.upright) body:not(.scr) #app#app #grps .tb{min-height:0;min-width:0;height:100%;font-size:clamp(16px,2.4dvh,24px)}
+ html:not(.upright) body:not(.scr) #app#app :is(.brand,.tp,#ip) .tb,html:not(.upright) body:not(.scr) #app#app #settingsWide{
+  font-size:clamp(10px,1.27vw,17px)!important;white-space:normal;line-height:1.1;letter-spacing:0;padding:0 2px;min-width:0;width:100%;height:100%;min-height:0
+ }
+ html:not(.upright) body:not(.scr) #app#app>.lcd{min-width:0;min-height:0;overflow:hidden;padding:5px 7px;border-width:5px}
+ html:not(.upright) body:not(.scr) #app#app>.lcd .r{font-size:clamp(14px,1.64vw,21px);white-space:nowrap;line-height:1.08;min-width:0;gap:3px}
+ html.dk:not(.upright) body:not(.scr) #app#app>.lcd .r{font-size:clamp(10px,1.02vw,15px)}
+ html:not(.upright) body:not(.scr) #app#app>.lcd .r>span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+ html:not(.upright) body:not(.scr) #app#app>.lcd .r>span:last-child{flex:none}
+ html:not(.upright) body:not(.scr) #app#app #pads .nm{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:clamp(13px,1.4vw,19px)}
+ html:not(.upright) body.ei:not(.scr) #app#app{grid-template-rows:repeat(10,minmax(0,1fr))}
+ html:not(.upright) body.ei:not(.scr) #app#app :is(.brand,.bx,#ip){display:contents}
+ html:not(.upright) body.ei:not(.scr) #app#app>.lcd{grid-area:1/1/4/3}
+ html:not(.upright) body.ei:not(.scr) #app#app #grpW{grid-area:1/4/4/6}
+ html:not(.upright) body.ei:not(.scr) #app#app #rateQ{grid-area:4/4/6/6}
+ html:not(.upright) body.ei:not(.scr) #app#app :is(#ptP,#lvP){grid-area:4/1/10/3;align-self:stretch;justify-content:center}
+ html:not(.upright) body.ei:not(.scr) #app#app :is(#ptP,#lvP) .ptB{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ html:not(.upright) body.ei:not(.scr) #app#app :is(#ptP,#lvP) .tb{font-size:clamp(10px,1.08vw,15px);padding:0;min-width:0}
+ html:not(.upright) body.ei:not(.scr) #app#app #ip.noSample #iLoad{grid-area:4/1/6/3}
+ html:not(.upright) body.ei:not(.scr) #app#app #ip.noSample #iMic{grid-area:6/1/8/3}
+ html:not(.upright) body.ei:not(.scr) #app#app #ip.noSample #iLibrary{grid-area:8/1/10/3}
+ html:not(.upright) body.ei:not(.scr) #app#app #ip.noSample #iMore{grid-area:7/4/9/6}
+ html:not(.upright) body.ei:not(.scr) #app#app #ip.noSample #iDone{grid-area:9/4/11/6}
+ html:not(.upright) body.ei:not(.scr) #app#app #iS{grid-area:4/1/5/2}
+ html:not(.upright) body.ei:not(.scr) #app#app #iE{grid-area:4/2/5/3}
+ html:not(.upright) body.ei:not(.scr) #app#app #iL{grid-area:5/1/6/2}
+ html:not(.upright) body.ei:not(.scr) #app#app #iR{grid-area:5/2/6/3}
+ html:not(.upright) body.ei:not(.scr) #app#app #iOut{grid-area:6/1/7/2}
+ html:not(.upright) body.ei:not(.scr) #app#app #iIn{grid-area:6/2/7/3}
+ html:not(.upright) body.ei:not(.scr) #app#app #iFit{grid-area:7/1/8/2}
+ html:not(.upright) body.ei:not(.scr) #app#app #iAuto{grid-area:7/2/8/3}
+ html:not(.upright) body.ei:not(.scr) #app#app #iPrev{grid-area:8/1/9/2}
+ html:not(.upright) body.ei:not(.scr) #app#app #iScr{grid-area:8/2/9/3}
+ html:not(.upright) body.ei:not(.scr) #app#app #iRev{grid-area:9/1/10/2}
+ html:not(.upright) body.ei:not(.scr) #app#app #iSlice{grid-area:9/2/10/3}
+ html:not(.upright) body.ei:not(.scr) #app#app #bStep{grid-area:4/4/5/5}
+ html:not(.upright) body.ei:not(.scr) #app#app #bMix{grid-area:4/5/5/6}
+ html:not(.upright) body.ei:not(.scr) #app#app #bKit{grid-area:5/4/6/5}
+ html:not(.upright) body.ei:not(.scr) #app#app #tapB{grid-area:5/5/6/6}
+ html:not(.upright) body.ei:not(.scr) #app#app #bRpt{grid-area:6/4/7/5}
+ html:not(.upright) body.ei:not(.scr) #app#app #bRate{grid-area:6/5/7/6}
+ html:not(.upright) body.ei:not(.scr) #app#app #iLoad{grid-area:7/4/8/5}
+ html:not(.upright) body.ei:not(.scr) #app#app #iMic{grid-area:7/5/8/6}
+ html:not(.upright) body.ei:not(.scr) #app#app #iMore{grid-area:8/4/9/5}
+ html:not(.upright) body.ei:not(.scr) #app#app #iStem{grid-area:8/5/9/6}
+ html:not(.upright) body.ei:not(.scr) #app#app #iNorm{grid-area:9/4/10/5}
+ html:not(.upright) body.ei:not(.scr) #app#app #iPitch{grid-area:9/5/10/6}
+ html:not(.upright) body.ei:not(.scr) #app#app #iDone{grid-area:10/4/11/6}
+}
+
 </style>
 <style>html,body{margin:0}</style>
 <style>#kt #ktL .kit,#kt #ktMine .kit{
@@ -3168,11 +3237,29 @@ function fit(c){const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientH
 const GC0=['#ff3b30','#ff8a1f','#ffd60a','#34d058','#00d4c8','#2f86ff','#9b5cff','#ff3fa5','#a8e01e','#2fe0a0','#3cc6ff','#5b6bff','#c45bff','#ff3fd2','#ff6f61','#ffb02e'],GC=Array.from({length:26},(_,g)=>GC0[g%16]);
 let DK=document.documentElement.classList.contains('dk');
 $('look').setAttribute('aria-pressed',String(DK));
-let prevTitleTap=-Infinity;
-$('look').onclick=e=>{
+const legend=$('look');
+let titleDown=null,titleUp=-Infinity,lastPointer=-Infinity;
+function titleTap(){
  const now=performance.now();
- if(now-prevTitleTap>360){prevTitleTap=now;return}
- prevTitleTap=-Infinity;setLook(!DK,true);updPads();msg(DK?'DARK':'CLASSIC')
+ if(now-titleUp>440){titleUp=now;return}
+ titleUp=-Infinity;setLook(!DK,true);updPads();msg(DK?'DARK':'CLASSIC')
+}
+legend.addEventListener('pointerdown',e=>{
+ if(e.button!==0||!e.isPrimary)return;
+ titleDown={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};
+ try{legend.setPointerCapture(e.pointerId)}catch(_){}
+});
+legend.addEventListener('pointercancel',()=>{titleDown=null;titleUp=-Infinity});
+legend.addEventListener('pointerup',e=>{
+ if(!titleDown||titleDown.id!==e.pointerId)return;
+ const a=titleDown;titleDown=null;lastPointer=performance.now();
+ if(lastPointer-a.t>500||Math.hypot(e.clientX-a.x,e.clientY-a.y)>18){titleUp=-Infinity;return}
+ titleTap()
+});
+legend.onclick=e=>{
+ // A touch may also generate a delayed compatibility click in WebKit.
+ if(performance.now()-lastPointer<750)return;
+ titleTap()
 };
 // Use the existing portrait breakpoints without rotating or reloading the audio session.
 document.documentElement.classList.toggle('homeTablet',!!navigator.standalone||matchMedia('(display-mode: standalone)').matches);
