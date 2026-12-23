@@ -294,6 +294,13 @@ body.mix .pad{cursor:ns-resize}
 #sl{z-index:6}
 #sl .chips .tb{font-size:12px}
 #sq{padding-top:0}
+/* Scroll content under an opaque edge-to-edge header. Keep buttons inside the safe area. */
+#sq:not(.wide){padding-inline:0;--railL:max(16px,env(safe-area-inset-left,0px));--railR:max(16px,env(safe-area-inset-right,0px))}
+#sq:not(.wide) :is(.sqtop,.in){
+ max-width:none;
+ padding-left:max(var(--railL),calc((100% - 680px + var(--railL) - var(--railR))/2));
+ padding-right:max(var(--railR),calc((100% - 680px + var(--railR) - var(--railL))/2))
+}
 .sqtop{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 8px;background:linear-gradient(#d4cfc3,#cfcabe);box-shadow:0 6px 8px -6px rgba(0,0,0,.25)}
 .sqtop h2{margin:0;font-size:20px;white-space:nowrap}
 .sqtop .tb{height:38px;padding:0 10px;font-size:12px}
@@ -2044,10 +2051,14 @@ const AC=window.AudioContext||window.webkitAudioContext;
 const ctx=new AC({latencyHint:'interactive'});
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const master=ctx.createGain();master.gain.value=0.9;
+const outputGate=ctx.createGain();outputGate.connect(ctx.destination);
+let outputMuted=false;
+function silenceOutput(){outputMuted=true;const t=ctx.currentTime,a=outputGate.gain;a.cancelScheduledValues(t);a.setTargetAtTime(0,t,.0015)}
+function enableOutput(){if(!outputMuted)return;outputMuted=false;const t=ctx.currentTime,a=outputGate.gain;a.cancelScheduledValues(t);a.setTargetAtTime(1,t,.0015)}
 const grpG=[];
 /* clean safety limiter: transparent below -2 dBFS, soft-rounds only real overs (no compressor pumping or crackle) */
 const limIn=ctx.createGain();limIn.gain.value=.25;const lim=ctx.createWaveShaper();{const n=16385,c=new Float32Array(n),T=.85;for(let i=0;i<n;i++){const x=i/(n-1)*8-4,a=Math.abs(x);c[i]=a<=T?x:Math.sign(x)*(T+(1-T)*Math.tanh((a-T)/(1-T)))}lim.curve=c;lim.oversample='4x'}
-master.gain.value=.7;const fallbackOut=ctx.createGain();master.connect(limIn);limIn.connect(lim);lim.connect(fallbackOut);fallbackOut.connect(ctx.destination);
+master.gain.value=.7;const fallbackOut=ctx.createGain();master.connect(limIn);limIn.connect(lim);lim.connect(fallbackOut);fallbackOut.connect(outputGate);
 /* upgrade: transparent 2 ms look-ahead brickwall limiter at -0.2 dBFS (like a mastering limiter: loud, never clips, no pumping below the ceiling) */
 (async()=>{try{if(!ctx.audioWorklet)return;const src=`class PL extends AudioWorkletProcessor{constructor(){super();const sr=sampleRate,L=this.L=Math.max(8,Math.round(sr*.002));this.C=.977;this.rk=1-Math.exp(-1/(sr*.09));
  this.dl=new Float32Array(L);this.dr=new Float32Array(L);this.rr=new Float64Array(L);this.qi=new Int32Array(L+2);this.qv=new Float64Array(L+2);this.h=0;this.t=0;this.i=0;this.r=1;this.sum=L;this.rr.fill(1);this.gr=1;this.n=0}
@@ -2059,12 +2070,12 @@ master.gain.value=.7;const fallbackOut=ctx.createGain();master.connect(limIn);li
    const ol=this.dl[j],or=this.dr[j];this.dl[j]=a;this.dr[j]=b;let u=ol*g,v=or*g;u=u>1?1:u<-1?-1:u;v=v>1?1:v<-1?-1:v;yl[k]=u;if(yr!==yl)yr[k]=v;this.i=i+1}
   if(++this.n%3000===0)this.sum=this.rr.reduce((s,v)=>s+v,0);return true}}
 registerProcessor('ps-lim',PL);`;
- await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+ const limUrl=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));try{await ctx.audioWorklet.addModule(limUrl)}finally{URL.revokeObjectURL(limUrl)}
  const ln=new AudioWorkletNode(ctx,'ps-lim',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
- const workletOut=ctx.createGain(),w=ctx.currentTime,running=ctx.state==='running';workletOut.gain.value=running?0:1;master.connect(ln);ln.connect(workletOut);workletOut.connect(ctx.destination);
+ const workletOut=ctx.createGain(),w=ctx.currentTime,running=ctx.state==='running';workletOut.gain.value=running?0:1;master.connect(ln);ln.connect(workletOut);workletOut.connect(outputGate);
  const retire=()=>{try{master.disconnect(limIn);limIn.disconnect();lim.disconnect();fallbackOut.disconnect()}catch(_){}};
  if(running){workletOut.gain.setValueAtTime(0,w);workletOut.gain.linearRampToValueAtTime(1,w+.035);fallbackOut.gain.setValueAtTime(1,w);fallbackOut.gain.linearRampToValueAtTime(0,w+.035);
-  const finish=()=>{if(ctx.currentTime>=w+.035||ctx.state==='closed')retire();else setTimeout(finish,100)};setTimeout(finish,100);
+  const finish=()=>{if(ctx.currentTime>=w+.035||ctx.state!=='running'){workletOut.gain.cancelScheduledValues(ctx.currentTime);workletOut.gain.value=1;retire()}else setTimeout(finish,100)};setTimeout(finish,100);
  }else retire();window.__psLim=1}catch(e){}})();
 const SR=ctx.sampleRate,N=16,NG=26,TOT=N*NG,GL='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const pads=Array(TOT).fill(null);
@@ -2099,7 +2110,7 @@ function switchPage(n){
 const seq={extra:[],pg:[],bpm:90,bars:2,q:true,click:true,p16:true,rpt:false,rate:2,swing:0,ks:2,kr:0,ko:0,qg:2,qs:100,lat:null,mvol:70,msnd:'click',cin:1,mfree:false,events:[]};
 let playing=false,rec=false,erase=false,edit=false,t0=0,cursor=0,timer=null,clrArm=0,demoMsg=false,cin=0;
 const undo=[],voices=[],flashT=[];
-const spb=()=>60/seq.bpm,L=()=>seq.bars*4;
+const spb=()=>60/(Number.isFinite(+seq.bpm)&&+seq.bpm>0?Math.max(20,Math.min(300,+seq.bpm)):90),L=()=>Math.max(1,Math.min(64,Number(seq.bars)||2))*4;
 
 /* Audio wake-up: iOS suspends or "interrupts" Web Audio when the app goes to the background; on return the first touch re-opens the audio session. */
 // Resume directly in a trusted event, even when a previous automatic
@@ -2157,9 +2168,9 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
   wakeGeneration++;clearTimeout(wakeCheck);waitingForTap=true;
   if(!bootReady)return;
-  held.forEach((id,i)=>{if(id!=null)padUp(i)});held.length=0;rp.length=0;
+  clearInterval(mxTimer);held.forEach((id,i)=>{if(id!=null)padUp(i)});held.length=0;rp.length=0;
   if(scrOn)releaseDeckHands();endCutSound();
-  if(playing)stop();else{voices.forEach(v=>rel(v));Object.values(kv).forEach(v=>rel(v))}
+  stop();
   // Explicit background suspension lets iOS release the output route.
   if(!mcStream&&!deckTake&&ctx.state==='running')ctx.suspend().catch(()=>{});
  }else foreground()
@@ -2393,37 +2404,61 @@ function fadeVoice(v,w,length=.018){
 }
 function rel(v,when){fadeVoice(v,Math.max(when||0,ctx.currentTime),.018)}
 const kv={};
+// A later scheduled note can replace the pad lookup before the old note ends.
+const sounding=new Set(),ticks=new Set();
+let metroPaused=false,stopEpoch=0,stopKitPreview=()=>{},kitSounding=false,transportLast=null;
+function transportActive(){
+ return !!(playing||rec||metT||sounding.size||rp.some(Boolean)||kitSounding||brPrev||cutVoice||(scrOn&&(scrMotor||scrDrag)))
+}
+function transportLabels(){
+ const active=transportActive();if(active===transportLast)return;
+ transportLast=active;
+ for(const id of ['bPlay','sqPlay','mxPlay','mxQuickPlay','pkPlay','sPlay']){
+  const b=$(id);b.textContent=active?'STOP':'PLAY';b.classList.toggle('on',active);b.setAttribute('aria-label',active?'Stop all sound':'Play beat')
+ }
+}
+function toggleTransport(){if(transportActive())stop();else start()}
+function cancelTicks(){
+ for(const o of ticks)try{o.stop()}catch(_){o.disconnect()}
+ ticks.clear()
+}
+function tickSource(){
+ const o=ctx.createOscillator();ticks.add(o);
+ o.addEventListener('ended',()=>ticks.delete(o),{once:true});return o
+}
 function play(i,when,gate,vel,semi){
  const p=pads[i];if(!p||!p.proc)return null;
- const w=Math.max(when||0,ctx.currentTime),kk=semi==null?null:i+':'+semi;
+ enableOutput();const w=Math.max(when||0,ctx.currentTime),kk=semi==null?null:i+':'+semi;
  const old=kk?kv[kk]:voices[i];if(old)fadeVoice(old,w,.009);
  const s=ctx.createBufferSource();s.buffer=p.proc;s.playbackRate.value=Math.pow(2,(p.tune+(semi||0))/12);
  const g=ctx.createGain(),level=p.vol*(vel==null?1:vel);g.gain.value=level;
  s.connect(g);g.connect(gNode(ownerOf(i)));
  const v={s,g,t:w,rate:s.playbackRate.value,level,end:w+p.proc.duration/s.playbackRate.value,done:false,hold:p.mode==='hold'};
  if(kk)kv[kk]=v;else voices[i]=v;
- s.onended=()=>{v.done=true;try{s.disconnect();g.disconnect()}catch(_){}
+ sounding.add(v);s.onended=()=>{sounding.delete(v);v.done=true;try{s.disconnect();g.disconnect()}catch(_){}
   if(kk){if(kv[kk]===v)delete kv[kk]}else if(voices[i]===v)voices[i]=null;
   if(v.manualAt!=null)refreshShot(i);
  };
  s.start(w);if(gate)fadeVoice(v,w+gate,.018);
- const fp=semi==null?i:padForSemi(i,semi);if(fp>=0)setTimeout(()=>flash(fp),Math.max(0,(w-ctx.currentTime)*1000));
+ const fp=semi==null?i:padForSemi(i,semi);if(fp>=0)setTimeout(()=>{if(!v.done&&!v.cancelled)flash(fp)},Math.max(0,(w-ctx.currentTime)*1000));
  return v;
 }
 function click(w,down){
- const vol=(seq.mvol??70)/100*(down?1:.75),snd=seq.msnd||'click',g=ctx.createGain();g.connect(ctx.destination);
- if(snd==='wood'){[[down?1250:950,.05],[down?1875:1420,.03]].forEach(([f,d])=>{const o=ctx.createOscillator(),gg=ctx.createGain();o.frequency.value=f;gg.gain.setValueAtTime(vol*.9,w);gg.gain.exponentialRampToValueAtTime(.001,w+d);o.connect(gg);gg.connect(g);o.onended=()=>{o.disconnect();gg.disconnect();if(d===.09)g.disconnect()};o.start(w);o.stop(w+d+.01)});return}
- const o=ctx.createOscillator();if(snd==='beep'){o.type='sine';o.frequency.value=down?1760:880}else{o.type='square';o.frequency.value=down?2000:1400}
+ enableOutput();
+ const vol=(seq.mvol??70)/100*(down?1:.75),snd=seq.msnd||'click',g=ctx.createGain();g.connect(outputGate);
+ if(snd==='wood'){[[down?1250:950,.05],[down?1875:1420,.03]].forEach(([f,d])=>{const o=tickSource(),gg=ctx.createGain();o.frequency.value=f;gg.gain.setValueAtTime(vol*.9,w);gg.gain.exponentialRampToValueAtTime(.001,w+d);o.connect(gg);gg.connect(g);o.onended=()=>{o.disconnect();gg.disconnect();if(d===.05)g.disconnect()};o.start(w);o.stop(w+d+.01)});return}
+ const o=tickSource();if(snd==='beep'){o.type='sine';o.frequency.value=down?1760:880}else{o.type='square';o.frequency.value=down?2000:1400}
  const d=snd==='beep'?.09:.025;g.gain.setValueAtTime(vol*(snd==='beep'?.7:.35),w);g.gain.exponentialRampToValueAtTime(.001,w+d);o.connect(g);o.onended=()=>{o.disconnect();g.disconnect()};o.start(w);o.stop(w+d+.01)}
 let metT=null,mNext=0,mBeat=0;
-function mSync(){const want=seq.click&&seq.mfree&&!playing;
- if(want&&!metT){mNext=ctx.currentTime+.08;mBeat=0;metT=setInterval(()=>{while(mNext<ctx.currentTime+.12){click(mNext,mBeat%4===0);mBeat++;mNext+=spb()}},25)}
+function mSync(){const want=seq.click&&seq.mfree&&!playing&&!metroPaused;
+ if(want&&!metT){mNext=ctx.currentTime+.08;mBeat=0;metT=setInterval(()=>{if(mNext<ctx.currentTime-.15)mNext=ctx.currentTime+.02;while(mNext<ctx.currentTime+.12){click(mNext,mBeat%4===0);mBeat++;mNext+=spb()}},25)}
  else if(!want&&metT){clearInterval(metT);metT=null}}
 
 /* ---------- sequencer ---------- */
 function tick(){
+ if(!playing)return;
  const end=(ctx.currentTime+.12-t0)/spb();if(end<=cursor)return;
- const Ln=L();
+ const Ln=L();if(!Number.isFinite(Ln)||Ln<=0||!Number.isFinite(end)){stop();return}if(end-cursor>Ln)cursor=Math.max(cursor,end-.5);
  for(let k=Math.floor(cursor/Ln);k<=Math.floor(end/Ln);k++){
   for(const e of seq.events){
    if(e.b>=Ln)continue;const ab=k*Ln+e.b;
@@ -2433,10 +2468,25 @@ function tick(){
  if(seq.click)for(let b=Math.ceil(cursor);b<end;b++)click(t0+b*spb(),b%4===0);
  cursor=end;
 }
-function start(countIn){if(playing)return;unlock();playing=true;const now=ctx.currentTime+.06;
+function start(countIn){if(playing)return;unlock();cancelTicks();playing=true;const now=ctx.currentTime+.06;
  const cb=countIn?(seq.cin??1)*4:0;if(cb){for(let b=0;b<cb;b++)click(now+b*spb(),b%4===0);t0=now+cb*spb();cin=t0}else{t0=now;cin=0}
  cursor=0;timer=setInterval(tick,25);tick();ui()}
-function stop(){playing=false;rec=false;recFrom=0;clearInterval(timer);voices.forEach(v=>rel(v));Object.values(kv).forEach(v=>rel(v));recOpen.length=0;rp.length=0;seq.events.forEach(e=>delete e.skip);ui();saveSeq()}
+function stop(){
+ silenceOutput();stopEpoch++;playing=false;rec=false;recFrom=cin=0;metroPaused=true;
+ clearInterval(timer);timer=null;clearInterval(metT);metT=null;clearInterval(rpTimer);rpTimer=null;
+ recOpen.length=rp.length=held.length=liveV.length=0;Object.keys(liveV).forEach(k=>delete liveV[k]);cancelTicks();
+ const now=ctx.currentTime;
+ for(const v of sounding){
+  v.cancelled=true;
+  // Explicitly stop every voice, including those superseded by later notes.
+  try{if(v.t<=now)fadeVoice(v,now,.009);v.s.stop(v.t>now?now:now+.012)}catch(_){}
+  sounding.delete(v);
+ }
+ prevOn=false;
+ for(const fn of [stopKitPreview,brPrevStop,endCutSound,haltDeck,pkAllOff])try{fn()}catch(_){}
+ seq.events.forEach(e=>delete e.skip);transportLast=null;
+ try{ui()}finally{try{transportLabels()}catch(_){}saveSeq()}
+}
 const posBeats=()=>{const Ln=L(),b=Math.max(0,(ctx.currentTime-t0)/spb());return b%Ln};
 const swOff=b=>{const q=b*4,r=Math.round(q);return Math.abs(q-r)<1e-4&&r%2===1?(seq.swing||0)/100/12:0};
 const evCopy=()=>seq.events.map(e=>{const o={p:e.p,b:e.b};if(e.d)o.d=e.d;if(e.v!=null&&e.v<1)o.v=e.v;if(e.t!=null)o.t=e.t;return o});
@@ -2647,11 +2697,35 @@ function ui(){
  $('lBpm').textContent=String(seq.bpm).padStart(3,'0')+' BPM';
 
  if(!playing)$('lPos').textContent='BAR 1.1.1';
- modeMsg();fitPads();drawTL();rqSync();
+ modeMsg();fitPads();drawTL();rqSync();transportLast=null;transportLabels();
 }
-$('bPlay').onclick=()=>playing?stop():start();
+$('bPlay').onclick=toggleTransport;
+// Stop on contact, even when the finger slides off. Consume the generated
+// click so it cannot start the transport again. Keep keyboard activation.
+for(const id of ['bPlay','sqPlay','mxPlay','mxQuickPlay','pkPlay','sPlay']){
+ const btn=$(id);let used=false,holdTimer,contact=null;
+ function clear(){clearTimeout(holdTimer);contact=null}
+ btn.addEventListener('pointerdown',e=>{
+  if(e.button!==0||contact!==null)return;
+  used=false;contact=e.pointerId;
+  try{btn.setPointerCapture(e.pointerId)}catch(_){}
+  if(transportActive()){used=true;stop();return}
+  holdTimer=setTimeout(()=>{
+   used=true;stop();
+   if(scrOn&&scrMotor){scrRunId++;scrMotor=false;deckControls(false)}
+   msg('AUDIO STOPPED')
+  },450)
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])
+  btn.addEventListener(type,e=>{if(e.pointerId===contact)clear()});
+ btn.addEventListener('click',e=>{
+  if(used){e.preventDefault();e.stopImmediatePropagation()}
+  used=false
+ },true);
+ btn.addEventListener('keydown',()=>{used=false});btn.title='Hold to stop audio'
+}
 $('tapB').addEventListener('pointerdown',e=>{e.preventDefault();tapTempo()});$('tapB').addEventListener('click',e=>{if(e.detail===0)tapTempo()});
-$('sPlay').onclick=()=>{unlock();playing?stop():start()};
+$('sPlay').onclick=()=>{unlock();toggleTransport()};
 let shiftHeld=false,shiftLatch=false,shDown=0,recFrom=0;
 const shiftOn=()=>shiftHeld||shiftLatch;
 const useShift=()=>{const s=shiftOn();if(shiftLatch){shiftLatch=false;ui()}return s};
@@ -2780,7 +2854,7 @@ function mixSwitches(){
   const pressed=id.endsWith('Mute')?isMuted(grp):mixSolo===grp;
   $(id).classList.toggle('on',pressed);$(id).setAttribute('aria-pressed',String(pressed));
  }
- for(const id of ['mxPlay','mxQuickPlay']){$(id).textContent=playing?'STOP':'PLAY';$(id).classList.toggle('on',playing)}
+ for(const id of ['mxPlay','mxQuickPlay']){$(id).textContent=transportActive()?'STOP':'PLAY';$(id).classList.toggle('on',transportActive())}
 }
 function mxRefresh(){
  const p=mixFX(grp),values={Vol:Math.round(gVol(grp)*100),Pan:p.pan,Bass:p.bass,High:p.high,Comp:p.comp};
@@ -2822,7 +2896,7 @@ $('mx').querySelectorAll('input[data-fx]').forEach(el=>el.oninput=()=>setFX({[el
 $('mxPresets').onclick=e=>{const b=e.target.closest('[data-amount]');if(b)setFX({comp:+b.dataset.amount})};
 $('mxBy').onclick=()=>setFX({bypass:!mixFX(grp).bypass});
 $('mxReset').onclick=()=>setFX(flatMix());
-$('mxQuickPlay').onclick=$('mxPlay').onclick=()=>playing?stop():start();
+$('mxQuickPlay').onclick=$('mxPlay').onclick=()=>toggleTransport();
 $('mxQuickMute').onclick=$('mxMute').onclick=()=>{toggleMute(grp);mixSwitches()};
 $('mxQuickSolo').onclick=$('mxSolo').onclick=()=>{
  mixSolo=mixSolo===grp?-1:grp;
@@ -2873,9 +2947,9 @@ async function loadPack(pk,first){
   });
  }
  new MutationObserver(paint).observe(panel,{childList:true,subtree:true});
- let active,blocked;
+ let active,blocked;stopKitPreview=end;
  function end(){
-  const a=active;if(!a)return;active=null;clearTimeout(a.timer);a.abort.abort();
+  const a=active;if(!a)return;kitSounding=false;active=null;clearTimeout(a.timer);a.abort.abort();
   a.b.classList.remove('listening','waiting');live.textContent='Hold to preview · Tap to replace pads in this group';
   if(a.src){
    const t=ctx.currentTime;a.g.gain.cancelScheduledValues(t);a.g.gain.setTargetAtTime(0,t,.006);a.src.stop(t+.04);
@@ -2926,7 +3000,7 @@ async function loadPack(pk,first){
    if(active!==a||panel.hidden)return;
    const s=ctx.createBufferSource(),g=ctx.createGain();
    s.buffer=buf;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(.78,ctx.currentTime,.003);
-   s.connect(g).connect(ctx.destination);s.start();a.src=s;a.g=g;
+   enableOutput();s.connect(g).connect(outputGate);s.start();a.src=s;a.g=g;kitSounding=true;
    b.classList.replace('waiting','listening');live.textContent='Previewing '+b.querySelector('b').textContent+' · Release to stop';
   }catch(err){if(active===a){b.classList.remove('waiting');b.classList.add('failed');live.textContent='Preview unavailable';setTimeout(()=>b.classList.remove('failed'),1600)}}
  }
@@ -3050,9 +3124,9 @@ $('lnX').onclick=()=>{$('ln').hidden=true};$('ln').addEventListener('click',e=>{
 $('lnB').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;setBars(+b.dataset.n);lnShow()};
 let mDown=0,mHoldT=null;
 $('bClick').addEventListener('pointerdown',()=>{unlock();mDown=Date.now();clearTimeout(mHoldT);mHoldT=setTimeout(()=>{mDown=0;openMet()},450)});
-$('bClick').addEventListener('pointerup',()=>{clearTimeout(mHoldT);if(mDown&&Date.now()-mDown<450){seq.click=!seq.click;saveSeq();ui();msg(seq.click?'METRONOME ON · HOLD FOR SETTINGS':'METRONOME OFF')}mDown=0});
+$('bClick').addEventListener('pointerup',()=>{clearTimeout(mHoldT);if(mDown&&Date.now()-mDown<450){metroPaused=false;seq.click=!seq.click;saveSeq();ui();msg(seq.click?'METRONOME ON · HOLD FOR SETTINGS':'METRONOME OFF')}mDown=0});
 $('bClick').addEventListener('pointercancel',()=>{clearTimeout(mHoldT);mDown=0});
-$('bClick').addEventListener('click',e=>{if(e.detail===0){seq.click=!seq.click;saveSeq();ui()}});
+$('bClick').addEventListener('click',e=>{if(e.detail===0){metroPaused=false;seq.click=!seq.click;saveSeq();ui()}});
 function metRender(){
  $('mtOn').classList.toggle('sel',!!seq.click);$('mtOn').textContent=seq.click?'METRONOME ON':'METRONOME OFF';
  $('mtVol').value=seq.mvol??70;$('mtVolV').textContent=seq.mvol??70;
@@ -3062,11 +3136,11 @@ function metRender(){
  $('mtBpm').textContent=seq.bpm}
 const openMet=()=>{metRender();$('mt').hidden=false};
 $('mtX').onclick=()=>{$('mt').hidden=true;ui()};
-$('mtOn').onclick=()=>{seq.click=!seq.click;saveSeq();metRender();ui()};
+$('mtOn').onclick=()=>{metroPaused=false;seq.click=!seq.click;saveSeq();metRender();ui()};
 $('mtVol').oninput=e=>{seq.mvol=+e.target.value;$('mtVolV').textContent=seq.mvol;saveSeq()};
 $('mtSnd').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;seq.msnd=b.dataset.v;saveSeq();metRender();unlock();click(ctx.currentTime+.02,true)};
 $('mtCin').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;seq.cin=+b.dataset.v;saveSeq();metRender()};
-$('mtFree').onclick=()=>{seq.mfree=!seq.mfree;if(seq.mfree)seq.click=true;saveSeq();metRender();ui()};
+$('mtFree').onclick=()=>{metroPaused=false;seq.mfree=!seq.mfree;if(seq.mfree)seq.click=true;saveSeq();metRender();ui()};
 hold($('mtDn'),()=>{setBpm(seq.bpm-1);$('mtBpm').textContent=seq.bpm});hold($('mtUp'),()=>{setBpm(seq.bpm+1);$('mtBpm').textContent=seq.bpm});
 /* ---------- CLEAR / NEW BEAT ---------- */
 const padSer=p=>p?{pitchSource:p.pitchSource,detected:p.detected,libraryKey:p.libraryKey,sliceStamp:p.sliceStamp,name:p.name,sr:p.sr,data:p.data,data2:p.data2,src:p.src,s:p.s,e:p.e,enh:p.enh,tune:p.tune,vol:p.vol,demo:p.demo,mode:p.mode,norm:p.norm,gain:p.gain,rev:p.rev,role:p.role,mute:p.mute,orig:p.orig,soff:p.soff,stOff:p.stOff}:null;
@@ -3229,7 +3303,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('input'))return;
  if(!$('mx').hidden||!$('ed').hidden||!$('kt').hidden||!$('sq').hidden||!$('qz').hidden||!$('mt').hidden||!$('sl').hidden||!$('st').hidden||!$('mc').hidden||!$('br').hidden||!$('nb').hidden)return;
  const k='12345678'.indexOf(e.key);if(k>=0&&!e.repeat){hit(k);startRpt(k);return}
- if(e.code==='Space'){e.preventDefault();playing?stop():start()}
+ if(e.code==='Space'){e.preventDefault();toggleTransport()}
 });
 
 const tl=$('tl');
@@ -3249,7 +3323,7 @@ legend.addEventListener('pointerdown',e=>{
  titleDown={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};
  try{legend.setPointerCapture(e.pointerId)}catch(_){}
 });
-legend.addEventListener('pointercancel',()=>{titleDown=null;titleUp=-Infinity});
+for(const type of ['pointercancel','lostpointercapture'])legend.addEventListener(type,()=>{if(titleDown){titleDown=null;titleUp=-Infinity}});
 legend.addEventListener('pointerup',e=>{
  if(!titleDown||titleDown.id!==e.pointerId)return;
  const a=titleDown;titleDown=null;lastPointer=performance.now();
@@ -3351,7 +3425,7 @@ function toSheet(){endTrim(true);$('ed').querySelector('.tm').before(wv);$('ed')
 function toLcd(){$('lcdW').appendChild(wv);drawW()}
 function openEd(i){loadEd(i);toSheet()}
 function openIn(i){if(mixOn){mixOn=false;ui()}loadEd(i);ein=true;document.body.classList.add('ei');fitPads();toLcd();requestAnimationFrame(fitPads);setTimeout(fitPads,350);if(!pads[i])$('msg').textContent='IMPORT AUDIO OR VIDEO'}
-function closeEd(){endTrim(true);document.body.classList.remove('pt','lv');if(scrOn)scrExit();if(mrec?.state==='recording')mrec.stop();ein=false;document.body.classList.remove('ei');$('ed').hidden=true;$('ed').querySelector('.tm').before(wv);updPads();ui()}
+function closeEd(){cancelDeckLoad();endTrim(true);document.body.classList.remove('pt','lv');if(scrOn)scrExit();if(mrec?.state==='recording')mrec.stop();ein=false;document.body.classList.remove('ei');$('ed').hidden=true;$('ed').querySelector('.tm').before(wv);updPads();ui()}
 $('edDone').onclick=()=>{if(ein){$('ed').hidden=true;toLcd();syncKnobs();updPads()}else closeEd()};
 $('iLibrary').onclick=()=>{selPad(cur);openBrowser()};
 $('iDone').onclick=closeEd;$('iMore').onclick=toSheet;
@@ -3395,7 +3469,7 @@ const dur=()=>{const p=pads[cur];return p?p.data.length/p.sr:1};
 function setView(a,span){const D=dur();span=Math.max(Math.min(.02,D),Math.min(D,span));a=Math.max(0,Math.min(D-span,a));view={a,b:a+span}}
 function setMark(m,t){const p=pads[cur];if(!p)return;const D=dur();t=Math.max(0,Math.min(D,t));if(m==='s')p.s=Math.min(t,p.e-.005);else p.e=Math.max(t,p.s+.005);p.s=Math.max(0,p.s);p.e=Math.min(D,p.e);times()}
 let rpT;
-function reproc(audition){clearTimeout(rpT);const i=cur;rpT=setTimeout(async()=>{const p=pads[i];if(!p)return;await proc(p);savePad(i);if(audition&&!$('ed').hidden&&cur===i)preview()},120)}
+function reproc(audition){clearTimeout(rpT);const epoch=stopEpoch,i=cur;rpT=setTimeout(async()=>{const p=pads[i];if(!p)return;await proc(p);savePad(i);if(audition&&epoch===stopEpoch&&!$('ed').hidden&&cur===i)preview()},120)}
 function preview(){unlock();play(cur);prevOn=true}
 $('mOne').onclick=()=>setMode('one');$('mHold').onclick=()=>setMode('hold');
 const setNorm=v=>{const p=pads[cur];if(!p)return;p.norm=v;syncMode();reproc(true)};$('nOn').onclick=()=>setNorm(true);$('nOff').onclick=()=>setNorm(false);
@@ -4073,7 +4147,7 @@ $('sqLength').onchange=e=>{clipFrom=null;setBars(+e.target.value);renderSq()};
 $('sqTools').onclick=() =>sqOptions(!$('sq').classList.contains('options'));
 $('sqBpm').onclick=$('sqTempo').onclick=bpOpen;
 $('sqDone').onclick=()=>sqOptions(false);
-$('sqMetro').onclick=()=>{seq.click=!seq.click;saveSeq();ui();$('sqMetro').setAttribute('aria-pressed',String(seq.click))};
+$('sqMetro').onclick=()=>{metroPaused=false;seq.click=!seq.click;saveSeq();ui();$('sqMetro').setAttribute('aria-pressed',String(seq.click))};
 $('sqRolesList').onchange=e=>{
  if(!e.target.matches('select[data-role]'))return;
  const i=+e.target.dataset.role;if(pads[i]){pads[i].role=e.target.value;savePad(i);$('sqNote').hidden=true}
@@ -4231,8 +4305,8 @@ function clearPlayhead(){
  $('sq').querySelectorAll('.ph,.current,.now').forEach(el=>el.classList.remove('ph','current','now'));
 }
 function sqFrame(){
- const label=playing?'STOP':'PLAY';
- if($('sqPlay').textContent!==label){$('sqPlay').textContent=label;$('sqPlay').classList.toggle('on',playing)}
+ const label=transportActive()?'STOP':'PLAY';
+ if($('sqPlay').textContent!==label){$('sqPlay').textContent=label;$('sqPlay').classList.toggle('on',transportActive())}
  if(!playing){if(lastPh>=0){clearPlayhead();lastPh=-1}return}
  if(ctx.currentTime<cin)return;
  const st=Math.floor(posBeats()*4),pg=Math.floor(st/16),c=st%16;
@@ -4404,7 +4478,7 @@ function renderSty(force=false){
 function runStyle(id){
  $('sqNote').hidden=true;unlock();const n=(styN[grp+id]||0)+1;sqStyle=id;
  if(generate(id,n)){sqOptions(false);styN[grp+id]=n;sqFollow=true;renderSq();drawTL();if(!playing)start();msg(STY[id].n+' #'+n)}else renderSty()};
-$('sqPlay').onclick=()=>{if(playing)stop();else{if(!sqWide)sqFollow=true;start()}};
+$('sqPlay').onclick=()=>{if(transportActive())stop();else{if(!sqWide)sqFollow=true;start()}};
 hold($('sqDn'),()=>{setBpm(seq.bpm-1);$('sqSpeed').textContent=$('sqBpm').textContent=seq.bpm});hold($('sqUp'),()=>{setBpm(seq.bpm+1);$('sqSpeed').textContent=$('sqBpm').textContent=seq.bpm});
 $('sqBars').onclick=()=>{const old=seq.bars;setBars(old===1?2:old===2?4:old===4?8:1);renderSq()};
 $('sqSw').oninput=e=>{seq.swing=+e.target.value;$('sqSwV').textContent=seq.swing;saveSeq()};
@@ -4490,7 +4564,7 @@ async function listenCut(i){
  await proc(p);if(cutToken!==token||$('sl').hidden)return;
  const s=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime;
  s.buffer=p.proc;s.playbackRate.value=Math.pow(2,p.tune/12);g.gain.value=p.vol;s.connect(g);g.connect(master);
- const v=cutVoice={s,g,t,level:p.vol,end:t+p.proc.duration/s.playbackRate.value};
+ enableOutput();const v=cutVoice={s,g,t,level:p.vol,end:t+p.proc.duration/s.playbackRate.value};
  s.onended=()=>{v.done=true;s.disconnect();g.disconnect();if(cutVoice===v)cutVoice=null};s.start()
 }
 function cutWindow(a,span){
@@ -4826,6 +4900,7 @@ function scrRun(s,oL,oR,t0){
   if(s.fade)s.fade=Math.max(0,s.fade-dt/.002);
  }
 }
+let scrModuleReady=false;
 async function scrMakeNode(){
  const out=ctx.createGain();out.gain.value=1;
  try{if(!ctx.audioWorklet)throw 0;
@@ -4855,9 +4930,10 @@ class Take extends AudioWorkletProcessor{
 }
 registerProcessor('ps16-take',Take);
 `;
-  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));try{await ctx.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));try{if(!scrModuleReady){await ctx.audioWorklet.addModule(url);scrModuleReady=true}}finally{URL.revokeObjectURL(url)}
   const n=new AudioWorkletNode(ctx,'ps-scr2',{numberOfInputs:0,outputChannelCount:[2]});n.port.onmessage=e=>{if(scrOn){if(typeof e.data==="number")scrPos=e.data;else deckReturned(e.data.returned)}};n.connect(out);
   scrMode={send:(d,tr)=>n.port.postMessage(d,tr||[]),node:n,kind:'WORKLET'};
+  n.onprocessorerror=()=>{if(scrMode?.node!==n)return;try{scrExit()}catch(_){}try{n.disconnect();n.port.close()}catch(_){}scrMode=null;scrNode=null;msg('DECK RESET · OPEN SCRATCH AGAIN',true)};
  }catch(e){
   const st=scrState(ctx.sampleRate),n=ctx.createScriptProcessor(512,0,2);
   n.onaudioprocess=ev=>{const b=ev.outputBuffer;scrRun(st,b.getChannelData(0),b.getChannelData(1),ctx.currentTime);scrPos=st.x;if(st.returned){st.returned=false;deckReturned(st.run)}};n.connect(out);st.dly=st.dmin=.04;
@@ -4878,6 +4954,7 @@ let scrAutoReturn=true,scrRunId=0;
 let scrLL=true,scrWear=18,scrTorque=100,scrFast=false,scrReverse=false,scrSharp=true;
 let scrRight=true,vinylZoom=0;
 try{const z=Number((storage36||window.localStorage).getItem("ps16VinylZoom"));if(Number.isFinite(z))vinylZoom=Math.max(0,Math.min(1,z))}catch(_){}
+let scrTicket=0,scrWorker=null;
 let scrLoading=false,scrCue=0,scrHeld=false,scrPeak=1,scrAnim=0,scrCueTimer=0;
 try{
  scrRight=(storage36||window.localStorage).getItem('ps16RightDeck')!=='0';
@@ -4949,19 +5026,69 @@ function scrT(e){
  if(!Number.isFinite(t)||Math.abs(t-now)>2)t=now;
  return t;
 }
+// Keep the existing filter/resampler exactly; prepare the record off the UI thread.
+async function prepareRecord(b,ticket){
+ const sr=b.sampleRate,ch=Array.from({length:b.numberOfChannels},(_,i)=>b.getChannelData(i));
+ if(typeof Worker!=='undefined'){
+  const js=[scrKernel,scrLevels,dcb,biq1,riaa,grooveNoise].map(f=>f.toString()).join('\n')+
+   '\nonmessage=e=>{const {ch,sr}=e.data,pre=riaa(sr,false),levels=scrLevels(ch.map(a=>biq1(dcb(a,sr),pre))),noise=grooveNoise(sr);postMessage({levels,noise},[...levels.flat().map(a=>a.buffer),noise.buffer])}';
+  const url=URL.createObjectURL(new Blob([js],{type:'text/javascript'}));
+  try{
+   const data=await new Promise((resolve,reject)=>{
+    const w=new Worker(url);
+    const stop=()=>{w.terminate();reject(Error('Cancelled'))};
+    scrWorker={stop};w.onmessage=e=>{w.terminate();resolve(e.data)};
+    w.onerror=()=>{w.terminate();reject(Error('Worker unavailable'))};
+    // Transfer disposable copies; retain the decoded source for fallback.
+    const copies=ch.map(x=>x.slice());w.postMessage({ch:copies,sr},copies.map(x=>x.buffer));
+   });
+   return data
+  }catch(err){if(ticket!==scrTicket)throw err}
+  finally{URL.revokeObjectURL(url);scrWorker=null}
+ }
+ // WebKit configurations without Blob workers still yield to STOP/DONE.
+ const pause=()=>new Promise(r=>setTimeout(r,0)),pre=riaa(sr,false),a=1/(1+2*Math.PI*15/sr),channels=[];
+ for(const x of ch){
+  const y=new Float32Array(x.length);let px=0,py=0,x1=0,y1=0,x2=0,y2=0;
+  for(let i=0;i<x.length;i++){
+   py=a*(py+x[i]-px);px=x[i];const q=Math.fround(py);
+   const u=pre[0]*q+pre[1]*x1-pre[2]*y1;x1=q;y1=u;
+   const v=pre[3]*u+pre[4]*x2-pre[5]*y2;x2=u;y2=v;y[i]=v;
+   if((i&65535)===65535){await pause();if(ticket!==scrTicket)throw Error('Cancelled')}
+  }
+  channels.push(y)
+ }
+ const table=scrKernel(),weights=new Float64Array(16);let sum=.5;
+ for(let j=0;j<16;j++){weights[j]=.5*table[(2*j+1)*512];sum+=2*weights[j]}
+ const levels=[channels];let level=channels;
+ while(levels.length<5&&level[0].length>64){
+  const next=[];
+  for(const x of level){
+   const y=new Float32Array(Math.ceil(x.length/2));
+   for(let i=0;i<y.length;i++){
+    const k=2*i;let v=x[k]*.5;
+    for(let j=0;j<16;j++){const d=2*j+1;v+=weights[j]*((k>=d?x[k-d]:0)+(k+d<x.length?x[k+d]:0))}
+    y[i]=v/sum;
+    if((i&8191)===8191){await pause();if(ticket!==scrTicket)throw Error('Cancelled')}
+   }
+   next.push(y)
+  }
+  levels.push(next);level=next
+ }
+ return {levels,noise:grooveNoise(sr)}
+}
+function cancelDeckLoad(){scrTicket++;scrWorker?.stop();scrWorker=null}
 async function scrEnter(){endTrim(true);
  const index=cur,p=pads[index];
  if(scrLoading||scrOn)return;
  if(!p?.proc){msg('LOAD A SOUND FIRST');return}
- scrLoading=true;unlock();$('iScr').disabled=true;
+ const ticket=++scrTicket;scrLoading=true;unlock();$('iScr').disabled=true;
  try{
   $('iMsg').textContent='PREPARING RECORD…';
   if(!scrMode)await scrMakeNode();
-  await new Promise(r=>requestAnimationFrame(r));
-  if(!ein||cur!==index||pads[index]!==p)return;
-  const b=p.proc,bsr=b.sampleRate,pre=riaa(bsr,false);
-  const ch=Array.from({length:b.numberOfChannels},(_,c)=>biq1(dcb(b.getChannelData(c),bsr),pre));
-  const levels=scrLevels(ch),noise=grooveNoise(bsr);
+  if(ticket!==scrTicket||!ein||cur!==index||pads[index]!==p)return;
+  const b=p.proc,bsr=b.sampleRate,{levels,noise}=await prepareRecord(b,ticket);
+  if(ticket!==scrTicket||!ein||cur!==index||pads[index]!==p)return;
   scrDur=(b.length-1)/bsr;scrPad=index;scrSR=1;
   scrPeak=.0001;
   const channel=b.getChannelData(0);
@@ -4974,15 +5101,28 @@ async function scrEnter(){endTrim(true);
   syncDeckOrientation();scrOn=true;lastTake=-1;takeUI();deckDirection();document.body.classList.add('scr');
   $('sFader').value=scrReverse?0:1000;syncFader();deckControls(false);deckOptions(false);vinylViewLabel();
   $('iT').textContent=pname(index)+' '+p.name;$('iMsg').textContent='DRAG VINYL · HOLD CUE TO SET';
-  scrDisc=null;scrAnim=requestAnimationFrame(scrFrame);
- }catch(err){$('iMsg').textContent='CANNOT LOAD · TRY A SHORTER CUT';if(scrOn)scrExit()}
+  scrDisc=null;cancelAnimationFrame(scrAnim);scrAnim=requestAnimationFrame(scrFrame);
+ }catch(err){if(ticket===scrTicket){$('iMsg').textContent='CANNOT LOAD · TRY A SHORTER CUT';if(scrOn)scrExit()}}
  finally{scrLoading=false;$('iScr').disabled=false}
 }
+function haltDeck(){
+ cancelDeckLoad();if(!scrOn)return;
+ scrRunId++;scrMotor=false;
+ // A cancelled drag must not be replayed or produce a throw on release.
+ releaseDeckHands();
+ try{scrMode?.send({run:scrRunId,drag:false,v:0,motor:false,cancel:true,seek:scrPos})}catch(_){}
+ motorLabel();if(deckTake)finishTake();
+}
 function scrExit(){
+ cancelDeckLoad();
  if(!scrOn)return;
- if(deckTake)finishTake();adjustSize(false);scrOn=false;clearTimeout(scrCueTimer);cancelAnimationFrame(scrAnim);
- scrNode?.disconnect();scrMode?.send({unload:true});
- document.body.classList.remove('scr');scrDrag=null;scrDisc=null;deckOptions(false);
+ const take=deckTake;if(take)finishTake();
+ // Leave the recording connected only until its asynchronous flush completes.
+ scrOn=false;scrMotor=false;clearTimeout(scrCueTimer);cancelAnimationFrame(scrAnim);
+ try{releaseDeckHands()}catch(_){}
+ try{scrMode?.send({unload:true})}catch(_){}
+ if(scrNode)try{scrNode.disconnect(gNode(ownerOf(scrPad)))}catch(_){}
+ try{saveView()}catch(_){}document.body.classList.remove('scr','sizing');sizing=false;$('zoomTools').hidden=true;scrDrag=null;scrDisc=null;deckOptions(false);
  iTitle();times();$('iMsg').textContent='TAP PAD = EDIT IT';fitPads();drawW();
 }
 function scrBuildDisc(R,dpr,wide){const D=Math.ceil(2*R),c=document.createElement('canvas');c.width=c.height=D;const g=c.getContext('2d'),o=D/2;
@@ -5317,7 +5457,7 @@ function scrAttach(el,start,delta){
  el.addEventListener('pointerdown',e=>{
   syncDeckOrientation();
   if(!scrOn||scrDrag||e.button!==0||(sizing&&el===$('vin')))return;
-  e.preventDefault();e.stopPropagation();unlock();
+  e.preventDefault();e.stopPropagation();unlock();enableOutput();
   try{el.setPointerCapture(e.pointerId)}catch(_){}
   scrDrag={id:e.pointerId,x0:scrPos,el};start(e);scrTgt=scrPos;hist.length=0;
   const t=scrT(e);push(t,scrTgt);scrMode.send({drag:true,pt:[t,0]});
@@ -5350,7 +5490,7 @@ function scrAttach(el,start,delta){
    }
   }
   scrDrag=null;
-  const last=hist.at(-1),age=Math.max(0,now-last[0]);let v=0;
+  const last=hist.at(-1);if(!last){scrMode?.send({drag:false,motor:scrMotor,cancel:true});return}const age=Math.max(0,now-last[0]);let v=0;
   if(!cancel&&age<.05){
    let j=hist.length-1,dir=0;
    // Estimate release from the most recent stroke only. Averaging both
@@ -5386,14 +5526,14 @@ function scrAttach(el,start,delta){
  });
 }
 {let lx=0;scrAttach(wv,e=>{lx=e.clientX},q=>{const d=q.clientX-lx;lx=q.clientX;return -d*SCR_SPAN/Math.max(1,wv.clientWidth)})}
-$('iScr').onclick=scrEnter;$('sDone').onclick=async()=>{if(deckTake)await finishTake();scrExit();if(directDeck){directDeck=false;closeEd()}};
+$('iScr').onclick=scrEnter;$('sDone').onclick=()=>{scrExit();if(directDeck){directDeck=false;closeEd()}};
 // Discard touches with old coordinates after changing sides or rotating.
 // Neither the motor nor a recording should restart as a result.
 let cutId=null,cueId=null,faderId=null;
 function releaseDeckHands(){
  resetVinylPinch();
  clearTimeout(scrCueTimer);cueId=cutId=faderId=null;
- if(scrDrag){scrDrag=null;scrMode?.send({drag:false,v:0,motor:scrMotor,cancel:true})}
+ if(scrDrag){const d=scrDrag;scrDrag=null;try{d.el.releasePointerCapture(d.id)}catch(_){}scrMode?.send({drag:false,v:0,motor:scrMotor,cancel:true})}
  if(scrHeld){scrHeld=false;syncFader()}
 }
 function deckDirection(){
@@ -5415,7 +5555,7 @@ function syncDeckOrientation(){
 window.addEventListener('resize',syncDeckOrientation);
 wideDeck.addEventListener?.('change',syncDeckOrientation);
 $('sReturn').onclick=()=>{scrAutoReturn=!scrAutoReturn;deckControls(true)};
-$('sMot').onclick=()=>{scrRunId++;scrMotor=!scrMotor;deckControls(false)};
+$('sMot').onclick=()=>{if(scrMotor){haltDeck();return}enableOutput();scrRunId++;scrMotor=true;deckControls(false)};
 $('sDeck').onclick=()=>deckOptions($('deckOptions').hidden);
 $('sRPM').onclick=()=>{scrFast=!scrFast;scrDisc=null;deckControls(true)};
 $('sLat').onclick=()=>{scrLL=!scrLL;deckControls(true)};
@@ -5459,8 +5599,7 @@ $('sReset').onclick=()=>{scrCue=0;scrSeek();deckOptions(false)};
  b.onkeyup=b.onblur=()=>{if(cutId==null){scrHeld=false;syncFader()}};
  const pause=()=>{
   if(!scrOn)return;
-  if(deckTake)finishTake();releaseDeckHands();scrMotor=false;
-  scrMode.send({drag:false,v:0,motor:false,cancel:true});syncFader();deckControls(false);
+  haltDeck();syncFader();deckControls(false);
  };
  addEventListener('blur',pause);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -5539,7 +5678,7 @@ function pkAllOff(){Object.keys(pkT).forEach(pkUp);pkHeld.splice(0).forEach(v=>r
  ['pointerup','pointercancel'].forEach(t=>mp.addEventListener(t,e=>{if(md===e.pointerId){md=null;pkScroll(pkStart,true)}}))}
 $('pkL').onclick=()=>pkScroll(pkStart-7,true);$('pkR').onclick=()=>pkScroll(pkStart+7,true);
 $('pkSus').onclick=()=>{pkSusOn=!pkSusOn;$('pkSus').classList.toggle('on',pkSusOn);if(!pkSusOn)pkHeld.splice(0).forEach(v=>rel(v))};
-$('pkPlay').onclick=()=>{unlock();playing?stop():start()};$('pkRec').onclick=()=>$('bRec').click();
+$('pkPlay').onclick=()=>{unlock();toggleTransport()};$('pkRec').onclick=()=>$('bRec').click();
 $('pkX').onclick=()=>{keys=false;ui()};
 addEventListener('resize',()=>{pkSync();if(document.body.classList.contains('pkon'))pkLayout()});
 try{matchMedia('(orientation: landscape)').addEventListener('change',()=>setTimeout(()=>{pkSync();if(document.body.classList.contains('pkon'))pkLayout()},50))}catch(_){}
@@ -5875,7 +6014,7 @@ async function brPreview(it,match=false){
   if(token!==brToken)return;
   brShow();if(!brRemote.has(it.k))brRemember(it.k);
   const s=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime;s.buffer=b;g.gain.value=0;g.gain.linearRampToValueAtTime(.76,t+.004);s.connect(g);g.connect(master);
-  const v=brPrev={s,g};s.onended=()=>{s.disconnect();g.disconnect();if(v===brPrev)brPrev=null};s.start();
+  enableOutput();const v=brPrev={s,g};s.onended=()=>{s.disconnect();g.disconnect();if(v===brPrev)brPrev=null};s.start();
   brTell((match?'Matched · ':'Original · ')+it.n)
  }catch(e){if(token===brToken)brTell('Preview failed · '+e.message)}
 }
@@ -6402,6 +6541,8 @@ $('slUn').onclick=async()=>{
 })();
 /* ---------- frame loop ---------- */
 function frame(){
+ requestAnimationFrame(frame);if(document.hidden)return;
+ transportLabels();
  if(playing&&document.body.classList.contains('pkon'))pkInfo();
  if(!$('sq').hidden)sqFrame();
  if(rec&&recFrom&&ctx.currentTime>=recFrom){recFrom=0;$('bRec').classList.remove('wait');modeMsg()}
@@ -6411,14 +6552,13 @@ function frame(){
   if($('lPos').textContent!==pos)$('lPos').textContent=pos;
   drawTL();
  }
- if(ein||!$('ed').hidden){const on=playPos()!=null;if(on||phWas)drawW();phWas=on;if(!on)prevOn=false}
+ if(!scrOn&&(ein||!$('ed').hidden)){const on=playPos()!=null;if(on||phWas)drawW();phWas=on;if(!on)prevOn=false}
  if(ein){
   const prev=prevOn?'STOP':'PLAY',mic=mrec?'STOP':'RECORD';
   if($('iPrev').textContent!==prev)$('iPrev').textContent=prev;
   if($('iMic').textContent!==mic)$('iMic').textContent=mic;
  }
  {const t=prevOn?'STOP':'PREVIEW';if($('prev').textContent!==t)$('prev').textContent=t}
- requestAnimationFrame(frame);
 }
 
 /* ---------- boot ---------- */
