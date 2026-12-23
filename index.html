@@ -744,7 +744,7 @@ html.dk #sq.wide:not([hidden]){--case:#14161a;--panel:#22262d;--btn:#30353d;--ed
 #sq.wide #sqNav #sqBank option{color:#fff;background:#2b3138}
 #mxQuick{display:none}
 body.mix #app .tp > button:not(.r2){display:none}
-body.mix #mxQuick{grid-column:1/-1;display:grid;grid-template-columns:1.65fr repeat(4,1fr);gap:6px}
+body.mix #mxQuick{grid-column:1/-1;display:grid;grid-template-columns:1.3fr repeat(5,minmax(0,1fr));gap:4px}
 #app #mxQuick .tb{padding:0 2px;font-size:clamp(10px,2.7vw,12px)}
 #app #mxQuick #mxFx{background:var(--gc,#d9352b);color:#fff;background:color-mix(in srgb,var(--gc,#d9352b) 60%,white);color:#17181b;text-shadow:none}
 #mx:not([hidden]){position:fixed;inset:0;z-index:8;overflow:auto;padding:max(9px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;background:#090b0edb;color-scheme:dark}
@@ -1568,6 +1568,20 @@ html.dk #grps .sel .pageStack{color:#101112}
 #ssList label{display:flex;align-items:center;min-height:42px;gap:9px;padding:5px 7px;background:#8882;border-radius:5px}
 #ssList input{width:20px;height:20px;accent-color:#cf3a2f}
 #ssUse{width:100%}
+#ssList .ssRow{display:grid;grid-template-columns:32px minmax(0,1fr) 60px;align-items:center;min-height:45px;gap:3px;padding:2px 5px;background:#8882;border-radius:5px}
+#ssList .ssRow label{min-height:42px;padding:0;margin:0;justify-content:center;background:none}
+#ssList .ssRow input{margin:0}
+#ssList .ssPreview{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:42px;cursor:pointer;text-align:left;background:transparent;color:inherit;border:0;padding:4px 7px;border-radius:4px;font:inherit}
+#ssList .ssPreview span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ssList .ssPreview i{flex:none;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:9px solid currentColor}
+#ssList .ssPreview.listening{color:#fff;background:#a24930}
+#ssList .ssPreview.listening i{width:10px;height:10px;background:currentColor;border:0}
+#ssList .ssMute{height:36px;min-width:0;border:1px solid #8888;border-radius:5px;background:#8882;color:inherit;font:700 10px/1 system-ui;padding:0 3px;cursor:pointer}
+#ssList .ssMute.on{color:#fff;background:#a24930;border-color:#a24930}
+#ssList .ssRow:has(input:checked){box-shadow:inset 2px 0 #d88739}
+#ssUse:disabled{opacity:.5}
+#app #mxPadMute,#app #mxQuickMute{font-size:clamp(9px,2.25vw,11px);white-space:normal;line-height:1.05}
+
 #sSoundQuick{min-width:0;max-width:75%;flex:1;overflow:hidden;background:transparent;color:inherit;border:1px solid currentColor;border-radius:3px;font:inherit}
 #sSoundQuick[hidden],#iT[hidden]{display:none!important}
 @media(orientation:landscape){body.scr #app #deckOptions:not([hidden]){grid-template-rows:none;grid-auto-rows:minmax(36px,auto)}}
@@ -1693,7 +1707,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
   <div class="r eo"><span id="iMsg">TAP PAD = EDIT IT</span></div>
  </div>
  <div class="tp">
-  <div id="mxQuick"><button id="mxFx" class="tb nl" aria-label="Group EQ, pan and compressor">EQ / COMP</button><button id="mxQuickMute" class="tb nl">MUTE</button><button id="mxQuickSolo" class="tb nl" title="Solo for monitoring only">SOLO</button><button id="mxQuickPlay" class="tb nl">PLAY</button><button id="mxQuickDone" class="tb light nl">DONE</button></div>
+  <div id="mxQuick"><button id="mxFx" class="tb nl" aria-label="Group EQ, pan and compressor">EQ / COMP</button><button id="mxQuickMute" class="tb nl">GRP MUTE</button><button id="mxPadMute" class="tb nl" aria-pressed="false">PAD MUTE</button><button id="mxQuickSolo" class="tb nl" title="Solo for monitoring only">SOLO</button><button id="mxQuickPlay" class="tb nl">PLAY</button><button id="mxQuickDone" class="tb light nl">DONE</button></div>
   <button class="tb rec" id="bRec" aria-label="Record beat">REC BEAT</button>
   <button class="tb" id="bPlay">PLAY</button>
   <button class="tb" id="bClick">METRO</button>
@@ -1813,7 +1827,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
   <div id="mxAuditionRow"><button id="mxAudition" class="pad" aria-label="Audition selected pad"><span class="pn">AUDITION</span><span class="led"></span><span class="nm"></span></button></div><footer><button id="mxMute">MUTE</button><button id="mxSolo">SOLO</button><button id="mxBy">BYPASS FX</button><button id="mxReset">RESET FX</button></footer>
  </div>
 </section>
-<dialog id="scratchSounds" aria-label="Select scratch sounds"><header><strong>SCRATCH SOUNDS</strong><button class="tb light" id="ssCancel">BACK</button></header><div id="ssList"></div><button class="tb light" id="ssUse">USE SOUNDS</button></dialog>
+<dialog id="scratchSounds" aria-label="Select scratch sounds"><header><strong id="ssTitle">SCRATCH SOUNDS</strong><button class="tb light" id="ssCancel">BACK</button></header><div id="ssList"></div><button class="tb light" id="ssUse">USE SOUNDS</button></dialog>
 <dialog id="beatMap" aria-label="Beat map">
  <div id="mapTop"><button class="tb nl" id="mapFit">FIT</button><input id="mapZoom" type="range" min="1" max="8" step=".01" aria-label="Zoom"><button class="tb light nl" id="mapClose">DONE</button></div>
  <canvas id="mapCanvas"></canvas><small>Drag to move · Pinch to zoom · Tap a bar to edit</small>
@@ -2459,7 +2473,7 @@ function play(i,when,gate,vel,semi){
  const s=ctx.createBufferSource();s.buffer=p.proc;s.playbackRate.value=Math.pow(2,(p.tune+(semi||0))/12);
  const g=ctx.createGain(),level=p.vol*(vel==null?1:vel);g.gain.value=level;
  s.connect(g);g.connect(gNode(ownerOf(i)));
- const v={s,g,t:w,rate:s.playbackRate.value,level,end:w+p.proc.duration/s.playbackRate.value,done:false,hold:p.mode==='hold'};
+ const v={s,g,t:w,pad:i,rate:s.playbackRate.value,level,end:w+p.proc.duration/s.playbackRate.value,done:false,hold:p.mode==='hold'};
  if(kk)kv[kk]=v;else voices[i]=v;
  sounding.add(v);s.onended=()=>{sounding.delete(v);v.done=true;try{s.disconnect();g.disconnect()}catch(_){}
   if(kk){if(kv[kk]===v)delete kv[kk]}else if(voices[i]===v)voices[i]=null;
@@ -2509,7 +2523,7 @@ function stop(){
   sounding.delete(v);
  }
  prevOn=false;
- for(const fn of [stopKitPreview,brPrevStop,endCutSound,haltDeck,pkAllOff])try{fn()}catch(_){}
+ for(const fn of [stopKitPreview,brPrevStop,stopScratchPreview,endCutSound,haltDeck,pkAllOff])try{fn()}catch(_){}
  seq.events.forEach(e=>delete e.skip);transportLast=null;
  try{ui()}finally{try{transportLabels()}catch(_){}saveSeq()}
 }
@@ -2632,7 +2646,28 @@ function hit(i){
 
 /* ---------- main UI ---------- */
 const padEls=[];let dg=null,sel=0,quick=null,bootReady=false;
-function selPad(i){if(ein&&i!==cur){loadEd(i);drawW()}sel=i;padEls.forEach((b,j)=>b.classList.toggle('selp',G(j)===i))}
+function selPad(i){if(ein&&i!==cur){loadEd(i);drawW()}sel=i;padEls.forEach((b,j)=>b.classList.toggle('selp',G(j)===i));if(mixOn)syncPadMuteUI()}
+function paintPadMute(b,i,compact=true){
+ const p=pads[i],muted=!!p?.mute;b.disabled=!p;b.setAttribute('aria-pressed',String(muted));b.classList.toggle('on',muted);
+ b.textContent=compact?(muted?'UNMUTE PAD':'PAD MUTE'):(muted?'MUTED':'MUTE');
+ b.setAttribute('aria-label',(muted?'Unmute ':'Mute ')+(p?pname(i)+' '+p.name:'pad')+' in beat')
+}
+function syncPadMuteUI(){
+ paintPadMute($('mxPadMute'),ownerOf(sel)===grp?sel:-1);
+ for(const b of $('ssList').querySelectorAll('[data-mute]'))paintPadMute(b,+b.dataset.mute,false)
+}
+function togglePadMute(i){
+ const p=pads[i];if(!p)return;unlock();p.mute=!p.mute;
+ if(p.mute){const now=ctx.currentTime;
+  // Cancel all copies of this pad, including lookahead and tuned notes.
+  // This never cuts an independent audition or an unrelated pad.
+  for(const v of sounding)if(v.pad===i&&!v.done){
+   v.cancelled=true;
+   if(v.t>now)try{v.s.stop(now)}catch(_){}else fadeVoice(v,now,.012)
+  }
+ }
+ savePad(i);updPads();syncPadMuteUI();if(!$('sq').hidden)renderSq();msg(pname(i)+(p.mute?' MUTED':' UNMUTED'))
+}
 let lastGT={g:-1,t:0};
 const isMuted=g=>!!(seq.mutes&&seq.mutes[g]);
 function toggleMute(g){unlock();if(!Array.isArray(seq.mutes))seq.mutes=Array(NG).fill(false);seq.mutes[g]=!seq.mutes[g];
@@ -2657,7 +2692,7 @@ function setGrp(g){if(g===grp)return;unlock();held.forEach((id,i)=>{if(id!=null)
 function liftPad(){if(!dg)return;dg.lift=true;padEls[dg.i].classList.add('lift');msg('DRAG ONTO A PAD',true)}
 function swap(i,j){
  i=G(i);j=G(j);
- pushPadUndo([i,j]);[pads[i],pads[j]]=[pads[j],pads[i]];[voices[i],voices[j]]=[voices[j],voices[i]];
+ pushPadUndo([i,j]);[pads[i],pads[j]]=[pads[j],pads[i]];[voices[i],voices[j]]=[voices[j],voices[i]];for(const v of sounding){if(v.pad===i)v.pad=j;else if(v.pad===j)v.pad=i}
  seq.events.forEach(e=>{if(e.p===i)e.p=j;else if(e.p===j)e.p=i});
  savePad(i);savePad(j);saveSeq();updPads();if(sel===i)selPad(j);else if(sel===j)selPad(i);drawTL();flash(j);msg('SWAP '+pname(i)+' ↔ '+pname(j));
 }
@@ -2897,6 +2932,7 @@ function gNode(g){
 prepareCompressor(ctx).then(ready=>{compLive=ready;grpG.forEach(bus=>{bus.ready=ready;syncGroup(bus)})});
 function resetBuses(){mixSolo=-1;grpG.forEach(bus=>syncGroup(bus,true))}
 function mixSwitches(){
+ syncPadMuteUI();
  if(!mixOn&&mixSolo!==-1){mixSolo=-1;grpG.forEach(bus=>syncGroup(bus))}
  for(const id of ['mxQuickMute','mxMute','mxQuickSolo','mxSolo']){
   const pressed=id.endsWith('Mute')?isMuted(grp):mixSolo===grp;
@@ -2953,6 +2989,7 @@ $('mxBy').onclick=()=>setFX({bypass:!mixFX(grp).bypass});
 $('mxReset').onclick=()=>setFX(flatMix());
 $('mxQuickPlay').onclick=$('mxPlay').onclick=()=>toggleTransport();
 $('mxQuickMute').onclick=$('mxMute').onclick=()=>{toggleMute(grp);mixSwitches()};
+$('mxPadMute').onclick=()=>{if(ownerOf(sel)===grp)togglePadMute(sel)};
 $('mxQuickSolo').onclick=$('mxSolo').onclick=()=>{
  mixSolo=mixSolo===grp?-1:grp;
  if(mixSolo===grp&&isMuted(grp))toggleMute(grp);
@@ -3437,7 +3474,37 @@ for(const [id,n] of [['pads8',false],['pads16',true]])$(id).onclick=()=>{
  try{(storage36||window.localStorage).setItem('psPadCount',n?'16':'8')}catch(_){}
  saveSeq();ui();updatePrefs()
 };
-let directDeck=false,scrSelection=[],scrChoosing=false;
+let directDeck=false,scrSelection=[],scrChoosing=false,scratchPreview=null;
+function scratchPreviewUI(btn,on){
+ if(!btn)return;btn.classList.toggle('listening',on);btn.setAttribute('aria-pressed',String(on));
+ btn.setAttribute('aria-label',(on?'Stop preview ':'Preview ')+btn.dataset.name)
+}
+function stopScratchPreview(){
+ const v=scratchPreview;scratchPreview=null;if(!v)return;
+ scratchPreviewUI(v.btn,false);fadeVoice(v,ctx.currentTime,.009)
+}
+function auditionScratchSound(i,btn){
+ const p=pads[i];if(!p?.proc||!$('scratchSounds').open)return;
+ const same=scratchPreview?.i===i;stopScratchPreview();if(same)return;
+ unlock();enableOutput();
+ const s=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime,level=p.vol??.85;
+ s.buffer=p.proc;s.playbackRate.value=Math.pow(2,(p.tune||0)/12);g.gain.value=level;
+ // Use an independent preview voice, so browsing never retriggers or cuts
+ // the sequencer's pad voice. Audition remains available on muted tracks.
+ s.connect(g);g.connect(master);
+ const v={i,btn,s,g,t,level,end:t+p.proc.duration/s.playbackRate.value,done:false};
+ scratchPreview=v;sounding.add(v);scratchPreviewUI(btn,true);
+ s.onended=()=>{v.done=true;sounding.delete(v);try{s.disconnect();g.disconnect()}catch(_){}
+  if(scratchPreview===v){scratchPreview=null;scratchPreviewUI(btn,false)}
+ };
+ try{s.start(t)}catch(_){v.done=true;sounding.delete(v);scratchPreview=null;scratchPreviewUI(btn,false);s.disconnect();g.disconnect()}
+}
+function updateScratchChoose(){
+ $('ssUse').disabled=!$('ssList').querySelector('input:checked')
+}
+$('scratchSounds').addEventListener('close',stopScratchPreview);
+$('ssList').addEventListener('change',updateScratchChoose);
+
 function scratchSoundUI(){
  const list=scrSelection.filter(i=>pads[i]?.proc);if(!list.includes(scrPad)&&pads[scrPad]?.proc)list.unshift(scrPad);
  const pick=$('sSoundQuick');pick.replaceChildren(...list.map(i=>new Option(pname(i)+' '+pads[i].name,i)));pick.value=scrPad;
@@ -3446,20 +3513,27 @@ function scratchSoundUI(){
  $('sSoundList').textContent='SOUNDS'+(list.length>1?' · '+list.length:'')
 }
 function chooseScratchSounds(inDeck){
- scrChoosing=inDeck;const selected=new Set((inDeck?scrSelection:[keys?kSrc:sel]).filter(i=>pads[i]?.proc));
+ if($('scratchSounds').open)return;
+ stopScratchPreview();scrChoosing=inDeck;
+ const bank=inDeck?ownerOf(scrPad):grp;
+ const selected=new Set((inDeck?scrSelection:[keys?kSrc:sel]).filter(i=>ownerOf(i)===bank&&pads[i]?.proc));
  if(inDeck)selected.add(scrPad);
- const list=$('ssList');list.replaceChildren();
- for(let i=0;i<pads.length;i++)if(pads[i]?.proc){
-  const label=document.createElement('label'),box=document.createElement('input'),name=document.createElement('span');box.type='checkbox';box.value=i;box.checked=selected.has(i);
-  name.textContent=pname(i)+' · '+pads[i].name;label.append(box,name);list.append(label)
+ const list=$('ssList');list.replaceChildren();$('ssTitle').textContent='SCRATCH SOUNDS · '+GL[bank];
+ for(const base of pageBases(bank))for(let k=0;k<N;k++){const i=base+k;if(!pads[i]?.proc)continue;
+  const row=document.createElement('div'),label=document.createElement('label'),box=document.createElement('input'),preview=document.createElement('button'),name=document.createElement('span'),mark=document.createElement('i'),mute=document.createElement('button');
+  row.className='ssRow';row.dataset.pad=i;box.type='checkbox';box.value=i;box.checked=selected.has(i);box.setAttribute('aria-label','Select '+pname(i)+' '+pads[i].name);label.append(box);
+  preview.type='button';preview.className='ssPreview';preview.dataset.name=pname(i)+' '+pads[i].name;name.textContent=pname(i)+' · '+pads[i].name;mark.setAttribute('aria-hidden','true');preview.append(name,mark);scratchPreviewUI(preview,false);preview.onclick=()=>auditionScratchSound(i,preview);
+  mute.type='button';mute.className='ssMute';mute.dataset.mute=i;mute.onclick=()=>togglePadMute(i);paintPadMute(mute,i,false);
+  row.append(label,preview,mute);list.append(row)
  }
- $('scratchSounds').showModal()
+ if(!list.children.length){const empty=document.createElement('p');empty.textContent='No sounds in this group.';list.append(empty)}
+ updateScratchChoose();$('scratchSounds').showModal()
 }
-$('ssCancel').onclick=()=>$('scratchSounds').close();
+$('ssCancel').onclick=()=>{stopScratchPreview();$('scratchSounds').close()};
 $('ssUse').onclick=async()=>{
  const chosen=[...$('ssList').querySelectorAll('input:checked')].map(e=>+e.value);
  if(!chosen.length)return;
- $('scratchSounds').close();scrSelection=chosen;
+ stopScratchPreview();$('scratchSounds').close();scrSelection=chosen;
  if(scrChoosing){if(!chosen.includes(scrPad))await switchScratchSound(chosen[0]);else scratchSoundUI()}
  else {directDeck=true;selPad(chosen[0]);openIn(chosen[0]);await scrEnter();if(!scrOn){directDeck=false;closeEd()}}
 };
@@ -4637,11 +4711,10 @@ sqG.addEventListener('click',e=>{
  const mute=e.target.closest('[data-padmute]');
  if(mute){
   const i=+mute.dataset.padmute,p=pads[i];if(!p)return;
-  p.mute=!p.mute;if(p.mute){rel(voices[i]);Object.keys(kv).filter(k=>k.startsWith(i+':')).forEach(k=>rel(kv[k]))}
-  savePad(i);renderSq();updPads();return;
+  togglePadMute(i);return;
  }
  if(nm){unlock();const i=+nm.dataset.i,p=pads[i],now=Date.now();
-  if(!sqWide&&p&&lastNm.i===i&&now-lastNm.t<380){lastNm={i:-1,t:0};p.mute=!p.mute;if(p.mute)rel(voices[i]);savePad(i);renderSq();updPads();msg((p.mute?'MUTED ':'UNMUTED ')+p.name);return}
+  if(!sqWide&&p&&lastNm.i===i&&now-lastNm.t<380){lastNm={i:-1,t:0};togglePadMute(i);return}
   lastNm={i,t:now};play(i);selPad(i);return}
  if(rl){$('sqNote').hidden=true;const i=+rl.dataset.r,p=pads[i];if(!p)return;p.role=ROLES[(ROLES.indexOf(roleOf(i))+1)%ROLES.length];savePad(i);rl.textContent=p.role||'—';msg((p.name||'')+' → '+(p.role||'NO ROLE'))}
 });
