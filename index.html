@@ -225,6 +225,20 @@ body.scr #app>.lcd{flex:0 0 auto;height:30%}
 .brT b{text-align:center;font:24px VT323,monospace;background:var(--lcd);color:var(--li);border-radius:6px;padding:4px 0}
 .brT .tb{height:40px;padding:0 10px;font-size:12px}
 #brL{display:grid;gap:6px}
+#br.managing .brT,#br.managing #brDrop,#br.managing #brShift{display:none!important}
+#br #brManageRow .tb{font-size:12px;min-width:0;flex:1}
+#br #brManageRow[hidden],#brManageRow .tb[hidden]{display:none!important}
+#br .brr.manageRow{grid-template-columns:42px minmax(0,1fr);align-items:center}
+#br .manageRow label{display:grid;place-items:center;height:53px;border:1px solid #8886;border-radius:6px;background:#8882}
+#br .manageRow input{width:21px;height:21px;accent-color:#ad342a}
+#br .manageRow.chosen label{box-shadow:inset 0 0 0 2px #d88739}
+#brRemoveConfirm{max-width:420px}
+#brRemoveConfirm h3{font-size:18px;margin:0 0 12px}
+#brRemoveConfirm #brRemoveName{font-weight:700;overflow-wrap:anywhere;margin:0 0 10px}
+#brRemoveConfirm p.hint{margin:0 0 16px;line-height:1.45}
+#brRemoveConfirm .libRow{display:flex;gap:10px}
+#brRemoveConfirm .tb{flex:1;height:44px}
+
 .rnE{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center}
 .rnE input{height:46px;border-radius:8px;border:2px solid #e8a23a;background:#fffdf7;padding:0 12px;font:600 17px "Archivo Narrow",sans-serif;width:100%;min-width:0;box-sizing:border-box;color:#24231f}
 .rnE .tb{height:46px;padding:0 14px;font-size:13px}
@@ -1943,6 +1957,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 <input id="brMin" type="number" step=".1" min="0" placeholder="Min seconds" aria-label="Minimum seconds"><input id="brMax" type="number" step=".1" min="0" placeholder="Max seconds" aria-label="Maximum seconds">
 </div><p class="hint"><button class="tb nl" id="brScaleLock" style="height:40px">USE PROJECT SCALE IN KEYS</button> Filters search across packs. Estimates use up to 24 s. Tempo may be half or double. Choose a project key for compatible sounds.</p></details>
 <div id="brPk"></div><div id="brF"></div>
+<div class="libRow" id="brManageRow" hidden><button class="tb nl" id="brSelectSounds" aria-pressed="false">SELECT SOUNDS</button><button class="tb nl" id="brDel">DELETE PACK</button><button class="tb nl" id="brDelSounds" hidden disabled>DELETE SELECTED</button></div>
 <div id="brPanel" hidden><div class="libLine"><b id="brName"></b><button id="brStop" class="tb nl">STOP</button></div><canvas id="brWave" height="60" width="800"></canvas>
 <div class="libRow"><button class="tb nl" id="brSimilar">SIMILAR</button><button class="tb nl" id="brCollect">COLLECT</button><button class="tb nl" id="brCompare">ORIGINAL</button></div>
 <div class="libRow" id="brShift" hidden><button class="tb nl" id="brListenKey">MATCH KEY</button><button class="tb light nl" id="brUseKey">LOAD MATCH</button></div>
@@ -1951,8 +1966,12 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 <details id="brDrop"><summary>Drop onto a pad</summary><div id="brPads"></div></details>
 <div class="libLine"><button class="tb nl" id="brBack">PREV</button><span id="brCount"></span><button class="tb nl" id="brNext">NEXT</button></div>
 <div id="brL"></div>
-<details><summary>Manage pack &amp; folders</summary><div id="brAct"><button class="tb nl" id="brRn">RENAME PACK</button><button class="tb nl" id="brKit">SAVE GROUP <span id="brKG">A</span> AS KIT</button></div><div class="libRow"><button class="tb nl" id="brStarFolder">FAVOURITE FOLDER</button><button class="tb nl" id="brDel">DELETE PACK</button></div>
+<details><summary>Manage pack &amp; folders</summary><div id="brAct"><button class="tb nl" id="brRn">RENAME PACK</button><button class="tb nl" id="brKit">SAVE GROUP <span id="brKG">A</span> AS KIT</button></div><div class="libRow"><button class="tb nl" id="brStarFolder">FAVOURITE FOLDER</button></div>
 <div class="libRow"><label class="tb nl lbl" id="brCoverLabel">CHANGE COVER<input type="file" id="brCover" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label><button class="tb nl" id="brCoverReset">DEFAULT COVER</button></div><p class="hint">Import a folder when Files supports it, or choose a ZIP. For a shared Mac or PC folder, connect to the server in Files first. Use AUDITION to select sounds and load only your picks. Keep the app open during import. Max 96 MB per file, 5 minutes per pad.</p></details>
+<dialog class="psSheet" id="brRemoveConfirm" aria-labelledby="brRemoveTitle">
+<h3 id="brRemoveTitle">Delete from library?</h3><p id="brRemoveName"></p>
+<p class="hint">Only removes sounds from Pocket Sampler’s library. Pads, saved projects, and original files in Files are not deleted.</p>
+<div class="libRow"><button class="tb light nl" id="brRemoveCancel">CANCEL</button><button class="tb nl rec" id="brRemoveYes">DELETE</button></div></dialog>
 <dialog class="psSheet" id="brCollections"><h3>Collections</h3><div id="brChoices"></div><div class="libLine"><input id="brNewList" placeholder="New collection" maxlength="38"><button class="tb nl" id="brAddList">ADD</button></div><button id="brDone" class="tb light nl">DONE</button></dialog>
 
  </div>
@@ -5896,6 +5915,8 @@ const delA=k=>new Promise(r=>{if(!idb)return r();try{const t=idb.transaction('kv
 let brPacks=[],brCur=null,brFold='',brTgt=0,brPrev=null,brAllArm=0;
 // Pack catalogue keeps names and paths separate from shared audio blobs.
 let brReady,brPage=0,brBusy=false,brCancel=false,brSelected,brMatch,brToken=0,brScope='pack',brPrefs={stars:[],recent:[],folders:[],lists:[]};
+let brLiveKeys=new Set();
+const refreshBrKeys=()=>{brLiveKeys=new Set(brPacks.filter(p=>!p.temp).flatMap(p=>p.items.map(i=>i.k)))};
 const brStats=new Map(),brPending=new Map(),brWait=ms=>new Promise(r=>setTimeout(r,ms));
 const brTell=t=>$('brMsg').textContent=t;
 let brWorker,brJob=0;
@@ -5912,7 +5933,7 @@ function brRequest(job,data,transfer=[]){
 function brPack(){return brPacks.find(p=>p.id===brCur)||brPacks[0]}
 function brLoadIdx(){
  return brReady??=(async()=>{
-  brPacks=await get('packs2')||[];Object.assign(brPrefs,await get('libPrefs'));
+  brPacks=await get('packs2')||[];refreshBrKeys();Object.assign(brPrefs,await get('libPrefs'));
   const entries=(await Promise.all(Array.from({length:64},(_,i)=>get('libIndex36:'+i)))).flat().filter(Boolean);
   for(const [k,v] of entries)brStats.set(k,v);
   brScan()
@@ -5924,7 +5945,7 @@ function brToggle(a,k){const j=a.indexOf(k);if(j<0)a.push(k);else a.splice(j,1);
 function brCommit(packs,remove=[]){
  return new Promise((resolve,reject)=>{
   const tx=idb.transaction('kv','readwrite'),store=tx.objectStore('kv');
-  tx.oncomplete=()=>{brPacks=packs;resolve()};tx.onabort=()=>reject(Error('Storage full'));
+  tx.oncomplete=()=>{brPacks=packs;refreshBrKeys();resolve()};tx.onabort=()=>reject(Error('Storage full'));
   store.put(packs.filter(p=>!p.temp),'packs2');for(const k of remove)store.delete(k)
  })
 }
@@ -5950,7 +5971,7 @@ async function packCover(file,entry){
 }
 async function brImport(files){
  if(!files.length||brBusy)return;
- if(!idb)return brTell('Storage unavailable.');
+ brEndManage();if(!idb)return brTell('Storage unavailable.');
  brBusy=true;brCancel=false;$('brCancel').hidden=false;
  let count=0,shared=0,skips=0,lastError='',added=[];
  try{
@@ -6047,14 +6068,14 @@ async function brScan(){
   for(let j=0;j<queue.length;j++){
    while(playing||rec||scrOn||brBusy||held.some(v=>v!=null)||document.hidden||mrec?.state==='recording')await brWait(800);
    const k=queue[j];
-   if(brStats.has(k))continue;
+   if(!brLiveKeys.has(k)||brStats.has(k))continue;
    $('brIndex').textContent='Indexing '+(j+1)+' / '+queue.length;
    try{
     const bytes=await brBuf(k);if(bytes.byteLength>24*1024*1024)continue;
     const b=await ctx.decodeAudioData(bytes);
-    const stats=await brAnalyse(b);brPutStat(k,stats);
+    const stats=await brAnalyse(b);if(!brLiveKeys.has(k))continue;brPutStat(k,stats);
     if(brSelected?.k===k)brShow();
-   }catch(_){brPutStat(k,{error:true})}
+   }catch(_){if(brLiveKeys.has(k))brPutStat(k,{error:true})}
    if(j%1500===1499)brSaveIndex();
    await brWait(20)
   }
@@ -6130,7 +6151,8 @@ function brList(){
 }
 
 
-let brSimilar=false,brRemote=new Map(),brDrag=null,brResults=[],brTextTimer,brDeleteId=null;
+let brSimilar=false,brRemote=new Map(),brDrag=null,brResults=[],brTextTimer;
+let brManaging=false,brRemovePlan=null;const brDeleteSelection=new Set();
 const brOptions=(id,list,v='')=>{const e=$(id);e.replaceChildren(...list.map(([key,name])=>new Option(name,key)));e.value=String(v);if(e.selectedIndex<0)e.selectedIndex=0};
 const brKeys=Array.from({length:36},(_,i)=>[i,brName(i)]);
 brOptions('brKey',[['','Any key'],['fit','Compatible'],...brKeys]);
@@ -6143,6 +6165,16 @@ function brReset(){
 function brButton(label,fn,cls=''){
  const b=document.createElement('button');b.className='tb nl '+cls;b.textContent=label;b.onclick=fn;return b
 }
+function brManageUI(){
+ const n=brDeleteSelection.size;$('br').classList.toggle('managing',brManaging);
+ $('brSelectSounds').textContent=brManaging?'CANCEL SELECTION':'SELECT SOUNDS';$('brSelectSounds').setAttribute('aria-pressed',String(brManaging));
+ $('brDel').hidden=brManaging;$('brDelSounds').hidden=!brManaging;$('brDelSounds').disabled=!n||brBusy||brLoading;
+ $('brDelSounds').textContent='DELETE SELECTED'+(n?' ('+n+')':'');
+ $('brManageRow').hidden=!brPacks.some(p=>!p.temp);
+ $('brSelectSounds').disabled=brBusy||brLoading
+}
+function brEndManage(){brManaging=false;brDeleteSelection.clear()}
+$('brSelectSounds').onclick=()=>{if(brBusy||brLoading)return;brPrevStop();if(brManaging)brEndManage();else brManaging=true;brRender()};
 function brRender(){
  brAllArm=0;const p=brPack();brCur=p?.id||null;
  const fav=brPrefs.folders.flatMap(key=>{const [id,path]=JSON.parse(key),pk=brPacks.find(x=>x.id===id);return pk?[[key,'★ '+pk.name+'/'+path]]:[]});
@@ -6168,7 +6200,7 @@ function brRender(){
  for(const id of ['brRn','brStarFolder','brDel','brCover','brCoverReset'])if($(id))$(id).disabled=!p||brBusy||global||!!p.temp;
  if($('brKG'))$('brKG').textContent=GL[ownerOf(brTgt)];
  $('brT').textContent=pname(brTgt);
- const list=brResults=brList(),size=48;
+ const list=brResults=brList(),size=48;brManageUI();
  brPage=Math.max(0,Math.min(brPage,Math.ceil(list.length/size)-1));
  const start=brPage*size,box=$('brL');box.replaceChildren();
  $('brCount').textContent=list.length?(start+1)+'–'+Math.min(start+size,list.length)+' / '+list.length:!p?'No packs':$('brF').children.length?'Choose a folder':'No matches';
@@ -6180,6 +6212,14 @@ function brRender(){
   n.textContent=(brFits(key)?'✓ ':'')+it.n;
   info.textContent=[stat.error?'Check format':category,bpm?bpm+' BPM':'',brName(key)==='—'?'':brName(key),stat.duration?stat.duration.toFixed(2)+'s':'',global?pack.name+'/'+it.f:''].filter(Boolean).join(' · ')||pack.name;
   a.append(n,info);a.title=[pack.name,it.f,it.file||it.n].filter(Boolean).join('/');
+  if(brManaging){
+   r.classList.add('manageRow');r.classList.toggle('chosen',brDeleteSelection.has(it));
+   const label=document.createElement('label'),boxSelect=document.createElement('input');
+   boxSelect.type='checkbox';boxSelect.checked=brDeleteSelection.has(it);boxSelect.disabled=!!pack.temp||brBusy;
+   boxSelect.setAttribute('aria-label','Select '+it.n+' from '+pack.name+' for deletion');
+   boxSelect.onchange=()=>{if(boxSelect.checked)brDeleteSelection.add(it);else brDeleteSelection.delete(it);r.classList.toggle('chosen',boxSelect.checked);brManageUI()};
+   label.append(boxSelect);r.append(label,a);box.append(r);return
+  }
   const star=brButton(brPrefs.stars.includes(it.k)?'★':'☆',()=>{brToggle(brPrefs.stars,it.k);brRender()},'star');star.disabled=!!pack.temp;star.setAttribute('aria-label','Favourite '+it.n);
   const edit=brButton('✎',()=>rnEdit(r,it.n,async v=>{it.n=v;await brPersist();brRender()},()=>brRender()),'brn');edit.disabled=!!pack.temp||brBusy;edit.setAttribute('aria-label','Rename '+it.n);
   const load=brButton('→ '+pname(brTgt),()=>brPlace(it,brTgt),'light brl');r.append(a,star,edit,load);box.appendChild(r);
@@ -6267,7 +6307,7 @@ $('brListenKey').onclick=()=>brPreview(brSelected,true);
 $('brUseKey').onclick=()=>brPlace(brSelected,brTgt,true);
 let brLoading=false;
 async function brPlace(it,i,match=false){
- if(brLoading)return;brLoading=true;brPrevStop();
+ if(brLoading||brBusy||brManaging)return;brLoading=true;brPrevStop();
  try{
   const targetKey=seq.projectKey,shift=match?brDelta(brInfo(it).key):0,before=pads[i],valid=()=>(!match||targetKey===seq.projectKey)&&!$('br').hidden&&pads[i]===before&&ownerOf(i)===grp;
   const name=it.n.replace(/\.[^.]+$/,'').slice(0,32);
@@ -6287,29 +6327,65 @@ async function brPlace(it,i,match=false){
   savePad(i);if($('br').hidden||ownerOf(i)!==grp)return;updPads();flash(i);selPad(i);brTgt=(i>>4)*16+(i+1)%16;
   clearTimeout(padT[i]);const stored=await putA('pad'+i,padSer(p));
   if($('br').hidden||ownerOf(i)!==grp)return;brTell((stored?'':'Session only · pad save failed · ')+it.n+' → '+pname(i)+(match?' · SAMPLE → PITCH → ORIGINAL to revert':''));brRender()
- }catch(e){brTell('Load failed · '+e.message)}finally{brLoading=false}
+ }catch(e){brTell('Load failed · '+e.message)}finally{brLoading=false;if(!$('br').hidden)brManageUI()}
 }
 function openBrowser(){
  $('kt').hidden=true;$('br').hidden=false;brTgt=sel;brLoadIdx().then(brRender)
 }
 $('ktMy').onclick=openBrowser;
-$('brX').onclick=()=>{brPrevStop();$('br').hidden=true;brMatch=null;updPads()};
+$('brX').onclick=()=>{brPrevStop();brEndManage();$('br').hidden=true;brMatch=null;updPads()};
 $('brAll').onclick=async()=>{
- const list=brResults.slice(48*brPage,48*brPage+16);if(!list.length||brLoading)return;
+ const list=brResults.slice(48*brPage,48*brPage+16);if(!list.length||brLoading||brManaging||brBusy)return;
  if(Date.now()-brAllArm>2500){brAllArm=Date.now();brTell('Tap FILL again to replace the first '+list.length+' pads in '+GL[grp]);return}
  brAllArm=0;const base=G(0);
  for(let j=0;j<list.length&&!$('br').hidden&&G(0)===base;j++)await brPlace(list[j].it,base+j)
 };
-$('brDel').onclick=async()=>{
- const p=brPack();if(!p||p.temp||brBusy||brLoading)return;
- if(brDeleteId!==p.id){brDeleteId=p.id;brTell('Tap DELETE PACK again to remove '+p.name);setTimeout(()=>brDeleteId=null,2500);return}
- brDeleteId=null;brPrevStop();const keep=brPacks.filter(x=>x!==p),refs=new Set(keep.flatMap(x=>x.items.map(i=>i.k)));
- const remove=p.items.filter(i=>!refs.has(i.k)).map(i=>i.k);
- try{await brCommit(keep,remove);for(const k of remove){brStats.delete(k);brDirty.add(brBucket(k))}brSaveIndex();brSelected=null;brReset();brRender();brTell('Removed '+p.name+' · saved pads remain')}catch(e){brTell(e.message)}
+function brAskRemove(pack=null){
+ if(brBusy||brLoading||!idb||$('brRemoveConfirm').open)return;
+ const items=new Set(pack?pack.items:brDeleteSelection);
+ const targets=brPacks.filter(p=>!p.temp&&(pack?p===pack:p.items.some(i=>items.has(i))));
+ if(!targets.length)return;
+ const selected=targets.flatMap(p=>p.items.filter(i=>items.has(i)));
+ if(!pack&&!selected.length)return;
+ brRemovePlan={pack,items,selected,targets};
+ $('brRemoveTitle').textContent=pack?'Delete sample pack?':selected.length===1?'Delete sound?':'Delete selected sounds?';
+ $('brRemoveName').textContent=pack?pack.name+' · '+selected.length+' sounds':selected.length===1?selected[0].n+' · '+targets[0].name:selected.length+' sounds from '+targets.length+(targets.length===1?' pack':' packs');
+ $('brRemoveConfirm').showModal()
+}
+$('brRemoveCancel').onclick=()=>$('brRemoveConfirm').close();
+$('brRemoveConfirm').addEventListener('close',()=>{brRemovePlan=null});
+$('brDel').onclick=()=>{const p=brPack();if(p&&!p.temp)brAskRemove(p)};
+$('brDelSounds').onclick=()=>brAskRemove();
+$('brRemoveYes').onclick=async()=>{
+ const plan=brRemovePlan;if(!plan||brBusy||brLoading)return;
+ $('brRemoveConfirm').close();brPrevStop();brBusy=true;brRender();
+ try{
+  const active=brCur;
+  const keep=brPacks.flatMap(p=>p===plan.pack?[]:p.temp||!plan.targets.includes(p)?[p]:[{...p,items:p.items.filter(i=>!plan.items.has(i))}]);
+  const refs=new Set(keep.filter(p=>!p.temp).flatMap(p=>p.items.map(i=>i.k)));
+  const remove=[...new Set(plan.selected.map(i=>i.k).filter(k=>!refs.has(k)))],dead=new Set(remove);
+  // Catalogue and orphaned audio buffers are committed atomically.
+  await brCommit(keep,remove);
+  for(const k of remove){brStats.delete(k);brDirty.add(brBucket(k))}
+  brSaveIndex();
+  if(remove.length){
+   for(const k of ['stars','recent'])brPrefs[k]=brPrefs[k].filter(x=>!dead.has(x));
+   for(const l of brPrefs.lists)l.keys=l.keys.filter(x=>!dead.has(x))
+  }
+  if(plan.pack)brPrefs.folders=brPrefs.folders.filter(key=>{try{return JSON.parse(key)[0]!==plan.pack.id}catch(_){return false}});
+  brPrefsSave();
+  if(plan.items.has(brSelected)){brSelected=null;brMatch=null}
+  if(plan.items.has(brSimilar)){brSimilar=false}
+  if(plan.items.has(brDrag))brDrag=null;
+  if(plan.pack&&active===plan.pack.id){brCur=null;brReset()}
+  else{const p=brPack();while(brFold&&p&&!p.items.some(i=>i.f===brFold||i.f?.startsWith(brFold+'/')))brFold=brFold.split('/').slice(0,-1).join('/')}
+  brEndManage();brTell(plan.pack?'Removed '+plan.pack.name+' · saved pads remain':'Deleted '+plan.selected.length+(plan.selected.length===1?' sound':' sounds')+' · saved pads remain')
+ }catch(e){brTell('Could not delete · '+e.message)}
+ finally{brBusy=false;brRender()}
 };
 $('brRemote').onchange=async e=>{
  if(brBusy||!e.target.files.length)return;
- await brLoadIdx();brPrevStop();brSelected=null;brMatch=null;for(const k of brRemote.keys())brStats.delete(k);brRemote.clear();brPacks=brPacks.filter(p=>!p.temp);
+ await brLoadIdx();brEndManage();brPrevStop();brSelected=null;brMatch=null;for(const k of brRemote.keys())brStats.delete(k);brRemote.clear();brPacks=brPacks.filter(p=>!p.temp);
  const files=Array.from(e.target.files);e.target.value='';const session=[];brBusy=true;
  try{
   const loose=[];
