@@ -1663,6 +1663,21 @@ html.dk #grps .sel .pageStack{color:#101112}
 .sbNoteHead{font:700 10px system-ui,sans-serif;opacity:.8}
 #sqSmartBass{width:100%;height:36px;min-height:34px;letter-spacing:.04em}
 @media (orientation:landscape) and (max-height:500px){#smartBass{max-height:calc(100dvh - 12px);width:min(92vw,680px);padding:8px;gap:5px}}
+#smartBass{width:min(94vw,560px)}
+#smartBass #sbSound{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+#smartBass #sbSound select{height:44px;font-size:15px}
+#smartBass #sbHear{height:44px;padding:0 12px}
+#smartBass #sbStatus{font-size:13px;line-height:1.4;padding:10px;background:#87878718;border:1px solid #8884;border-radius:6px;opacity:1}
+#smartBass .sbStyles .tb{height:48px;font-size:13px}
+#smartBass #sbHint{font-size:12px;opacity:.82}
+#smartBass #sbRegen{height:40px}
+#smartBass details{border:1px solid #8885;border-radius:6px;padding:8px}
+#smartBass details[open]>:not(summary){margin-top:8px}
+#smartBass summary{font-weight:700;font-size:14px;cursor:pointer;padding:4px}
+#sbCount{float:right;padding-top:3px;font-weight:500;opacity:.7}
+#smartBass footer .tb{height:48px;font-size:13px}
+#smartBass #sbExisting{width:100%}
+#smartBass .sbEditor{justify-content:space-between}
 
 </style>
 <style>html,body{margin:0}</style>
@@ -1913,18 +1928,24 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 <dialog id="smartBass" aria-label="Smart Bassline">
  <header><strong>SMART BASSLINE</strong><button class="tb nl" id="sbTransport">PLAY</button><button class="tb light nl" id="sbClose">DONE</button></header>
  <div id="sbBody">
- <div class="sbPair"><label>MELODY<select id="sbMelody"></select></label><label>BASS SOUND<select id="sbBass"></select></label></div>
- <div class="sbPair"><label>KEY<select id="sbKey"></select></label><label>SAMPLE NOTE<select id="sbSource"></select></label></div>
- <div id="sbStatus" role="status"></div>
- <div class="sbStyles" role="group" aria-label="Bassline style"><button class="tb nl sel" data-sb="0">SIMPLE</button><button class="tb nl" data-sb="1">GROOVY</button><button class="tb nl" data-sb="2">MELODIC</button></div>
- <div class="sbControls"><label>Complexity <output id="sbComplexOut">3</output><input id="sbComplex" type="range" min="1" max="5" value="3"></label><label>Octave<select id="sbOct"><option value="-1">−1</option><option value="0" selected>0</option><option value="1">+1</option></select></label><label class="sbCheck"><input id="sbLock" type="checkbox" checked> Lock to key</label></div>
- <div class="sbPair"><button class="tb nl" id="sbRegen">REGENERATE</button><button class="tb nl" id="sbExisting">EDIT CURRENT</button></div>
- <div class="sbEditor"><label>BAR<select id="sbBar"></select></label><span id="sbCount"></span><button class="tb nl" id="sbAdd">+ NOTE</button></div>
- <div id="sbGrid" aria-label="Steps in selected bar"></div>
- <div id="sbNotes"></div>
- <div id="sbDetail"></div>
+  <div id="sbSound"><label>BASS SOUND<select id="sbBass"></select></label><button class="tb nl" id="sbHear" aria-label="Listen to selected bass sound">▶ SOUND</button></div>
+  <div id="sbStatus" role="status" aria-live="polite"></div>
+  <div class="sbStyles" role="group" aria-label="Tap a style to hear it with your beat"><button class="tb nl sel" data-sb="0">SIMPLE</button><button class="tb nl" data-sb="1">GROOVY</button><button class="tb nl" data-sb="2">MELODIC</button></div>
+  <div id="sbHint">Tap a style to hear it with your beat.</div>
+  <button class="tb nl" id="sbRegen">TRY ANOTHER</button>
+  <details id="sbAdvanced"><summary>Advanced settings</summary>
+   <div class="sbPair"><label>MELODY<select id="sbMelody"></select></label><label>KEY<select id="sbKey"></select></label></div>
+   <div class="sbPair"><label>SAMPLE NOTE<select id="sbSource"></select></label><label>OCTAVE<select id="sbOct"><option value="-1">−1 · Low</option><option value="0" selected>0 · Normal</option><option value="1">+1 · High</option></select></label></div>
+   <div class="sbPair"><label>Complexity <output id="sbComplexOut">3</output><input id="sbComplex" type="range" min="1" max="5" value="3"></label><label class="sbCheck"><input id="sbLock" type="checkbox" checked> Lock to key</label></div>
+  </details>
+  <details id="sbEdit"><summary>Edit notes <span id="sbCount"></span></summary>
+   <button class="tb nl" id="sbExisting">LOAD CURRENT NOTES</button>
+   <div class="sbEditor"><label>BAR<select id="sbBar"></select></label><button class="tb nl" id="sbAdd">+ NOTE</button></div>
+   <div id="sbGrid" aria-label="Steps in selected bar"></div><div id="sbNotes"></div>
+  </details>
+  <div id="sbDetail"></div>
  </div>
- <footer><button class="tb nl" id="sbPreviewBtn">PREVIEW</button><button class="tb light nl" id="sbApply">APPLY</button></footer>
+ <footer><button class="tb nl" id="sbPreviewBtn">PLAY BASSLINE</button><button class="tb light nl" id="sbApply">APPLY</button></footer>
 </dialog>
 
 <section id="sq" hidden aria-label="Step sequencer">
@@ -7377,7 +7398,7 @@ function sbBassCandidates({harmony,key,sourceMidi,beats,kicks,complexity,octave,
  })
 }
 
-let sbState=null,sbTicket=0,sbWorker=null,sbPending=null;
+let sbState=null,sbTicket=0,sbWorker=null,sbPending=null,sbAudition=null;
 const sbCache=new WeakMap(),sbDialog=$('smartBass');
 function sbOptions(id,pairs,value){const el=$(id);el.replaceChildren(...pairs.map(([v,n])=>new Option(n,v)));if(pairs.some(([v])=>String(v)===String(value)))el.value=value}
 const sbPadName=i=>pname(i)+' · '+pads[i]?.name;
@@ -7407,16 +7428,17 @@ function sbMelodyTracks(){
 }
 function sbRefs(){
  const id=$('sbMelody').value,bass=Number($('sbBass').value),used=sbMelodyTracks().filter(i=>i!==bass);
+ if(id==='drums')return [];
  if(id!=='auto')return used.includes(+id)?[+id]:[];
  return used.filter(i=>!guessRole(pads[i].name)&&!/(?:^|\W)(bass|808|sub|scratch|vinyl|fx|riser)(?:\W|$)/i.test(pads[i].name)).sort((a,b)=>Number(/keys|chord|piano|melody|loop|guitar|synth/i.test(pads[b].name))-Number(/keys|chord|piano|melody|loop|guitar|synth/i.test(pads[a].name))).slice(0,6)
 }
 function sbSyncBass(preferred){
  const ref=$('sbMelody').value;
  const all=pads.map((p,i)=>p?.proc&&String(i)!==ref?[i,sbPadName(i)]:null).filter(Boolean);
- let i=all.some(x=>x[0]===preferred)?preferred:all.find(([n])=>n===sel&&/bass|808|\bsub\b/i.test(pads[n].name))?.[0]??all.find(([n])=>ownerOf(n)===grp&&/bass|808|\bsub\b/i.test(pads[n].name))?.[0]??all.find(([n])=>/bass|808|\bsub\b/i.test(pads[n].name))?.[0]??all.find(([n])=>n===sel)?.[0]??all[0]?.[0];
+ let i=all.some(x=>x[0]===preferred)?preferred:all.find(([n])=>n===sel&&!guessRole(pads[n].name))?.[0]??all.find(([n])=>ownerOf(n)===grp&&/bass|808|\bsub\b/i.test(pads[n].name))?.[0]??all.find(([n])=>/bass|808|\bsub\b/i.test(pads[n].name))?.[0]??all.find(([n])=>n===sel)?.[0]??all[0]?.[0];
  sbOptions('sbBass',all.length?all:[['','No samples loaded']],i)
 }
-function sbKey(){return $('sbKey').value==='auto'?sbState?.keyGuess?.key:Number($('sbKey').value)}
+function sbKey(){return $('sbKey').value==='auto'?sbState?.effectiveKey:Number($('sbKey').value)}
 function sbPitch(){return $('sbSource').value==='auto'?sbState?.pitch:Number($('sbSource').value)}
 function sbValid(){return sbState&&sbState.sig===undoSnap(true)&&sbState.bassProc===pads[sbState.bass]?.proc&&sbState.bassTune===(pads[sbState.bass]?.tune||0)&&sbState.refs.every(i=>sbState.inputs.get(i)?.buf===pads[i]?.proc&&sbState.inputs.get(i)?.tune===(pads[i].tune||0))}
 function sbRetarget(p){
@@ -7428,7 +7450,7 @@ function sbRetarget(p){
  }
  cursor=Math.max(0,(now+.008-t0)/spb());tick()
 }
-function sbOnStop(){$('sbPreviewBtn').textContent='PREVIEW';$('sbPreviewBtn').classList.remove('sel')}
+function sbOnStop(){$('sbPreviewBtn').textContent='PLAY BASSLINE';$('sbPreviewBtn').classList.remove('sel')}
 function sbEndPreview(){
  if(!sbPreview)return;
  const p=sbPreview.pad,wasPlaying=sbPreview.wasPlaying;sbPreview=null;sbOnStop();
@@ -7439,14 +7461,18 @@ function sbNotesEvents(){
  return sbState.notes.map(n=>({p:sbState.bass,b:n.b,t:Math.round((n.midi-sbPitch()-(pads[sbState.bass].tune||0))*100)/100,d:n.d,v:n.v,gate:true})).sort((a,b)=>a.b-b.b)
 }
 function sbRefreshPreview(){if(sbPreview){sbPreview.events=[...seq.events.filter(e=>e.p!==sbState.bass).map(e=>({...e})),...sbNotesEvents()];sbRetarget(sbState.bass)}}
+function sbStopAudition(){if(sbAudition&&!sbAudition.done)fadeVoice(sbAudition,ctx.currentTime,.009);sbAudition=null}
+function sbAudible(i){return !!(pads[i]?.proc&&pads[i].vol>0&&!pads[i].mute&&!isMuted(ownerOf(i))&&gVol(ownerOf(i))>0)}
 function sbRender(){
  const st=sbState,notes=st?.notes||[],ready=!!st?.notes,bar=Number($('sbBar').value)||0,base=bar*4,key=sbKey();
  $('sbPreviewBtn').disabled=$('sbApply').disabled=!ready||!notes.length;
+ $('sbHear').disabled=!pads[st?.bass]?.proc;
+ $('sbHint').textContent=ready?'Tap any style to hear it with your beat.':'Choose a bass sound and wait for it to be analysed.';
  $('sbRegen').disabled=!st?.harmony||!Number.isFinite(key)||!Number.isFinite(sbPitch());
  $('sbExisting').disabled=!st||!Number.isFinite(sbPitch())||!seq.events.some(e=>e.p===st.bass);
  $('sbAdd').disabled=!ready;
  $('sbCount').textContent=notes.length+' notes · '+seq.bpm+' BPM';
- sbDialog.querySelectorAll('[data-sb]').forEach(b=>{b.classList.toggle('sel',Number(b.dataset.sb)===(st?.style||0));b.setAttribute('aria-pressed',String(+b.dataset.sb===(st?.style||0)))});
+ sbDialog.querySelectorAll('[data-sb]').forEach(b=>{b.disabled=!ready;b.classList.toggle('sel',Number(b.dataset.sb)===(st?.style||0));b.setAttribute('aria-pressed',String(+b.dataset.sb===(st?.style||0)))});
  $('sbGrid').replaceChildren(...Array.from({length:16},(_,j)=>{const b=document.createElement('button');b.textContent=j+1;b.classList.toggle('on',notes.some(n=>Math.floor((n.b-base)*4+1e-5)===j));b.disabled=!ready;b.title='Add or remove step '+(j+1);b.onclick=()=>{const k=notes.findIndex(n=>Math.abs(n.b-(base+j/4))<.001);if(k>=0)notes.splice(k,1);else sbAddNote(base+j/4);sbRender();sbRefreshPreview()};return b}));
  const baseNotes=notes.filter(n=>n.b>=base&&n.b<base+4).sort((a,b)=>a.b-b.b),list=$('sbNotes');list.replaceChildren();
  if(baseNotes.length){const h=document.createElement('div');h.className='sbNote sbNoteHead';for(const t of ['STEP','NOTE','BEATS','LEVEL','']){const el=document.createElement('span');el.textContent=t;h.append(el)}list.append(h)}
@@ -7468,35 +7494,39 @@ function sbAddNote(b){
 }
 function sbBuild(){
  const st=sbState;if(!st||!st.harmony){sbRender();return}
- const key=sbKey(),pitch=sbPitch(),kg=st.keyGuess;
- st.notes=null;sbEndPreview();
- const label=kg.key!=null?'Auto: '+brName(kg.key):'Key uncertain'+(kg.suggestion!=null?' (try '+brName(kg.suggestion)+')':'');
- const pitchLabel=st.pitch!=null?'Auto note: '+sbPitchName(st.pitch):'Sample pitch uncertain';
- sbTell(label+' · '+pitchLabel+(Number.isFinite(key)&&Number.isFinite(pitch)?' · '+st.refs.length+' melody pad'+(st.refs.length===1?'':'s'):' · Choose a key or note manually.'));
- if(!Number.isFinite(key)||!Number.isFinite(pitch)){sbRender();return}
+ const pitch=sbPitch(),kg=st.keyGuess,hadPreview=!!sbPreview;
+ st.effectiveKey=kg.key??kg.suggestion??(Number.isFinite(pitch)?24+sbPC(pitch):null);
+ const key=sbKey();
+ st.notes=null;
+ if(!Number.isFinite(pitch)){
+  sbEndPreview();$('sbAdvanced').open=true;sbTell('This sound has no clear pitch. Choose another bass sound or set its sample note in Advanced.');sbRender();return
+ }
+ if(!Number.isFinite(key)){sbEndPreview();$('sbAdvanced').open=true;sbTell('Choose a project key in Advanced.');sbRender();return}
+ const label=$('sbKey').value!=='auto'?'Key: '+brName(key):kg.key!=null?'Melody: '+brName(key):st.refs.length?'Estimated key: '+brName(key)+' (check by ear)':'No melodic track · suggested '+brName(key);
+ const pitchLabel='Bass note: '+sbPitchName(pitch);
+ sbTell(label+' · '+pitchLabel+(sbAudible(st.bass)?'':' · Bass is muted or at zero level.'));
  const kicks=seq.events.filter(e=>e.p!==st.bass&&guessRole(pads[e.p]?.name)==='KICK'&&!isMuted(ownerOf(e.p))&&!pads[e.p]?.mute).map(e=>e.b);
  st.candidates=sbBassCandidates({harmony:st.harmony,key,sourceMidi:pitch,beats:L(),kicks,complexity:+$('sbComplex').value,octave:+$('sbOct').value,lock:$('sbLock').checked,seed:st.seed});
- st.notes=st.candidates[st.style].map(n=>({...n}));sbRender()
+ st.notes=st.candidates[st.style].map(n=>({...n}));sbRender();if(hadPreview)sbRefreshPreview()
 }
 async function sbScan(){
- sbEndPreview();sbCancel();const ticket=sbTicket,old=sbState,bass=$('sbBass').value===''?null:+$('sbBass').value,refs=sbRefs();
+ sbEndPreview();sbStopAudition();sbCancel();const ticket=sbTicket,old=sbState,bass=$('sbBass').value===''?null:+$('sbBass').value,refs=sbRefs();
  sbState={bass,refs,style:old?.style||0,seed:old?.seed||1,sig:undoSnap(true),inputs:new Map(),bassProc:pads[bass]?.proc,bassTune:pads[bass]?.tune||0,pitch:null,harmony:null,notes:null};const st=sbState;
  $('sbSource').value='auto';sbTell('Analysing samples…');sbRender();
  if(rec){sbTell('End recording before generating a bassline.');return}
  if(bass==null||!pads[bass]?.proc){sbTell('Load a bass sound first.');return}
- if(!refs.length){sbTell('Add a melody to the beat, or choose a sequenced melody pad.');return}
  try{
   for(const i of refs){const p=pads[i],buf=p.proc,tune=p.tune||0,hold=p.mode==='hold',result=await sbRead(p);if(ticket!==sbTicket)return;st.inputs.set(i,{buf,tune,hold,result})}
   const a=await sbRead(pads[bass]);if(ticket!==sbTicket)return;st.pitch=a.pitch;
   st.harmony=sbHarmony(seq.events.filter(e=>refs.includes(e.p)),st.inputs,L(),seq.bpm);st.keyGuess=sbKeyGuess(st.harmony.total);
-  if(!st.harmony.frames.some(f=>f.weight>0))sbTell('No clear harmonic content. Try a different melody pad or choose the key manually.');
-  sbBuild()
+   sbBuild()
  }catch(err){if(ticket===sbTicket){sbTell('Could not analyse samples: '+err.message);sbRender()}}
 }
 function sbOpen(){
  if(sbDialog.open)return;
- finishBeatEdit();const seqPads=sbMelodyTracks(),old=sbState?.bass;sbState=null;
- sbOptions('sbMelody',[['auto','Auto · melodic tracks'],...seqPads.map(i=>[i,sbPadName(i)])],'auto');
+ finishBeatEdit();const seqPads=sbMelodyTracks(),old=pads[sel]?.proc&&!guessRole(pads[sel].name)?sel:sbState?.bass;sbState=null;
+ $('sbAdvanced').open=false;$('sbEdit').open=false;
+ sbOptions('sbMelody',[['auto','Auto · melodic tracks'],['drums','Drums only'],...seqPads.map(i=>[i,sbPadName(i)])],'auto');
  sbSyncBass(old);
  sbOptions('sbKey',[['auto','Auto · detect'],...Array.from({length:24},(_,i)=>[i+12,brName(i+12)])],seq.projectKey>=12?seq.projectKey:'auto');
  sbOptions('sbSource',[['auto','Auto · detect'],...Array.from({length:79},(_,i)=>[i+12,sbPitchName(i+12)])],'auto');
@@ -7504,31 +7534,38 @@ function sbOpen(){
  sbDialog.showModal();sbScan()
 }
 $('sqSmartBass').onclick=sbOpen;
-$('sbClose').onclick=()=>{sbEndPreview();sbCancel();sbDialog.close()};
-sbDialog.addEventListener('close',()=>{sbEndPreview();sbCancel()});
+$('sbClose').onclick=()=>{sbEndPreview();sbStopAudition();sbCancel();sbDialog.close()};
+sbDialog.addEventListener('close',()=>{sbEndPreview();sbStopAudition();sbCancel()});
 $('sbMelody').onchange=()=>{sbSyncBass(+$('sbBass').value);sbScan()};
 $('sbBass').onchange=sbScan;
 for(const id of ['sbKey','sbSource','sbOct','sbLock'])$(id).onchange=sbBuild;
 $('sbComplex').oninput=()=>$('sbComplexOut').textContent=$('sbComplex').value;
 $('sbComplex').onchange=sbBuild;
-sbDialog.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{if(!sbState)return;sbState.style=+b.dataset.sb;sbBuild()});
-$('sbRegen').onclick=()=>{if(sbState){sbState.seed++;sbBuild()}};
+sbDialog.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{if(!sbState)return;sbState.style=+b.dataset.sb;sbBuild();if(!sbPreview)sbStartPreview()});
+$('sbRegen').onclick=()=>{if(sbState){sbState.seed++;sbBuild();if(!sbPreview)sbStartPreview()}};
 $('sbBar').onchange=sbRender;
 $('sbAdd').onclick=()=>{sbAddNote();sbRender();sbRefreshPreview()};
 $('sbExisting').onclick=()=>{if(!sbValid()||!Number.isFinite(sbPitch()))return;sbEndPreview();sbState.notes=seq.events.filter(e=>e.p===sbState.bass&&e.b<L()).map(e=>({b:e.b,midi:Math.round(sbPitch()+(pads[e.p].tune||0)+(e.t||0)),d:e.d||.5,v:e.v??1}));sbRender()};
 $('sbTransport').onclick=toggleTransport;
-$('sbPreviewBtn').onclick=()=>{
- if(sbPreview){sbEndPreview();return}
- if(rec||!sbValid()){sbTell('Project changed. Reopen or reselect the bass sound.');return}
- const p=sbState.bass;if(isMuted(ownerOf(p))||pads[p]?.mute){sbTell('Unmute the bass pad/group before previewing.');return}
- unlock();sbPreview={pad:p,wasPlaying:playing,events:[...seq.events.filter(e=>e.p!==p).map(e=>({...e})),...sbNotesEvents()]};
- $('sbPreviewBtn').textContent='END PREVIEW';$('sbPreviewBtn').classList.add('sel');
- if(playing)sbRetarget(p);else start()
+$('sbHear').onclick=()=>{
+ const i=sbState?.bass;if(!pads[i]?.proc)return;
+ if(!sbAudible(i)){sbTell('This pad or group is muted or its level is zero. Unmute it in MIX.');return}
+ sbStopAudition();unlock();sbAudition=play(i,0,.75,.85,null,true);
 };
+function sbStartPreview(){
+ if(!sbState?.notes?.length)return;
+ if(sbPreview)return;
+ if(rec||!sbValid()){sbTell('Project changed. Reopen or reselect the bass sound.');return}
+ const p=sbState.bass;if(!sbAudible(p)){sbTell('This bass pad or group is muted or its level is zero. Unmute it in MIX.');return}
+ sbStopAudition();unlock();sbPreview={pad:p,wasPlaying:playing,events:[...seq.events.filter(e=>e.p!==p).map(e=>({...e})),...sbNotesEvents()]};
+ $('sbPreviewBtn').textContent='STOP PREVIEW';$('sbPreviewBtn').classList.add('sel');
+ if(playing)sbRetarget(p);else start()
+}
+$('sbPreviewBtn').onclick=()=>{if(sbPreview)sbEndPreview();else sbStartPreview()};
 $('sbApply').onclick=()=>{
  if(rec||!sbValid()||!sbState.notes?.length){sbTell('Project changed. Reopen or reselect the bass sound.');return}
  const p=sbState.bass,ev=sbNotesEvents();if(!ev.length)return;
- sbPreview=null;sbOnStop();pushUndo();seq.events=seq.events.filter(e=>e.p!==p).concat(ev);sbRetarget(p);saveSeq();renderSq();drawTL();ui();sbCancel();sbDialog.close();msg('BASSLINE ADDED · '+pname(p))
+ sbStopAudition();sbPreview=null;sbOnStop();pushUndo();seq.events=seq.events.filter(e=>e.p!==p).concat(ev);sbRetarget(p);saveSeq();renderSq();drawTL();ui();sbCancel();sbDialog.close();msg('BASSLINE ADDED · '+pname(p))
 };
 
 /* ---------- boot ---------- */
