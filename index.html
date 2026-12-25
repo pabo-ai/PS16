@@ -176,11 +176,11 @@ body.ei #ip{display:grid}
 .bx{display:flex;gap:4px;flex:1 1 auto}
 .bx .tb{flex:1 1 auto;white-space:nowrap}
 body.rq #app .brand .bx{flex:0 0 auto}
-body.rq #app .brand #bRpt{min-width:72px}
+body.rq #app .brand #bRptE{min-width:62px}
 .brand{gap:6px}
 @media(max-width:560px){#app .bx .tb{font-size:clamp(10.5px,3.25vw,13px);padding:0 clamp(4px,1.4vw,8px)}#rateQ .tb{font-size:13px}}
-#rateQ{display:none;flex:1 1 auto;align-self:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0}
-body.rq #rateQ{display:grid}body.rq #bStep,body.rq #bRate,body.rq #bPads,body.rq #bMixE,body.rq #bKit{display:none}
+#rateQ{display:none;flex:1 1 auto;align-self:stretch;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;min-width:0}
+body.rq #rateQ{display:grid}body.rq :is(#bStep,#bEdit,#bPads,#bMixE,#bKit){display:none}
 #rateQ .tb{font:700 15px "Archivo Narrow",sans-serif;padding:0;height:auto;align-self:stretch}
 #rateQ .tb.sel{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
 #tapB{display:none;flex:0 0 auto;min-width:84px;font-size:14px;padding:0 12px}body.ei:not(.scr) #tapB{display:block}#tapB.hit{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
@@ -319,7 +319,7 @@ body.mix .pad{cursor:ns-resize}
  padding-left:max(var(--railL),calc((100% - 680px + var(--railL) - var(--railR))/2));
  padding-right:max(var(--railR),calc((100% - 680px + var(--railR) - var(--railL))/2))
 }
-.sqtop{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 8px;background:linear-gradient(#d4cfc3,#cfcabe);box-shadow:0 6px 8px -6px rgba(0,0,0,.25)}
+.sqtop{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:6px;align-items:center;max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 8px;background:linear-gradient(#d4cfc3,#cfcabe);box-shadow:0 6px 8px -6px rgba(0,0,0,.25)}
 .sqtop h2{margin:0;font-size:20px;white-space:nowrap}
 .sqtop .tb{height:38px;padding:0 10px;font-size:12px}
 #sq .in{gap:8px;padding-top:6px}
@@ -359,7 +359,7 @@ body.mix .pad{cursor:ns-resize}
 .sc b.ph{outline:2px solid #1f2a17;outline-offset:-2px}
 .sr.emp .snm{color:#8d897f}
 .sr.muted .snm{text-decoration:line-through;color:#9a958b}.sr.muted .sc{opacity:.35}
-.pad.muted{opacity:.5}.pad.muted .nm{text-decoration:line-through}#bRate{min-width:48px}
+.pad.muted{opacity:.5}.pad.muted .nm{text-decoration:line-through}
 .pad.selp .pn{color:#b5711a}
 .kit{background:var(--grain),linear-gradient(#f6f3ed,#dcd8cf)}
 #nm{background:var(--grain),#f3f0ea;box-shadow:inset 0 2px 4px rgba(0,0,0,.18)}
@@ -526,7 +526,6 @@ html.dk .pad.empty .nm{color:#878b94}
 #ip.noSample #iLoad{overflow:hidden}
 @media(max-width:440px),(orientation:landscape) and (max-height:540px){
  #app .brand .bx .tb{font-size:12px;padding:0 4px}
- #app .brand #bRate{min-width:32px}
  #app #tapB,#app #sPlay{min-width:50px;padding:0 5px;font-size:12px}
  #ip:not(.noSample) .tb{font-size:10.5px;line-height:1.05;padding:0 1px}
  #ip:not(.noSample) #iRev,#ip:not(.noSample) #iMic{font-size:10px}
@@ -601,7 +600,7 @@ html.dk #sq.wide:not([hidden]){--case:#14161a;--panel:#22262d;--btn:#30353d;--ed
 #sq.wide #sqModes [data-tool=erase][aria-pressed=true]{background:#ff9184}
 #sq.wide #sqModes [data-tool=copy][aria-pressed=true]{background:var(--signal)}
 #sq.wide #sqViews svg{stroke-width:2.7;width:17px}
-#sq.wide .sqtop :is(#sqUndo,#sqRedo,#sqX),#sq.wide #sqNav #sqMute{width:clamp(34px,5vw,46px);padding:0}
+#sq.wide .sqtop :is(#sqUndo,#sqRedo),#sq.wide #sqNav #sqMute{width:clamp(34px,5vw,46px);padding:0}
 #sq.wide .sqtop #sqUndo{margin-left:auto}
 #sq.wide .sqtop #sqPlay{order:-1;background:var(--signal);color:#102b21;min-width:clamp(62px,9vw,92px)}
 #sq.wide .sqtop #sqPlay.on{background:#ff998b;color:#41160a}
@@ -1066,8 +1065,8 @@ body:not(.scr) #app #look span{font-size:clamp(10px,calc(var(--usable) * .013),1
  body:not(.scr) #app{grid-template-columns:minmax(0,49fr) minmax(0,51fr);column-gap:10px;--edge:10px}
  body:not(.scr) #app .brand .tb{font-size:10px;padding:0 2px}
  body:not(.scr) #app #tapB{min-width:36px}
- body:not(.scr) #app #bRpt{min-width:0}
- body.rq:not(.scr) #app .brand #bRpt{min-width:56px}
+ body:not(.scr) #app #bRptE{min-width:0}
+ body.rq:not(.scr) #app .brand #bRptE{min-width:56px}
  body:not(.scr) #app #ip .tb{font-size:9px}
  body:not(.scr) #app .tp .tb{font-size:10px}
 }
@@ -1287,7 +1286,7 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
  body:not(.scr):not(.ei) #app #rateQ{grid-area:1/4/2/6}
  body.rq:not(.scr):not(.ei) #app #rateQ .tb{height:100%}
  body.mix:not(.ei):not(.scr) #app #mxQuick{grid-area:1/1/4/3;grid-template:repeat(3,1fr)/repeat(2,minmax(0,1fr))}
- body.mix:not(.ei):not(.scr) #app #bRpt,body.mix:not(.ei):not(.scr) #app #bRate{display:none}
+ body.mix:not(.ei):not(.scr) #app #bRpt{display:none}
  body:not(.ei):not(.scr) #app #pads .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  body:not(.ei):not(.scr) #app #lMsg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  body:not(.ei):not(.scr) #app #lMode{flex:none}
@@ -1297,7 +1296,6 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
  body:not(.scr):not(.ei) #app #bClick{grid-area:2/1}
  body:not(.scr):not(.ei) #app #bShift{grid-area:2/2}
  body:not(.scr):not(.ei) #app #bRpt{grid-area:3/1}
- body:not(.scr):not(.ei) #app #bRate{grid-area:3/2}
  body:not(.scr):not(.ei) #app #bUndo{grid-area:4/1}
  body:not(.scr):not(.ei) #app #bRedo{grid-area:4/2}
  body:not(.scr):not(.ei) #app #kSc{grid-area:4/1}
@@ -1426,7 +1424,6 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
  body:not(.scr):not(.ei) #app #bClick{grid-area:4/1}
  body:not(.scr):not(.ei) #app #bShift{grid-area:4/2}
  body:not(.scr):not(.ei) #app #bRpt{grid-area:5/1}
- body:not(.scr):not(.ei) #app #bRate{grid-area:5/2}
  body:not(.scr):not(.ei) #app #bUndo{grid-area:6/1}
  body:not(.scr):not(.ei) #app #bRedo{grid-area:6/2}
  body:not(.scr):not(.ei) #app #kSc{grid-area:6/1}
@@ -1555,8 +1552,6 @@ html.dk #grps .sel .pageStack{color:#101112}
  html:not(.upright) body.ei:not(.scr) #app#app #bMixE{grid-area:4/5/5/6}
  html:not(.upright) body.ei:not(.scr) #app#app #bKit{grid-area:5/4/6/5}
  html:not(.upright) body.ei:not(.scr) #app#app #tapB{grid-area:5/5/6/6}
- html:not(.upright) body.ei:not(.scr) #app#app #bRpt{grid-area:6/4/7/5}
- html:not(.upright) body.ei:not(.scr) #app#app #bRate{grid-area:6/5/7/6}
  html:not(.upright) body.ei:not(.scr) #app#app #iLoad{grid-area:7/4/8/5}
  html:not(.upright) body.ei:not(.scr) #app#app #iMic{grid-area:7/5/8/6}
  html:not(.upright) body.ei:not(.scr) #app#app #iMore{grid-area:8/4/9/5}
@@ -1725,25 +1720,24 @@ body.scr #app .brand #sDeckName{display:none}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #grpW{padding-bottom:0}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #grps{height:calc(100% + 6px);margin:-2px -3px -4px;padding:2px 3px 4px;scroll-padding-inline:3px;gap:calc(var(--pg) + var(--vt) + var(--vb)) 5px}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #grpPg{bottom:calc(-1.5px - var(--vb) + var(--vt)/2 - var(--pg)/2 + var(--vt)/2 - var(--vt))}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #rateQ{grid-area:5/4/6/6;height:auto;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #rateQ{grid-area:5/4/7/6;gap:calc(var(--pg) + var(--vt) + var(--vb)) calc(var(--pg) + 2*var(--vt));grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));height:auto;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bRec{grid-area:6/1}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bPlay{grid-area:6/2}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bClick{grid-area:7/1}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bShift{grid-area:7/2}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bRpt{grid-area:8/1}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bRate{grid-area:8/2}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bRpt{grid-area:8/1/9/3}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bUndo{grid-area:9/1}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bRedo{grid-area:9/2}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kSc{grid-area:9/1}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kRt{grid-area:9/2}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bStep{grid-area:5/4}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bPads{grid-area:5/5}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bKit{grid-area:6/4}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bKeys{grid-area:6/5}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bCopy{grid-area:7/4}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bQ{grid-area:7/5}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bMix{grid-area:8/4}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bEdit{grid-area:8/5}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bPads{grid-area:6/4}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bKit{grid-area:6/5}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bKeys{grid-area:7/4}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bCopy{grid-area:8/4}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bQ{grid-area:8/5}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bMix{grid-area:7/5}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bEdit{grid-area:5/5}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bClr{grid-area:9/4}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #settingsWide{grid-area:9/5}
  html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuick{display:contents}
@@ -1753,8 +1747,8 @@ body.scr #app .brand #sDeckName{display:none}
  html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuickMute{grid-area:7/2}
  html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxPadMute{grid-area:8/1}
  html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuickSolo{grid-area:8/2}
- html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuickPlay{grid-area:6/5}
- html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #bQ{grid-area:7/4/8/6}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuickPlay{grid-area:7/4}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #bQ{grid-area:8/4/9/6}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kOd{grid-area:7/5}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kOu{grid-area:8/5}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kUn{grid-area:9/4}
@@ -1774,7 +1768,7 @@ body.scr #app .brand #sDeckName{display:none}
  html:not(.upright) body.ei:not(.scr) #app#app#app #look span{font-size:clamp(9px,1.36vw,18px);letter-spacing:.1em}
  html:not(.upright) body.ei:not(.scr) #app#app#app>.lcd{grid-area:4/1/7/3;height:auto;align-self:stretch;margin-block:calc(var(--pg)/2 + var(--vt))}
  html:not(.upright) body.ei:not(.scr) #app#app#app #grpW{grid-area:2/4/5/6;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
- html:not(.upright) body.ei:not(.scr) #app#app#app #rateQ{grid-area:5/4/7/6;height:auto;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #rateQ{grid-area:5/4/7/6;gap:calc(var(--pg) + var(--vt) + var(--vb)) calc(var(--pg) + 2*var(--vt));grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));height:auto;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
  html:not(.upright) body.ei:not(.scr) #app#app#app :is(#ptP,#lvP){grid-area:7/1/12/3;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
  html:not(.upright) body.ei:not(.scr) #app#app#app #iS{grid-area:7/1}
  html:not(.upright) body.ei:not(.scr) #app#app#app #iE{grid-area:7/2}
@@ -1792,8 +1786,8 @@ body.scr #app .brand #sDeckName{display:none}
  html:not(.upright) body.ei:not(.scr) #app#app#app #bMixE{grid-area:5/5/6/6}
  html:not(.upright) body.ei:not(.scr) #app#app#app #bKit{grid-area:6/4/7/5}
  html:not(.upright) body.ei:not(.scr) #app#app#app #tapB{grid-area:6/5/7/6}
- html:not(.upright) body.ei:not(.scr) #app#app#app #bRpt{grid-area:7/4/8/5}
- html:not(.upright) body.ei:not(.scr) #app#app#app #bRate{grid-area:7/5/8/6}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #bRptE{grid-area:7/4/8/6}
+ html:not(.upright) body.ei.rq:not(.scr) #app#app#app #tapB{visibility:hidden}
  html:not(.upright) body.ei:not(.scr) #app#app#app #iLoad{grid-area:8/4/9/5}
  html:not(.upright) body.ei:not(.scr) #app#app#app #iMic{grid-area:8/5/9/6}
  html:not(.upright) body.ei:not(.scr) #app#app#app #iMore{grid-area:9/4/10/5}
@@ -1824,11 +1818,29 @@ body.scr #app .brand #sDeckName{display:none}
    10px deep to be read, but only the top 2px are painted, clear of the buttons. */
 #edgeTop{position:fixed;top:0;left:0;right:0;box-sizing:content-box;height:2px;padding-bottom:10px;background-clip:content-box;z-index:7;opacity:.11;pointer-events:none;background-color:#d4cfc3}
 html.dk #edgeTop{background-color:#17181a}
-/* SCRATCH has the top bar, MIX the row below. That row is hidden in the sample editor,
-   which already has its own SCRATCH, so the bar shows MIX there instead. */
-#bMixE,body.ei #app #bPads,body.keys .tp #kPads{display:none}
-body.ei:not(.rq) #app #bMixE{display:block}
-body.keys .tp #bMix{display:block;order:1}
+/* The top bar leads to other screens, the rows below act on the pads. Those rows are hidden in
+   the sample editor, so the bar shows NOTE RPT and MIX there instead of SAMPLE and SCRATCH. */
+#bMixE,#bRptE,body.ei #app :is(#bPads,#bEdit),body.keys .tp :is(#kPads,#bKeys){display:none}
+body.ei:not(.rq) #app #bMixE,body.ei #app #bRptE{display:block}
+body.keys .tp .kp{order:1}
+body.keys .tp :is(#bMix,#bRpt){display:block}
+body.keys .tp #bRpt{order:2}
+/* The top bar holds the four places to go, all the same size. */
+body:not(.ei,.scr) #app .brand .bx{flex:1 1 0;min-width:0}
+body:not(.ei,.scr) #app .brand .bx>.tb{flex:1 1 0;min-width:0}
+body.rq:not(.ei,.scr) #app#app .bx{display:none}
+#app#app :is(#bRpt,#bRptE){line-height:1.12;white-space:normal;padding-inline:1px}
+:is(#bRpt,#bRptE) :is(span,small){display:inline-block;white-space:nowrap;pointer-events:none}
+:is(#bRpt,#bRptE) small{font-size:.94em;opacity:.72}
+#rateQ .tb{min-width:0}
+@media(max-width:620px){
+ body.ei #app #rateQ{gap:3px}
+ body.ei #app #rateQ .tb{font-size:clamp(9px,3vw,12px);padding:0;letter-spacing:-.02em}
+}
+@media(orientation:portrait) and (max-width:560px){#app#app#app .tp #bRpt{font-size:clamp(8.5px,2.6vw,12px)}}
+@media(max-width:370px){#app#app#app .tp #bRpt{font-size:8.5px;letter-spacing:-.01em;line-height:1.05}body.ei #app#app #rateQ{gap:1px}body.ei #app #rateQ .tb{font-size:9px}body.rq.ei #app#app #bRptE small{display:none}}
+#sq#sq#sq .goBack{color:#24231f;background:linear-gradient(#f4f1ea,#d3cec2);text-shadow:none;white-space:nowrap}
+#sq#sq.wide .sqtop #sqX{order:-3;width:auto;min-width:84px}
 /* Every screen starts in the status bar's colour and eases into its own glow, so no
    line shows where the bar ends. */
 html:not(.dk) :is(#ed,#kt,#sq,#qz,#mt,#sl,#st,#mc,#br,#nb){background:linear-gradient(#d4cfc3,rgba(212,207,195,0) 110px),radial-gradient(130% 70% at 15% 0%,rgba(255,255,255,.38),transparent 60%),linear-gradient(#d4cfc3,#c0baad 55%,#b0aa9d)}
@@ -1949,7 +1961,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 <body>
 <div id="edgeTop" aria-hidden="true"></div>
 <div id="app">
- <div class="brand"><button class="tb goBack light nl" id="sDone" aria-label="Back to pads">PADS</button><button class="tb goBack light nl" id="iDone" aria-label="Back to pads">PADS</button><button class="tb goBack light nl" id="bBack" aria-label="Back to pads">PADS</button><span id="sDeckName">PS–16</span><label id="sPadLevel"><span>PAD VOL</span><input id="sLevel" aria-label="Scratch pad volume" type="range" min="0" max="100" step="1" value="100"><output id="sLevelVal">100%</output></label><button class="tb nl" id="sTake">● REC TAKE</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">BEAT</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb nl" id="bPads">SCRATCH</button><button class="tb" id="bMixE">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
+ <div class="brand"><button class="tb goBack light nl" id="sDone" aria-label="Back to pads">PADS</button><button class="tb goBack light nl" id="iDone" aria-label="Back to pads">PADS</button><button class="tb goBack light nl" id="bBack" aria-label="Back to pads">PADS</button><span id="sDeckName">PS–16</span><label id="sPadLevel"><span>PAD VOL</span><input id="sLevel" aria-label="Scratch pad volume" type="range" min="0" max="100" step="1" value="100"><output id="sLevelVal">100%</output></label><button class="tb nl" id="sTake">● REC TAKE</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="0">1/4</button><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button><button class="tb nl" data-r="4">1/8T</button><button class="tb nl" data-r="5">1/16T</button></div><div class="bx"><button class="tb light nl" id="bStep">BEAT</button><button class="tb light nl" id="bEdit">SAMPLE</button><button class="tb" id="bRptE">NOTE RPT</button><button class="tb light nl" id="bPads">SCRATCH</button><button class="tb" id="bMixE">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
  <div class="lcd" aria-live="polite">
   <div class="r"><span id="lPos">BAR 1.1.1</span><span id="lBpm" role="button" tabindex="0" aria-label="Tempo. Tap to change">090 BPM</span></div>
   <canvas id="tl" aria-label="Sequence timeline"></canvas>
@@ -1972,7 +1984,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
   <button class="tb nl r2" id="bClr" style="font-size:10.5px">PROJECT</button>
   <button class="tb r2" id="bMix">MIX</button>
   <button class="tb nl r2" id="bQ" style="font-size:10px">QUANTIZE</button>
-  <button class="tb light r2" id="bEdit" style="font-size:9.5px">SAMPLE</button>
+  <button class="tb r2" id="bRpt">NOTE RPT</button>
   <button class="tb nl kp" id="kSc">MINOR</button>
   <button class="tb nl kp" id="kRt">ROOT C</button>
   <button class="tb nl kp" id="kOd">OCT −</button>
@@ -2109,6 +2121,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 
 <section id="sq" hidden aria-label="Step sequencer">
  <div class="sqtop">
+  <button class="tb goBack light nl" id="sqX" aria-label="Back to pads">PADS</button>
   <h2>Beat <select id="sqGrp" aria-label="Step group"></select></h2>
   <strong class="rack" id="sqMark">PS<span>–</span>16</strong>
   <div class="rack" id="sqViews" role="group" aria-label="Sequencer view">
@@ -2120,7 +2133,6 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
   <button class="tb" id="sqPlay">PLAY</button>
   <button id="sqTempo" class="rack" title="Set tempo and swing"><b id="sqSpeed">90</b> BPM</button>
   <button id="sqTools" class="rack" aria-label="Beat tools" title="Tempo, swing, generator and tools" aria-controls="sqOptions" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M2 5h9m3 0h4M2 10h4m3 0h9M2 15h9m3 0h4M12 3v4M7 8v4m5 1v4"/></svg><span>TOOLS</span></button>
-  <button class="tb light nl" id="sqX" title="Return to pads" aria-label="Close"><svg class="rack" viewBox="0 0 20 20"><path d="m4 4 12 12M16 4 4 16"/></svg><span>CLOSE</span></button>
  </div>
  <div class="in">
   <div id="sqOptions">
@@ -2926,12 +2938,15 @@ for(const name of ['touchend','touchcancel'])document.addEventListener(name,e=>{
  held.forEach((id,i)=>{if(id!=null&&heldTouch[i]){held[i]=undefined;try{padUp(i,name==='touchcancel')}catch(_){}}});
  for(const id of Object.keys(pkT))if(pkT[id].touch)pkUp(id);
 },true);
-function rqSync(){const on=!!(seq.rpt||rptHeld)&&!ein&&!(typeof scrOn!=='undefined'&&scrOn)&&(held.some(x=>x!=null)||Date.now()<rqUntil);
+function rqSync(){const now=Date.now(),on=!!(seq.rpt||rptHeld)&&!mixOn&&!(typeof scrOn!=='undefined'&&scrOn)&&(held.some(x=>x!=null)||now<rqUntil||rptHeld&&now-rptDownAt>=250);
+ clearTimeout(rqT);if(on&&now<rqUntil)rqT=setTimeout(rqSync,rqUntil-now+30);
  if(document.body.classList.contains('rq')!==on){document.body.classList.toggle('rq',on);if(typeof fitPads==='function')fitPads()}
  const r=seq.rate??2;document.querySelectorAll('#rateQ [data-r]').forEach(b=>b.classList.toggle('sel',+b.dataset.r===r))}
+// One key for note repeat: it shows the rate, and the rates open while it is in use.
+function rptLabel(){for(const id of ['bRpt','bRptE']){const b=$(id);b.innerHTML=`<span>${seq.rpt?'RPT LOCK':'NOTE RPT'}</span> <small>${RATES[seq.rate??2][0]}</small>`;b.classList.toggle('on',!!seq.rpt||rptHeld)}}
 function setRate(k){seq.rate=k;const st=stepB(),now=clockBeat();
  rp.forEach(r=>{if(!r)return;const last=Math.max(now,r.next-r.st);r.next=Math.ceil((last+1e-6)/st)*st;r.st=st});
- saveSeq();$('bRate').textContent=RATES[k][0];msg('REPEAT '+RATES[k][0]);rqUntil=Math.max(rqUntil,Date.now()+1500);rqSync()}
+ saveSeq();rptLabel();msg('REPEAT '+RATES[k][0]);rqUntil=Math.max(rqUntil,Date.now()+1500);rqSync()}
 const clockBeat=()=>playing?(ctx.currentTime-t0)/spb():(ctx.currentTime-fT0)/spb();
 function startRpt(i){const src=keys?kSrc:G(i),semi=keys?keySemi(i):null;if(!(seq.rpt||rptHeld)||!pads[src])return;
  if(!playing&&!rp.some(Boolean))fT0=ctx.currentTime;
@@ -3137,7 +3152,7 @@ function fitPads(){const pd=$('pads'),stage=$('padStage');if(!pd||!stage||!stage
 function ui(){
  mixSwitches();
  $('bPlay').textContent=playing?'STOP':'PLAY';if($('pkPlay')){$('pkPlay').textContent=playing?'STOP':'PLAY';$('pkPlay').classList.toggle('on',playing);$('pkRec').classList.toggle('on',rec)}pkSync();$('sPlay').textContent=playing?'STOP':'PLAY';$('sPlay').classList.toggle('on',playing);$('bPlay').classList.toggle('on',playing);
- $('bRec').classList.toggle('on',rec);$('bRec').classList.toggle('wait',rec&&ctx.currentTime<recFrom);$('bShift').classList.toggle('on',shiftOn());$('bClick').classList.toggle('on',seq.click);mSync();$('bRpt').classList.toggle('on',!!seq.rpt||rptHeld);$('bKeys').classList.toggle('on',keys);$('bMix').classList.toggle('on',mixOn);document.body.classList.toggle('mix',mixOn);drawGv();document.body.classList.toggle('keys',keys);$('kSc').textContent=SCALES[seq.ks??2][0];$('kRt').textContent='ROOT '+NOTES[seq.kr||0];$('bRpt').textContent=seq.rpt?'RPT LOCK':'NOTE RPT';$('bRate').textContent=RATES[seq.rate??2][0];
+ $('bRec').classList.toggle('on',rec);$('bRec').classList.toggle('wait',rec&&ctx.currentTime<recFrom);$('bShift').classList.toggle('on',shiftOn());$('bClick').classList.toggle('on',seq.click);mSync();rptLabel();$('bKeys').classList.toggle('on',keys);$('bMix').classList.toggle('on',mixOn);document.body.classList.toggle('mix',mixOn);drawGv();document.body.classList.toggle('keys',keys);$('kSc').textContent=SCALES[seq.ks??2][0];$('kRt').textContent='ROOT '+NOTES[seq.kr||0];
  const shifted=shiftOn();
  $('bShift').setAttribute('aria-pressed',String(shifted));
  $('bRec').textContent=rec?'END REC':shifted?(playing?'NEXT BAR':'COUNT IN'):'REC BEAT';
@@ -3606,16 +3621,18 @@ renderKits();
 $('ktL').onclick=async e=>{const b=e.target.closest('.kit');if(!b)return;unlock();if(playing)stop();$('kt').hidden=true;msg('LOADING KIT…',true);await new Promise(r=>setTimeout(r,40));
  if(b.dataset.pk!=null){const pk=PACKS[+b.dataset.pk];try{await loadPack(pk)}catch(err){msg('KIT LOAD FAILED');return}updPads();ui();drawTL();msg(pk.name+' → GROUP '+GL[grp]);return}
  loadKit(b.dataset.k);for(const p of pads)if(p)await proc(p);updPads();ui();msg(KITS[b.dataset.k].name+' · PRESS PLAY')};
-$('bRpt').addEventListener('pointerdown',e=>{e.preventDefault();unlock();rptDownAt=Date.now();rptHeld=true;try{$('bRpt').setPointerCapture(e.pointerId)}catch(_){}ui()});
+// Tap to lock, hold for a moment. A hold also opens the rates without changing the lock.
 const rptUp=()=>{if(!rptHeld)return;rptHeld=false;
- if(Date.now()-rptDownAt<250){seq.rpt=!seq.rpt;saveSeq();msg(seq.rpt?'RPT LOCK '+RATES[seq.rate??2][0]:'NOTE REPEAT OFF')}
+ if(Date.now()-rptDownAt<250){seq.rpt=!seq.rpt;saveSeq();msg(seq.rpt?'RPT LOCK '+RATES[seq.rate??2][0]:'NOTE REPEAT OFF');rqUntil=seq.rpt?Date.now()+3000:0;if(!seq.rpt)rp.forEach((r,i)=>{if(r)stopRpt(i)})}
  else if(!seq.rpt)rp.forEach((r,i)=>{if(r)stopRpt(i)});
- ui()};
-$('bRpt').addEventListener('pointerup',rptUp);$('bRpt').addEventListener('pointercancel',rptUp);
-$('bRpt').addEventListener('click',e=>{if(e.detail===0){seq.rpt=!seq.rpt;saveSeq();ui()}});
+ ui();rqSync()};
+for(const b of [$('bRpt'),$('bRptE')]){
+ b.addEventListener('pointerdown',e=>{e.preventDefault();unlock();rptDownAt=Date.now();rptHeld=true;try{b.setPointerCapture(e.pointerId)}catch(_){}ui();setTimeout(rqSync,260)});
+ b.addEventListener('pointerup',rptUp);b.addEventListener('pointercancel',rptUp);
+ b.addEventListener('click',e=>{if(e.detail===0){seq.rpt=!seq.rpt;rqUntil=seq.rpt?Date.now()+3000:0;saveSeq();ui();rqSync()}});
+}
 $('rateQ').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-r]');if(!b)return;e.preventDefault();unlock();setRate(+b.dataset.r)});
 $('rateQ').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b&&e.detail===0)setRate(+b.dataset.r)});
-$('bRate').onclick=()=>{seq.rate=((seq.rate??2)+1)%RATES.length;saveSeq();ui();msg('REPEAT '+RATES[seq.rate][0])};
 $('bKeys').onclick=()=>{mixOn=false;if(!keys){if(!pads[sel]){msg('PICK A PAD WITH SOUND');return}kSrc=sel;keys=true;edit=false;msg('KEYBOARD · '+pads[kSrc].name)}else keys=false;ui()};
 $('kSc').onclick=()=>{seq.ks=((seq.ks??2)+1)%SCALES.length;saveSeq();ui()};
 $('kRt').onclick=()=>{seq.kr=((seq.kr||0)+1)%12;saveSeq();ui()};
