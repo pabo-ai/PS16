@@ -2960,14 +2960,16 @@ $('bPlay').onclick=toggleTransport;
  function press(b,source,id,e){
   const now=performance.now(),old=records.get(b);
   // On iOS both pointerdown and touchstart can describe the very same touch.
-  if(old&&!old.released&&old.source!==source&&now-old.at<120&&e.pointerType!=='mouse'){
+  // Compare when the events happened, not when they are handled: STOP itself
+  // may keep the UI busy, and its touchstart must not count as a new PLAY tap.
+  if(old&&!old.released&&old.source!==source&&(now-old.at<120||Math.abs(e.timeStamp-old.stamp)<120)&&e.pointerType!=='mouse'){
    old[source]=id;if(old.used&&e.cancelable)e.preventDefault();return;
   }
   if(old)clear(old);
-  const r={source,at:now,epoch:stopEpoch,used:false,released:false,[source]:id};
+  const r={source,at:now,stamp:e.timeStamp,epoch:stopEpoch,used:false,released:false,[source]:id};
   records.set(b,r);
   if(mustStop(b)){
-   r.used=true;if(e.cancelable)e.preventDefault();stop();return;
+   r.used=true;if(e.cancelable)e.preventDefault();stop();r.at=performance.now();return;
   }
   r.timer=setTimeout(()=>{
    if(records.get(b)!==r||r.released)return;
@@ -6145,7 +6147,7 @@ $('sReturn').onclick=()=>{scrAutoReturn=!scrAutoReturn;deckControls(true)};
 // STOP cuts on contact. DONE commits on release so WebKit cannot route the
 // remainder of that touch to a newly exposed pad or transport button.
 {
- const mot=$('sMot'),done=$('sDone');let handledAt=-Infinity,exit=null;
+ const mot=$('sMot'),done=$('sDone');let handledAt=-Infinity,handledStamp=-Infinity,exit=null;
  const active=()=>scrMotor||scrDrag||scrLoading;
  function press(e){
   if(e.button!=null&&e.button!==0)return;
@@ -6159,9 +6161,9 @@ $('sReturn').onclick=()=>{scrAutoReturn=!scrAutoReturn;deckControls(true)};
    if(e.type==='pointerdown')exit.p=e.pointerId;else exit.t=e.changedTouches[0]?.identifier;
    if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();return;
   }
-  if(e.type==='touchstart'&&now-handledAt<120){if(e.cancelable)e.preventDefault();return}
+  if(e.type==='touchstart'&&(now-handledAt<120||Math.abs(e.timeStamp-handledStamp)<120)){if(e.cancelable)e.preventDefault();return}
   if(!active()){handledAt=-Infinity;return}
-  if(e.cancelable)e.preventDefault();handledAt=now;haltDeck()
+  if(e.cancelable)e.preventDefault();handledStamp=e.timeStamp;haltDeck();handledAt=performance.now()
  }
  function release(e){
   if(!exit)return;
