@@ -1683,8 +1683,9 @@ html.dk #grps .sel .pageStack{color:#101112}
 /* Screen edges follow the look. iOS 26 ignores theme-color: it colours the status
    bar from a full-width fixed element at the top edge, and keeps an old colour while
    only full-screen panels are there. #edgeTop gives it a plain colour to read. iOS
-   ignores the strip's opacity, so it can stay invisible on the page. */
-#edgeTop{position:fixed;top:0;left:0;right:0;height:12px;z-index:7;opacity:.11;pointer-events:none;background-color:#d4cfc3}
+   ignores the strip's opacity, so it can stay invisible on the page. It needs a box over
+   10px deep to be read, but only the top 2px are painted, clear of the buttons. */
+#edgeTop{position:fixed;top:0;left:0;right:0;box-sizing:content-box;height:2px;padding-bottom:10px;background-clip:content-box;z-index:7;opacity:.11;pointer-events:none;background-color:#d4cfc3}
 html.dk #edgeTop{background-color:#17181a}
 @media(min-width:600px) and (min-height:700px){
  html:not(.dk),html:not(.dk) body{background:#d4cfc3}
