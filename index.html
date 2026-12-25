@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=VT323&display=swap" rel="stylesheet">
 <style id="samplerSkin">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{color-scheme:light;--ch:#cbc6ba;--ch2:#b9b3a6;--dk:#2a2926;--ink:#1d1c1a;--lcd:#a9b98f;--li:#1f2a17;--red:#d9352b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -313,8 +314,8 @@ body.mix .pad{cursor:ns-resize}
 #sl .chips .tb{font-size:12px}
 #sq{padding-top:0}
 /* Scroll content under an opaque edge-to-edge header. Keep buttons inside the safe area. */
-#sq:not(.wide){padding-inline:0;--railL:max(16px,env(safe-area-inset-left,0px));--railR:max(16px,env(safe-area-inset-right,0px))}
-#sq:not(.wide) :is(.sqtop,.in){
+#sq{padding-inline:0;--railL:max(16px,env(safe-area-inset-left,0px));--railR:max(16px,env(safe-area-inset-right,0px))}
+#sq :is(.sqtop,.in){
  max-width:none;
  padding-left:max(var(--railL),calc((100% - 680px + var(--railL) - var(--railR))/2));
  padding-right:max(var(--railR),calc((100% - 680px + var(--railR) - var(--railL))/2))
@@ -326,7 +327,6 @@ body.mix .pad{cursor:ns-resize}
 .sty{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.sty::-webkit-scrollbar{display:none}
 .sty .tb{flex:none;height:38px;padding:0 12px;font-size:12px;white-space:nowrap}
 .note{font-size:13px;font-weight:700;color:#8a1d16}
-.sqrow{display:grid;grid-template-columns:38px 54px 38px 72px auto minmax(0,1fr);gap:6px;align-items:center}
 .sqrow .tb{height:36px;padding:0;font-size:12px}.sqrow .sqv{height:36px;font-size:24px;border-width:3px}
 .sqrow label{font-weight:700;font-size:12px;white-space:nowrap}.sqrow output{font:18px VT323,monospace}
 .sqrow input[type=range]{height:36px}
@@ -513,9 +513,6 @@ html.dk #pads .capturing::before{color:#ff675f}
 @media(max-width:440px){
  #sq .sqtop{gap:5px}#sq .sqtop .tb{font-size:11px;padding:0 8px}
  #sq .sqtop h2{font-size:16px}
- #sq .sqrow{gap:4px;grid-template-columns:32px 43px 32px 52px auto minmax(0,1fr)}
- #sq .sqrow .tb{font-size:11px}
- #sq .row .tb{padding:0 3px;font-size:11px}
  #sq .sty .tb{padding:0 8px}#sq .sty{touch-action:pan-x}
 }
 #app .tp .tb,#app #ip .tb{font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:0}
@@ -558,203 +555,7 @@ html.dk .pad.empty .nm{color:#878b94}
  #app #ip:not(.noSample) .tb{height:32px}
  #app .tp #bRec{font-size:10px}
 }
-/* STEP uses a full-width channel rack in landscape. The transport and
-   sequence are shared with portrait, so turning never starts a new beat. */
-#sq:not(.wide) .rack{display:none}
-#sq:not(.wide) #sqOptions,#sq:not(.wide) #sqNav{display:contents}
-#sq:not(.wide) #sqOptions :is(.row,.hint){order:1}
-#sq:not(.wide) #sqOptions .portraitTip{display:block;margin-top:6px}
 body.pkon:has(#sq:not([hidden])) #pk{display:none}
-#sq.wide:not([hidden]){
- --case:#262b30;--panel:#363c43;--btn:#424951;--txt:#f2f3f3;--sub:#b8c0c7;--edge:#181c20;
- --signal:#9bf1ba;--tint:color-mix(in srgb,var(--gc) 70%,white);
- --rail:clamp(116px,18vw,214px);--rg:clamp(3px,.47vw,7px);--cut:clamp(4px,.7vw,11px);
- --h:clamp(34px,9.8dvh,46px);--gap:clamp(4px,1.35dvh,10px);
- display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--gap);
- padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
- background:linear-gradient(145deg,#343a40 0%,var(--case) 52%,#1f2429)!important;
- color:var(--txt);color-scheme:dark;overflow:hidden;font:600 12px/1.2 -apple-system,system-ui,sans-serif;
-}
-html.dk #sq.wide:not([hidden]){--case:#14161a;--panel:#22262d;--btn:#30353d;--edge:#0a0c0f;--sub:#afb7c3;background:linear-gradient(#191c20,#101215)!important}
-#sq.wide .sqtop,#sq.wide .in{width:100%;max-width:1420px;margin-inline:auto}
-#sq.wide .sqtop,#sq.wide #sqNav,#sq.wide #sqBanks,#sq.wide #sqLoaded,#sq.wide #sqViews,#sq.wide #sqModes,#sq.wide #sqToolTitle,#sq.wide #sqFoot{
- display:flex;align-items:center;gap:var(--cut)
-}
-#sq.wide .sqtop{padding:0 0 var(--gap);position:static;background:none!important;box-shadow:0 1px 0 var(--edge),0 2px 0 #ffffff0c}
-#sq.wide .in{min-height:0;position:relative;gap:var(--gap);padding:0;grid-template-rows:auto auto minmax(0,1fr)}
-#sq.wide .sqtop h2,#sq.wide .sqtop .tb span,#sq.wide .sqtop .tb::after,#sq.wide #sqParts,#sq.wide .portraitTip,#sq.wide:not(.arr) :is(#sqPlan,#sqModes,#sqFoot),#sq.wide.arr :is(#sqTabs,#sqG,#sqLink){display:none}
-#sq.wide svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}
-#sq.wide :is(.sqtop,#sqNav,#sqToolTitle,#sqFoot) :is(button,select),#sq.wide #sqNav #sqTabs .tb{
- border:0;height:var(--h);flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
- background:linear-gradient(#ffffff08,#00000008),var(--btn);color:var(--txt);
- border-radius:6px;padding:0 clamp(6px,1vw,14px);font:700 clamp(11px,1.4vw,13px)/1 system-ui,sans-serif;
- letter-spacing:.02em;white-space:nowrap;box-shadow:inset 0 1px 0 #ffffff12,0 1px 2px #0006;text-shadow:none;cursor:pointer
-}
-#sq.wide :is(.sqtop,#sqNav) button:active{transform:translateY(1px)}
-#sq.wide :is(.sqtop,#sqNav,#sqPages) button:disabled{opacity:.4;cursor:default}
-#sq.wide .sqtop #sqMark{font-size:clamp(17px,2.2vw,22px);letter-spacing:-1px;font-weight:900;white-space:nowrap;padding-right:5px}
-#sq.wide #sqMark span{color:var(--tint)}
-#sq.wide :is(#sqViews,#sqModes){padding:3px;background:var(--edge);border-radius:8px;gap:1px}
-#sq.wide :is(#sqViews,#sqModes) button{background:transparent;box-shadow:none;color:var(--sub);height:calc(var(--h) - 4px);border-radius:5px}
-#sq.wide #sqViews button[aria-pressed=true],#sq.wide #sqModes button[aria-pressed=true]{color:#191f26;background:#e4e8eb}
-#sq.wide #sqModes [data-tool=erase][aria-pressed=true]{background:#ff9184}
-#sq.wide #sqModes [data-tool=copy][aria-pressed=true]{background:var(--signal)}
-#sq.wide #sqViews svg{stroke-width:2.7;width:17px}
-#sq.wide .sqtop :is(#sqUndo,#sqRedo),#sq.wide #sqNav #sqMute{width:clamp(34px,5vw,46px);padding:0}
-#sq.wide .sqtop #sqUndo{margin-left:auto}
-#sq.wide .sqtop #sqPlay{order:-1;background:var(--signal);color:#102b21;min-width:clamp(62px,9vw,92px)}
-#sq.wide .sqtop #sqPlay.on{background:#ff998b;color:#41160a}
-#sq.wide #sqPlay::before{content:'';width:10px;height:12px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
-#sq.wide #sqPlay.on::before{clip-path:none;height:10px}
-#sq.wide .sqtop #sqTempo{order:-1;letter-spacing:.03em;background:var(--edge);font-size:10px;color:var(--sub)}
-#sq.wide .sqtop #sqTempo b{font:700 clamp(16px,2.3vw,21px)/1 ui-monospace,monospace;color:var(--txt)}
-#sq.wide .sqtop #sqMark,#sq.wide .sqtop #sqViews{order:-2}
-#sq.wide .sqtop #sqViews{margin-right:auto}
-#sq.wide .sqtop #sqTools[aria-expanded=true],#sq.wide #sqToolTitle #sqMetro[aria-pressed=true]{background:var(--signal);color:#102b21}
-#sq.wide #sqNav{--h:clamp(32px,9dvh,42px);padding-top:2px}
-#sq.wide #sqNav select{display:block;background-color:var(--panel);padding:0 3px 0 7px;font-size:12px}
-#sq.wide #sqNav #sqBank{color:var(--tint);font-weight:800;border-left:3px solid var(--tint)}
-#sq.wide #sqNav #sqBanks{flex:1 1 22%;gap:4px}
-#sq.wide #sqNav #sqLoaded{gap:4px;overflow:auto;touch-action:pan-x;scrollbar-width:none;padding:1px 0 2px}
-#sq.wide #sqNav #sqLoaded button{min-width:var(--h);padding:0;color:color-mix(in srgb,var(--bank) 64%,#fff);background:var(--panel);font-size:14px}
-#sq.wide #sqNav #sqLoaded button[aria-pressed=true]{background:color-mix(in srgb,var(--bank) 67%,#fff);color:#151719}
-#sq.wide #sqNav #sqLoaded button.off{text-decoration:line-through;opacity:.6}
-#sq.wide #sqNav #sqMute{background:var(--panel);width:var(--h)}
-#sq.wide button.silent,#sq.wide #sqNav #sqMute.silent{color:#ff9184}
-#sq.wide #sqNav #sqTabs{flex:0 1 auto;padding:2px;gap:4px;touch-action:pan-x}
-#sq.wide #sqNav #sqTabs .tb{min-width:clamp(26px,4.3vw,62px);padding:0 6px;background:var(--panel);position:relative;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
-#sq.wide #sqNav #sqTabs .tb.sel{background:var(--tint);color:#16191d}
-#sq.wide #sqNav #sqTabs .tb.current:after{content:'';position:absolute;display:block;inset:auto 15% 3px;width:auto;height:3px;background:var(--signal);border-radius:4px;box-shadow:none}
-#sq.wide #sqNav #sqTabs .tb.current.sel:after{background:#1c2928}
-#sq.wide #sqNav #sqLink{color:var(--sub);background:var(--panel);letter-spacing:.04em;font-size:10px}
-#sq.wide #sqNav #sqLink[aria-pressed=true]{color:var(--signal);background:#213c34}
-#sq.wide #sqRule,#sq.wide #sqG .sr,#sq.wide .planRow{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:var(--cut)}
-#sq.wide #sqRule{height:clamp(24px,6.5dvh,34px);color:var(--sub);font-size:clamp(10px,1.4vw,13px);font-variant-numeric:tabular-nums}
-#sq.wide #sqPages{display:flex;align-items:center;justify-content:space-between;gap:2px}
-#sq.wide #sqRange{flex:1;text-align:center;white-space:nowrap;font-weight:700;letter-spacing:.05em}
-#sq.wide #sqPages button{display:grid;place-items:center;border-radius:5px;border:0;height:100%;width:28%;background:var(--btn)}
-#sq.wide #sqPages button:disabled{background:none}
-#sq.wide #sqScale,#sq.wide #sqG .sc{display:grid;gap:var(--rg);grid-template-columns:repeat(16,minmax(0,1fr))}
-#sq.wide #sqScale b{display:grid;place-items:center;border-radius:4px;font-weight:500}
-#sq.wide #sqScale b:nth-child(4n+1),#sq.wide.arr #sqScale b{font-weight:800;color:var(--txt)}
-#sq.wide #sqScale b.current{background:var(--signal);color:#172820}
-#sq.wide #sqG{min-height:0;grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:var(--rg);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-#sq.wide #sqG #sqEmpty{align-self:center;grid-row:1/-1}
-#sq.wide #sqG .sr{min-height:0}
-#sq.wide #sqG .sn,#sq.wide .planLabel{
- display:grid;grid-template-columns:clamp(30px,4.2vw,46px) minmax(0,1fr);grid-template-rows:1fr;
- border-radius:5px;background:var(--panel);box-shadow:inset 0 1px 0 #ffffff0f,0 1px 1px #0004;overflow:hidden
-}
-#sq.wide #sqG .sn .snm,#sq.wide .planLabel button,#sq.wide .sqSpeaker{
- border:0;display:flex;align-items:center;gap:6px;padding:0 6px;font:650 clamp(11px,1.5vw,14px)/1.15 system-ui,sans-serif;color:var(--txt);background:none
-}
-#sq.wide #sqG .snm span,#sq.wide .planLabel span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sq.wide #sqG .snm small{color:var(--tint);font:700 11px/1 ui-monospace,monospace}
-#sq.wide #sqG .snm:active,#sq.wide .planLabel button:active{background:var(--btn)}
-#sq.wide #sqG .sn .sqSpeaker,#sq.wide .planLabel .sqSpeaker{padding:0;justify-content:center;color:var(--sub);background:#0002}
-#sq.wide #sqG .sn .sqSpeaker.silent,#sq.wide .planLabel .sqSpeaker.silent{color:#ff998b}
-#sq.wide .sqSpeaker svg{width:17px;height:17px}
-#sq.wide #sqG .sc b{
- display:block;position:relative;cursor:crosshair;min-height:0;overflow:hidden;border-radius:clamp(3px,.55vw,7px);
- background:linear-gradient(#ffffff08,#00000008),color-mix(in srgb,var(--btn) 84%,#abbac9);
- box-shadow:inset 0 1px 0 #fff2,inset 0 -2px 0 #0002,0 1px 2px #0006;touch-action:none
-}
-#sq.wide #sqG .sc b.alt{background:linear-gradient(#ffffff08,#00000008),color-mix(in srgb,var(--btn) 74%,#ab746d)}
-#sq.wide #sqG .sc b:nth-child(4n+5),#sq.wide:not(.arr) #sqScale b:nth-child(4n+5){margin-left:calc(var(--rg)*.65)}
-#sq.wide #sqG .sc b.on{
- background:linear-gradient(#ffffff32,#ffffff02 65%,#0001),color-mix(in srgb,var(--gc) 86%,#fff);
- box-shadow:inset 0 1px 0 #fff7,inset 0 -2px 0 #0003,0 0 6px color-mix(in srgb,var(--gc) 30%,transparent)
-}
-#sq.wide #sqG .sc b.on.alt{background:linear-gradient(#ffffff32,#ffffff02 65%,#0001),color-mix(in srgb,var(--gc) 66%,#fff)}
-#sq.wide #sqG .sc b.on.lo{background:color-mix(in srgb,var(--gc) 55%,var(--btn))}
-#sq.wide #sqG .sc b.on::after{content:'';display:block;position:absolute;left:15%;bottom:16%;height:clamp(2px,.6dvh,4px);border-radius:3px;background:#191a1eaa;width:calc(var(--vel,1)*70%)}
-#sq.wide #sqG .sc b.ph{outline:2px solid var(--signal);outline-offset:-2px}
-#sq.wide #sqG .sc b.on.ph{box-shadow:inset 0 0 14px #fff9}
-#sq.wide #sqG.bankOff .sc{opacity:.5}
-#sq.wide #sqG .sr.muted .snm{color:var(--sub)}
-/* Arrangement shows one editable clip per group and bar. */
-#sq.wide.arr .in{grid-template-rows:auto auto minmax(0,1fr) auto}
-#sq.wide.arr #sqPlan{display:grid;grid-auto-rows:minmax(44px,clamp(54px,19dvh,134px));gap:var(--cut);align-content:start;overflow-y:auto;min-height:0;scrollbar-width:thin}
-#sq.wide.arr #sqScale,#sq.wide .planBars{display:grid;grid-template-columns:repeat(var(--bars),minmax(0,1fr));gap:var(--rg)}
-#sq.wide .planLabel{border-left:3px solid var(--bank);color:var(--txt)}
-#sq.wide .planLabel.active{background:var(--btn)}
-#sq.wide .planLabel button[data-lane]{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;overflow:hidden}
-#sq.wide .planLabel b{color:color-mix(in srgb,var(--bank) 64%,white);white-space:nowrap}
-#sq.wide .planLabel small{font-size:10px;font-weight:500;color:var(--sub)}
-#sq.wide .planBars button{
- border:1px solid #ffffff18;position:relative;border-radius:5px;overflow:hidden;
- background:repeating-linear-gradient(to right,#ffffff10 0 1px,transparent 1px 25%),var(--edge);
- color:color-mix(in srgb,var(--bank) 67%,#fff);font-size:18px;touch-action:pan-y
-}
-#sq.wide .planBars button.filled{
- background:repeating-linear-gradient(to right,#ffffff18 0 1px,transparent 1px 25%),color-mix(in srgb,var(--bank) 23%,var(--edge));
- border-top:3px solid var(--bank);border-radius:5px
-}
-#sq.wide .planBars button:focus-visible{outline-offset:-2px}
-#sq.wide .planBars svg{position:absolute;inset:8% 3%;width:94%;height:84%;fill:currentColor;stroke:none}
-#sq.wide .planBars button.source{outline:2px solid var(--signal);outline-offset:-2px}
-#sq.wide .planRow.muted .planBars{opacity:.43}
-#sq.wide #sqPlan.painting button[data-bar]{touch-action:none;cursor:crosshair}
-#sq.wide .planBars button.now::after{content:'';position:absolute;top:0;bottom:0;left:var(--head);width:2px;background:#d2ffdb;box-shadow:0 0 6px #5ffb81;pointer-events:none}
-#sq.wide.arr #sqFoot{justify-content:space-between;min-height:32px;color:var(--sub);font-weight:500;font-size:clamp(11px,1.6vw,14px)}
-#sq.wide #sqFoot #sqResetCopy[hidden]{display:none}
-#sq.wide #sqFoot #sqResetCopy{height:31px;padding:0 10px}
-#sq.wide #sqOptions{display:none}
-#sq.wide.options #sqOptions{
- display:grid;position:absolute;right:0;top:0;z-index:4;max-height:100%;width:min(590px,100%);overflow:auto;gap:12px;
- padding:12px 15px 16px;background:var(--panel);box-shadow:0 0 0 1px #ffffff24,0 14px 34px #0008;border-radius:10px
-}
-#sq.wide.options .in:before{content:'';position:absolute;inset:0;background:#0b0f15a6;z-index:3}
-#sq.wide #sqToolTitle{font-size:15px}
-#sq.wide #sqToolTitle strong{margin-right:auto}
-#sq.wide #sqToolTitle #sqDone{background:#e4e8eb;color:#191f26}
-#sq.wide #sqOptions .hint{color:var(--sub);margin:0;line-height:1.4}
-#sq.wide #sqOptions .tb{background:var(--btn);color:var(--txt);box-shadow:inset 0 1px 0 #fff1,0 1px 3px #0004;text-shadow:none}
-#sq.wide #sqOptions .tb.sel{color:var(--tint);border:1px solid var(--tint)}
-#sq.wide #sqNote{color:#ffb4a0}
-#sq.wide #sqNote #sqUse{background:var(--signal);color:var(--edge)}
-#sq.wide #sqOptions .sty{touch-action:pan-x}
-#sq.wide #sqOptions .sqrow{order:-1}
-#sq.wide #sqOptions #sqToolTitle{order:-2}
-#sq.wide #sqOptions .hint{font-size:12px}
-#sq.wide #sqOptions .row #sqClr{color:#ffac9b}
-#sq.wide #sqVelocity{z-index:5}
-@media(max-width:880px){
- #sq.wide #sqNav #sqLink span,#sq.wide .sqtop #sqTools span{display:none}
- #sq.wide #sqNav #sqLink,#sq.wide .sqtop #sqTools{width:var(--h);padding:0}
-}
-@media(max-width:740px){
- #sq.wide #sqMark,#sq.wide #sqViews svg{display:none}
- #sq.wide #sqNav #sqBanks{flex:1 1 auto}
- #sq.wide #sqNav #sqTabs{flex-shrink:2}
- #sq.wide #sqNav #sqTabs .tb{min-width:26px;padding:0 4px}
- #sq.wide #sqG .snm small{display:none}
- #sq.wide #sqNav #sqBank{max-width:88px}
-}
-@media(max-width:610px){
- #sq.wide .sqtop #sqTempo,#sq.wide #sqNav #sqLoaded{display:none}
- #sq.wide .sqtop #sqViews button,#sq.wide #sqNav #sqModes button{padding:0 6px;font-size:10px}
- #sq.wide #sqNav #sqBanks{flex:1 0 auto}
- #sq.wide #sqNav #sqBank{width:68px}
- #sq.wide #sqNav #sqTabs{gap:2px;flex:0 1 auto}
- #sq.wide #sqNav #sqTabs .tb{min-width:23px}
- #sq.wide #sqNav #sqLength{width:69px}
- #sq.wide #sqNav select{font-size:11px}
- #sq.wide .sqtop #sqPlay{min-width:54px}
-}
-@media(max-height:355px){
- #sq.wide:not([hidden]){--h:32px;--gap:4px}
- #sq.wide #sqNav{--h:30px}
- #sq.wide #sqRule{height:22px}
- #sq.wide #sqFoot{min-height:24px}
-}
-#sq.wide #sqPages button[hidden]{display:none}
-#sq.wide #sqRoleEdit summary{cursor:pointer;padding:8px 0;font-size:13px;color:var(--txt)}
-#sqRolesList{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px}
-#sqRolesList label{display:flex;align-items:center;gap:6px}
-#sqRolesList span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#sqRolesList select{flex:none;margin-left:auto;height:32px;background:var(--edge);border:0;border-radius:4px;color:var(--txt)}
-#sq.wide #sqNav #sqBank option{color:#fff;background:#2b3138}
 #mxQuick{display:none}
 body.mix #app .tp > button:not(.r2){display:none}
 body.mix #mxQuick{grid-column:1/-1;display:grid;grid-template-columns:1.3fr repeat(4,minmax(0,1fr));gap:4px}
@@ -1334,7 +1135,7 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
  body.mix:not(.ei):not(.scr) #app #mxQuick{grid-area:3/1/6/3}
  body:not(.ei):not(.scr) #app#app :is(.brand,.tp) .tb,body:not(.ei):not(.scr) #app#app #settingsWide{font-size:clamp(9px,1.48vw,14px)!important}
 }
-#kt .in,#sq:not(.wide) .in{grid-template-columns:minmax(0,1fr)}
+#kt .in,#sq .in{grid-template-columns:minmax(0,1fr)}
 #kt .in{gap:10px}
 #kt .hint{margin:0;line-height:1.4}
 #ktActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1352,15 +1153,8 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
 #sq #sqSty [data-s]{flex:none;touch-action:pan-x;white-space:nowrap}
 #sq #sqSty .liftStyle{opacity:.38;outline:2px dashed currentColor}
 #styleFloat{position:fixed;pointer-events:none;z-index:999;background:#ac3425;color:#fff;border-radius:7px;padding:10px 13px;font:bold 14px sans-serif;transform:translate(-50%,-120%);box-shadow:0 5px 14px #0005}
-#sq:not(.wide) #sqParts{grid-template-columns:repeat(4,minmax(0,1fr))}
-#sq:not(.wide) #sqParts button{padding:0 2px;font-size:12px}
 #sqTabs{overflow-x:auto;min-width:0;scrollbar-width:none}
-#sq:not(.wide) #sqTabs button{min-width:48px;padding:0 4px;white-space:nowrap}
-#sq:not(.wide) #sqTabs:empty{display:none}
 #mapOpen svg{height:18px;vertical-align:middle;width:18px;margin-right:3px}
-#sq.wide #mapOpen{display:none}
-#sq.wide #wideMap{display:block}
-#wideMap{display:none}
 #beatMap{background:var(--ch);color:var(--ink);margin:auto;padding:10px;width:min(94vw,1180px);height:88dvh;max-height:90dvh;border:1px solid #7776;border-radius:12px}
 #beatMap[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:9px}
 #beatMap::backdrop{background:#000a}
@@ -1370,15 +1164,6 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
 #mapCanvas{width:100%;height:100%;min-height:0;touch-action:none;cursor:grab;border-radius:6px}
 #beatMap small{font:13px system-ui}
 @media(orientation:landscape) and (max-height:550px){
- #sq:not(.wide) :is(.sqtop,.in){max-width:950px}
- #sq:not(.wide) .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 12px}
- #sq:not(.wide) .in>*:not(#sqNav,#sqOptions),#sq:not(.wide) #sqOptions>:is(.hint,.row,.note){grid-column:1/-1}
- #sq:not(.wide) #sqTabs{grid-column:1;grid-row:2}
- #sq:not(.wide) #sqParts{grid-column:2;grid-row:2}
- #sq:not(.wide) .sqrow{grid-column:2;grid-row:1;grid-template-columns:30px 42px 30px 52px auto minmax(0,1fr);gap:4px}
- #sq:not(.wide) #sqStylePicker{grid-column:1;grid-row:1}
- #sq:not(.wide) .sqtop{padding-block:4px}
- #sq:not(.wide) #sqG .sc b{min-height:36px}
 }
 #ktActions:has(.rnE){grid-template-columns:1fr}
 #ktActions:has(.rnE) #ktMy{display:none}
@@ -1407,16 +1192,14 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
 @media(orientation:landscape) and (max-height:550px){
  #app #lMode.hasPages{font-size:min(1em,clamp(10px,1.6vw,14px))}
 }
-#beatPages,#toolPages{height:100%;font-size:13px;padding:0 3px;min-height:30px}
-#sq:not(.wide) #toolPages,#sq.wide #beatPages{display:none}
-#sq:not(.wide) #beatPages:not([hidden]){grid-column:1/-1;height:34px}
+#beatPages{height:100%;font-size:13px;padding:0 3px;min-height:30px}
 #pagePicker{width:min(94vw,540px)}
 #pageChoices,#pageSounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}
 #pageSounds strong{grid-column:1/-1;margin-top:4px}
 #pageSounds button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pageEdit,#pageDelete{width:100%}
 #pageDelete{position:sticky;bottom:0}
-#sq #beatPages[hidden],#sq #toolPages[hidden],#pagePicker [hidden]{display:none!important}
+#sq #beatPages[hidden],#pagePicker [hidden]{display:none!important}
 
 @media(orientation:landscape){
  body:not(.scr):not(.ei) #app #bRec{grid-area:3/1}
@@ -1446,26 +1229,14 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
 }
 #wv{-webkit-touch-callout:none;touch-action:none}
 #trimLens{position:fixed;z-index:200;pointer-events:none;width:clamp(156px,42vw,222px);height:clamp(83px,12dvh,113px);border-radius:50%;mask-image:radial-gradient(ellipse closest-side,#000 82%,#000d 94%,transparent);-webkit-mask-image:radial-gradient(ellipse closest-side,#000 82%,#000d 94%,transparent)}
-/* Keep the tablet arrangement tools, match the pad finish. */
-html:not(.dk) #sq.wide:not([hidden]){--case:#c9c4b8;--panel:#34322e;--btn:#363430;--txt:#faf8f2;--sub:#d9d4c9;--edge:#877f70;--tint:#ffc46a;--signal:#bded9e;background:linear-gradient(#d5d0c4,#b6afa2)!important}
-html:not(.dk) #sq.wide #sqG .sc b:not(.on){background:#e5e0d6;box-shadow:inset 0 1px #fffa,inset 0 -3px #0002}
-html:not(.dk) #sq.wide #sqG .sc b.alt:not(.on){background:#c6c0b4}
-html:not(.dk) #sq.wide #sqG .sc b.on{background:linear-gradient(#fa6a53,#c32b20);box-shadow:inset 0 1px #fff7,inset 0 -2px #0002}
-html:not(.dk) #sq.wide #sqRule{color:#27251f}
-html:not(.dk) #sq.wide #sqTempo{background:#b7c79f;color:#28321f;box-shadow:inset 0 0 0 3px #25251f}
-html:not(.dk) #sq.wide :is(#rackZoomBox,#sqFoot){color:#282722}
 
 #bp{z-index:30;overflow:auto;align-items:safe center;padding-block:calc(var(--ps-top) + 12px) calc(var(--ps-bottom) + 12px);touch-action:pan-y}
 #bp .bpIn{max-height:100%;overflow-y:auto;touch-action:pan-y}
 #swingRow{display:grid;grid-template-columns:85px 1fr;gap:10px;align-items:center;font-weight:bold}
-#swingRow input,#sqZoom,#rackZoom{width:100%;min-width:0;touch-action:none;accent-color:#cc4132}
+#swingRow input,#sqZoom{width:100%;min-width:0;touch-action:none;accent-color:#cc4132}
 #swingRow input{height:36px}
 #sqBpm{padding:0;cursor:pointer}
-#sq:not(.wide) #sqRule{display:grid;grid-template-columns:72px minmax(0,1fr);grid-column:1/-1;align-items:center;gap:4px;font:700 11px monospace;height:25px}
-#sq:not(.wide) #sqPages,#sq.wide #gridRange,#sq:not(.wide) #rackZoomBox,#sq.arr #rackZoomBox{display:none}
 #gridRange{text-align:center}
-#sq:not(.wide) #sqScale{display:grid;height:100%}
-#sq:not(.wide) #sqScale b{display:grid;place-items:center}
 #sq:not(.arr) #sqScale{touch-action:none;user-select:none;cursor:grab}
 #sq:not(.arr) #sqScale:active{cursor:grabbing}
 #sq:not(.arr) #sqScale,#sq:not(.arr) #sqG .sc{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:2px}
@@ -1478,13 +1249,8 @@ html:not(.dk) #sq.wide :is(#rackZoomBox,#sqFoot){color:#282722}
 #sq.dense:not(.arr) #sqScale b.barStart{background:none;color:inherit;display:flex;align-items:center;justify-content:flex-start}
 #sq.dense:not(.arr) #sqScale b:not(.barStart){visibility:hidden}
 #sq:not(.arr) #sqScale b.barStart.current{background:#ac3126;color:#fff}
-#sq.wide:not(.arr) #sqG .sc b:nth-child(4n+5),#sq.wide:not(.arr) #sqScale b:nth-child(4n+5){margin-left:0}
 #sq:not(.arr) #sqScale b.barStart{font-size:11px}
-#sq.wide #sqNav #rackZoomBox{flex-shrink:0;flex-basis:clamp(105px,13vw,155px)}
-#sq.wide:not(.arr) #rackZoomBox{display:flex;align-items:center;gap:6px;flex:0 1 155px;min-width:100px;font-size:12px}
-#rackZoom{height:34px}
 @media(orientation:landscape) and (max-height:550px){
- #sq:not(.wide) #sqRule{height:21px}
  #bp .bpIn{gap:6px;padding:10px}
  #bp .bpIn #bpV{font-size:40px}
  #bp .bpB .tb,#bp #bpTap{height:36px}
@@ -1563,7 +1329,7 @@ html.dk #grps .sel .pageStack{color:#101112}
 
 
 #sqStylePicker{min-width:0;display:grid;gap:4px}
-#sqVariant{display:flex;align-items:center;gap:4px;justify-content:center;min-width:0}
+#sqVariant{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px;justify-content:center;min-width:0}
 #sqVariant .tb{width:40px;min-width:40px;height:34px;font-size:23px;line-height:1;padding:0}
 #sqVariantLabel{flex:1;text-align:center;white-space:nowrap;font:700 12px/1.1 system-ui,sans-serif}
 #mxAuditionRow{display:flex;justify-content:flex-end;margin:4px 0;min-width:0}
@@ -1838,7 +1604,83 @@ body.rq:not(.ei,.scr) #app#app .bx{display:none}
 @media(orientation:portrait) and (max-width:560px){#app#app#app .tp #bRpt{font-size:clamp(8.5px,2.6vw,12px)}}
 @media(max-width:370px){#app#app#app .tp #bRpt{font-size:8.5px;letter-spacing:-.01em;line-height:1.05}body.ei #app#app #rateQ{gap:1px}body.ei #app #rateQ .tb{font-size:9px}}
 #sq#sq#sq .goBack{color:#24231f;background:linear-gradient(#f4f1ea,#d3cec2);text-shadow:none;white-space:nowrap}
-#sq#sq.wide .sqtop #sqX{order:-3;width:auto;min-width:84px}
+/* BEAT: one layout everywhere. Two controls share a line as soon as there is room. */
+#sq{--rail:72px;--bh:38px;--bf:12px;-webkit-overflow-scrolling:touch}
+#sq .in{align-items:center}
+#sq :is(#sqTempoRow,#sqBarsRow,#sqZoomRow,#sqActs,#sqParts,#sqModes){display:grid;gap:6px;align-items:center;min-width:0}
+#sq #sqTempoRow{grid-template-columns:minmax(0,1.35fr) minmax(calc(var(--bh)*2 + 52px),1fr);gap:10px}
+#sq #sqTempoRow .sqrow{display:grid;grid-template-columns:var(--bh) minmax(0,1fr) var(--bh);gap:6px}
+#sq #sqBarsRow{grid-template-columns:minmax(0,1fr) 68px}
+#sq #sqBarsRow #sqTabs{padding:4px;margin:-4px}
+#sq#sq #sqSty{padding:4px;margin:-4px}
+#sq #sqZoomRow{grid-template-columns:auto minmax(0,1fr);font:700 var(--bf) "Archivo Narrow",Arial,sans-serif}
+#sq #sqParts{grid-template-columns:repeat(4,minmax(0,1fr))}
+#sq #sqActs{grid-template-columns:repeat(5,minmax(0,1fr))}
+#sq #sqModes{grid-template-columns:1.3fr repeat(3,minmax(0,1fr))}
+#sq#sq :is(#sqTempoRow,#sqBarsRow,#sqActs,#sqParts,#sqModes,#sqSty,#sqFoot) .tb{height:var(--bh);font-size:var(--bf);padding:0 3px;min-width:0;line-height:1.05}
+#sq#sq #sqSty .tb{padding:0 11px}
+#sq#sq #sqActs .tb{white-space:normal;padding:0 1px;font-size:min(var(--bf),3vw)}
+html.dk #sq#sq#sq #sqActs .tb{letter-spacing:0;font-family:"Archivo Narrow",var(--ui)}
+#sq#sq #sqBarsRow #sqTabs .tb{min-width:50px}
+#sq#sq #sqVariant .tb{width:var(--bh);min-width:0;font-size:22px}
+#sq#sq #sqBpm{height:var(--bh);width:100%}
+#sq #sqVariantLabel{font-size:var(--bf);font-family:"Archivo Narrow",Arial,sans-serif;overflow:hidden;text-overflow:ellipsis}
+#sq #sqRule{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);align-items:center;gap:4px;font:700 11px monospace;height:25px}
+#sq #sqScale{display:grid;height:100%}#sq #sqScale b{display:grid;place-items:center}
+#sq .sr{grid-template-columns:var(--rail) minmax(0,1fr)}
+#sq #beatPages:not([hidden]){height:34px}
+#sq #sqHelp{margin:0;padding:0 0 0 17px;display:grid;gap:5px;font-size:13px;line-height:1.35}
+#sq #sqHelp[hidden],#sq #sqArrange[hidden]{display:none}
+#sq:not(.arr) :is(#sqPlan,#sqModes,#sqFoot),#sq.arr :is(#sqSty,#sqVariant,#sqTabs,#sqParts,#sqG,#sqActs,#sqZoomRow,#sqNote,#beatPages,#sqHelp){display:none!important}
+@media(min-width:560px){
+ #sq#sq :is(.sqtop,.in){padding-left:var(--railL);padding-right:var(--railR)}
+ #sq .in{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 14px}
+ #sq .in>:not(#sqSty,#sqTempoRow,#sqBarsRow,#sqParts,#sqActs,#sqZoomRow,#sqModes){grid-column:1/-1}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #sq{--bh:34px;--bf:11.5px}
+ #sq .in{gap:6px 12px}#sq .sqtop{padding-block:4px}#sq #sqRule{height:21px}
+ #sq #sqG .sc b{min-height:30px}
+}
+@media(min-width:560px) and (max-width:640px){#sq .in{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}#sq #sqTempoRow{gap:6px}#sq #sqVariant{gap:3px}}
+@media(min-width:700px) and (min-height:551px){
+ #sq{--rail:128px;--bh:42px;--bf:14px;--cell:clamp(24px,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 336px)/var(--n,16)),46px)}
+ #sq .sqtop .tb{height:44px;font-size:14px;padding:0 16px}#sq .sqtop h2{font-size:22px}
+ #sq #sqParts:has(#sqArrange:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.25fr)}
+ #sq #sqBarsRow{grid-template-columns:minmax(0,1fr) 88px}
+ #sq #sqRule{font-size:13px;height:28px}
+ #sq#sq #sqG .sc b{min-height:var(--cell)}
+ #sq#sq #sqG .sn{display:flex;align-items:center}
+ #sq#sq #sqG .snm{flex:1;min-width:0;height:100%;font-size:14px;padding:0 4px 0 9px}
+ #sq#sq #sqG .srl{height:100%;font-size:10px;padding:0 8px 0 2px}
+ #sq #sqHelp{font-size:15px;grid-template-columns:1fr 1fr;column-gap:36px}
+}
+/* Arrange: whole bars of every group, in the same keys and cells. */
+#sq.arr .in{grid-template-columns:minmax(0,1fr) 200px 88px}
+#sq.arr .in>:is(#sqRule,#sqPlan,#sqFoot){grid-column:1/-1}
+#sq.arr #sqModes{order:-1}#sq.arr :is(#sqTempoRow,#sqBarsRow){grid-template-columns:minmax(0,1fr)}
+#sqModes [data-tool][aria-pressed=true]{background:linear-gradient(#e2503f,#b5271d);color:#fff}
+#sq.arr #sqScale,.planBars{display:grid;grid-template-columns:repeat(var(--bars),minmax(0,1fr));gap:4px}
+#sqPlan{display:grid;gap:5px}
+.planRow{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:4px;height:clamp(52px,9dvh,84px)}
+.planLabel{display:grid;grid-template-columns:36px minmax(0,1fr);border-radius:5px;overflow:hidden;background:#2a2926;border-left:4px solid var(--bank)}
+.planLabel.active{box-shadow:0 0 0 2px var(--bank)}
+.planLabel button{border:0;background:none;color:#ece8de;padding:0;text-align:left;font:700 14px "Archivo Narrow",Arial,sans-serif}
+.planLabel small{display:block;font-size:11px;opacity:.7}
+.planLabel .sqSpeaker{display:grid;place-items:center}
+.sqSpeaker svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.planLabel .sqSpeaker.silent{color:#ff8b7c}
+.planBars button{position:relative;min-width:0;padding:0;border:0;border-radius:4px;overflow:hidden;background:#dcd7cc;color:#8d877b;font-size:18px;box-shadow:inset 0 -2px 0 #0002}
+.planBars button.filled{color:color-mix(in srgb,var(--bank) 80%,#000)}
+.planBars svg{position:absolute;inset:8% 3%;width:94%;height:84%;fill:currentColor}
+.planBars button.source{outline:3px solid #d9352b;outline-offset:-3px}
+.planRow.muted .planBars{opacity:.45}
+#sqPlan.painting button[data-bar]{touch-action:none;cursor:crosshair}
+.planBars button.now::after{content:'';position:absolute;top:0;bottom:0;left:var(--head);width:2px;background:#d9352b;pointer-events:none}
+#sqFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;font-size:14px}
+#sqFoot #sqResetCopy{width:130px}#sqFoot #sqResetCopy[hidden]{display:none}
+html.dk .planLabel{background:#1c1d20}html.dk .planBars button{background:#25262a;color:#666a72}
+html.dk .planBars button.filled{color:var(--bank)}
 /* Every screen starts in the status bar's colour and eases into its own glow, so no
    line shows where the bar ends. */
 html:not(.dk) :is(#ed,#kt,#sq,#qz,#mt,#sl,#st,#mc,#br,#nb){background:linear-gradient(#d4cfc3,rgba(212,207,195,0) 110px),radial-gradient(130% 70% at 15% 0%,rgba(255,255,255,.38),transparent 60%),linear-gradient(#d4cfc3,#c0baad 55%,#b0aa9d)}
@@ -1931,8 +1773,6 @@ html.upright body.scr #app{max-width:min(620px,calc(var(--ps-vh)*.67))!important
 #br .brT span{font-size:12px}
 #br .brT b{font-size:20px}
 #br .tb:disabled{opacity:.5}
-html:not(.dk) #sq.wide #sqScale b:nth-child(4n+1):not(.barStart){color:#34332e}
-html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 
 #br .in,#brL,#br .libGrid,#brPads{grid-auto-columns:minmax(0,1fr)}
 #br .in *,#learn36 input{min-width:0;box-sizing:border-box}
@@ -2121,51 +1961,45 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
  <div class="sqtop">
   <button class="tb goBack light nl" id="sqX" aria-label="Back to pads">PADS</button>
   <h2>Beat <select id="sqGrp" aria-label="Step group"></select></h2>
-  <strong class="rack" id="sqMark">PS<span>–</span>16</strong>
-  <div class="rack" id="sqViews" role="group" aria-label="Sequencer view">
-   <button id="sqSteps"><svg viewBox="0 0 20 20"><path d="M3 5h3m3 0h2m3 0h3M3 10h3m3 0h2m3 0h3M3 15h3m3 0h2m3 0h3"/></svg>STEPS</button>
-   <button id="sqArrange"><svg viewBox="0 0 20 20"><path d="M2 5h10m2 0h4M5 10h10M2 15h4m2 0h10"/></svg>ARRANGE</button>
-  </div>
-  <button class="tb nl" id="sqUndo" title="Undo" aria-label="Undo"><svg class="rack" viewBox="0 0 20 20"><path d="M7 3 2 8l5 5M2 8h10a5 5 0 0 1 5 5v3"/></svg><span>UNDO</span></button>
-  <button class="tb nl" id="sqRedo" title="Redo" aria-label="Redo"><svg class="rack" viewBox="0 0 20 20"><path d="m13 3 5 5-5 5m5-5H8a5 5 0 0 0-5 5v3"/></svg><span>REDO</span></button>
+  <button class="tb nl" id="sqUndo" title="Undo" aria-label="Undo"><span>UNDO</span></button>
+  <button class="tb nl" id="sqRedo" title="Redo" aria-label="Redo"><span>REDO</span></button>
   <button class="tb" id="sqPlay">PLAY</button>
-  <button id="sqTempo" class="rack" title="Set tempo and swing"><b id="sqSpeed">90</b> BPM</button>
-  <button id="sqTools" class="rack" aria-label="Beat tools" title="Tempo, swing, generator and tools" aria-controls="sqOptions" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M2 5h9m3 0h4M2 10h4m3 0h9M2 15h9m3 0h4M12 3v4M7 8v4m5 1v4"/></svg><span>TOOLS</span></button>
  </div>
  <div class="in">
-  <div id="sqOptions">
-   <div class="rack" id="sqToolTitle"><strong>Beat tools</strong><button id="sqMetro">CLICK</button><button id="toolPages" hidden></button><button id="wideMap">MAP</button><button id="sqDone">DONE</button></div>
-   <div id="sqStylePicker"><div class="sty" id="sqSty"></div><div id="sqVariant"><button class="tb nl" id="sqVariantPrev" aria-label="Previous beat variation">‹</button><output id="sqVariantLabel">1 / 8</output><button class="tb nl" id="sqVariantNext" aria-label="Next beat variation">›</button></div><button class="tb nl" id="sqSmartBass" hidden style="display:none">SMART BASSLINE</button></div>
-   <div id="sqNote" class="note" hidden><span id="sqWhy"></span><button class="tb nl" id="sqUse"></button></div>
-   <div class="sqrow"><button class="tb nl" id="sqDn" aria-label="BPM down">−</button><button class="sqv" id="sqBpm" aria-label="Tempo and swing">90</button><button class="tb nl" id="sqUp" aria-label="BPM up">+</button><button class="tb nl" id="sqBars">2 BARS</button><label for="sqZoom">ZOOM</label><input type="range" id="sqZoom" min="0" max="100" step="0.1" aria-label="Zoom beat timeline"></div>
-   <div class="row"><button class="tb nl" id="sqMove" aria-pressed="false">MOVE STEP</button><button class="tb nl" id="sqQ">QUANTIZE</button><button class="tb nl" id="sqRoles">RESET ROLES</button><button class="tb nl" id="sqClr">CLEAR GROUP</button></div>
-   <details id="sqRoleEdit" class="rack"><summary>Assign drum roles</summary><div id="sqRolesList"></div></details>
-   <p class="hint">Zoom out to see all bars. Drag the ruler to scroll. Tap BPM for swing. Swipe styles. Hold and drag to reorder. Tap a style for a beat. Use the arrows to choose one of eight variations. Tap or drag to draw steps. Hold a step, then slide up or down to adjust velocity. Tap a sound to hear it, double-tap to mute. Tap its role to change how the generator uses it. <b class="portraitTip">Open MAP to zoom and move across groups. Tap a bar to edit.</b></p>
+  <div class="sty" id="sqSty"></div>
+  <div id="sqTempoRow">
+   <div id="sqVariant"><button class="tb nl" id="sqVariantPrev" aria-label="Previous beat variation">‹</button><output id="sqVariantLabel">BEAT 1/8</output><button class="tb nl" id="sqVariantNext" aria-label="Next beat variation">›</button></div>
+   <div class="sqrow"><button class="tb nl" id="sqDn" aria-label="BPM down">−</button><button class="sqv" id="sqBpm" aria-label="Tempo and swing">90</button><button class="tb nl" id="sqUp" aria-label="BPM up">+</button></div>
   </div>
-  <div id="sqNav">
-   <div id="sqBanks" class="rack">
-    <select id="sqBank" aria-label="Select group"></select>
-    <div id="sqLoaded" aria-label="Loaded groups"></div>
-    <button id="sqMute" title="Mute group"></button>
-   </div>
-   <div class="tabs" id="sqTabs"></div>
-   <label id="rackZoomBox">ZOOM<input id="rackZoom" type="range" min="0" max="100" step="0.1" aria-label="Zoom steps"></label><button id="sqLink" class="rack" aria-label="Follow playing bar" title="Follow playing bar"><svg viewBox="0 0 20 20"><path d="M2 5v10m16-10v10M6 10h8m-4-4 4 4-4 4"/></svg><span>FOLLOW</span></button>
-   <div id="sqModes" class="rack" role="group" aria-label="Edit bars">
-    <button data-tool="edit">EDIT</button><button data-tool="copy">COPY</button><button data-tool="erase">ERASE</button>
-   </div>
-   <select id="sqLength" class="rack" aria-label="Loop length"><option value="1">1 BAR</option><option value="2">2 BARS</option><option value="4">4 BARS</option><option value="8">8 BARS</option></select>
-  </div>
+  <div id="sqBarsRow"><div class="tabs" id="sqTabs"></div><button class="tb nl" id="sqBars" aria-label="Loop length">2 BARS</button></div>
   <div id="sqParts" role="group" aria-label="Visible steps">
    <button class="tb nl" data-part="0">1–8</button><button class="tb nl" data-part="1">9–16</button><button class="tb nl" data-part="2">ALL 16</button>
-   <button class="tb nl" id="mapOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1c-3 0-4-1-6-4l-3-5q0-3 3-1l1 1Z"/></svg>MAP</button>
+   <button class="tb nl" id="mapOpen">MAP</button><button class="tb nl" id="sqArrange" hidden>ARRANGE</button>
   </div>
-  <div id="sqRule" class="rack">
-   <div id="sqPages"><button id="sqPrev" aria-label="Previous pads"><svg viewBox="0 0 20 20"><path d="M13 4 7 10l6 6"/></svg></button><b id="sqRange"></b><button id="sqNext" aria-label="Next pads"><svg viewBox="0 0 20 20"><path d="m7 4 6 6-6 6"/></svg></button></div>
+  <div id="sqModes" role="group" aria-label="Edit bars">
+   <button class="tb light nl" id="sqSteps">‹ STEPS</button><button class="tb nl" data-tool="edit">EDIT</button><button class="tb nl" data-tool="copy">COPY</button><button class="tb nl" data-tool="erase">ERASE</button>
+  </div>
+  <div id="sqNote" class="note" hidden><span id="sqWhy"></span><button class="tb nl" id="sqUse"></button></div>
+  <div id="sqRule">
    <span id="gridRange"></span><div id="sqScale" title="Drag to move along the timeline"></div>
   </div>
   <button class="tb nl" id="beatPages" hidden></button><div id="sqG"></div>
-  <div id="sqPlan" class="rack" aria-label="Group arrangement"></div>
-  <div id="sqFoot" class="rack"><span id="sqHint" role="status"></span><button id="sqResetCopy">NEW SOURCE</button></div>
+  <div id="sqPlan" aria-label="Group arrangement"></div>
+  <div id="sqFoot"><span id="sqHint" role="status"></span><button class="tb nl" id="sqResetCopy">NEW SOURCE</button></div>
+  <div id="sqActs"><button class="tb nl" id="sqMove" aria-pressed="false">MOVE STEP</button><button class="tb nl" id="sqQ">QUANTIZE</button><button class="tb nl" id="sqRoles">RESET ROLES</button><button class="tb nl" id="sqClr">CLEAR GROUP</button><button class="tb nl" id="sqHelpB" aria-expanded="false" aria-controls="sqHelp">HELP</button></div>
+  <div id="sqZoomRow"><label for="sqZoom">ZOOM</label><input type="range" id="sqZoom" min="0" max="100" step="0.1" aria-label="Zoom beat timeline"></div>
+  <button class="tb nl" id="sqSmartBass" hidden style="display:none">SMART BASSLINE</button>
+  <ul id="sqHelp" class="hint" hidden>
+   <li>Tap a style for a beat. The arrows give eight variations.</li>
+   <li>Swipe the styles. Hold one and drag to reorder.</li>
+   <li>Tap or drag to draw steps.</li>
+   <li>Hold a step, then slide up or down for its volume.</li>
+   <li>Tap a sound to hear it, double-tap to mute.</li>
+   <li>Tap its role (KICK, HAT…) to change how beats use it.</li>
+   <li>Tap BPM for swing.</li>
+   <li>Zoom out to see all bars. Drag the step numbers to scroll.</li>
+   <li>MAP shows every group. Tap a bar there to edit it.</li>
+  </ul>
   <output id="sqVelocity" hidden></output>
  </div>
 </section>
@@ -2430,7 +2264,7 @@ function pageControls(){
  mode.classList.toggle('hasPages',paged);
  mode.textContent=seq.bars+(seq.bars>1?' BARS':' BAR')+' · '+GL[grp]+(paged?' '+(active?active+'/'+(list.length-1):'+'+(list.length-1)):'');
  mode.setAttribute('aria-label',mode.textContent+'. Tap to change loop length.'+(paged?' Hold group '+GL[grp]+' for pages.':''));
- for(const id of ['beatPages','toolPages']){
+ for(const id of ['beatPages']){
   const b=$(id);b.hidden=list.length<2;
   if(b.hidden)continue;
   b.textContent=GL[grp]+' · '+(active?active+'/'+(list.length-1):'MAIN')
@@ -2441,7 +2275,7 @@ function switchPage(n){
  held.forEach((id,i)=>{if(id!=null)padUp(i)});held.length=0;rp.length=0;
  seq.pg[grp]=n;keys=false;copyOff();if(n)seq.p16=true;
  selPad(G(0));if(ein){loadEd(G(0));drawW()}saveSeq();ui();drawTL();
- if(!$('sq').hidden){sqFirst=0;sqFollow=false;renderSq()}
+ if(!$('sq').hidden){sqFollow=false;renderSq()}
 }
 const seq={extra:[],pg:[],bpm:90,bars:2,q:true,click:true,p16:true,rpt:false,rate:2,swing:0,ks:2,kr:0,ko:0,qg:2,qs:100,lat:null,mvol:70,msnd:'click',cin:1,mfree:false,events:[]};
 let playing=false,rec=false,erase=false,edit=false,t0=0,cursor=0,timer=null,clrArm=0,demoMsg=false,cin=0;
@@ -3282,7 +3116,7 @@ function tapTempo(){unlock();const now=performance.now();if(tapTs.length&&now-ta
  const iv=[];for(let k=1;k<tapTs.length;k++)iv.push(tapTs[k]-tapTs[k-1]);const sorted=[...iv].sort((a,b)=>a-b),med=sorted[sorted.length>>1];
  const good=iv.filter(x=>Math.abs(x-med)<med*.25),avg=good.reduce((a,b)=>a+b,0)/good.length;let bpm=Math.round(60000/avg);
  while(bpm<60)bpm*=2;while(bpm>180)bpm/=2;bpm=Math.round(bpm);setBpm(bpm);$('iMsg').textContent='TAP TEMPO '+String(seq.bpm).padStart(3,'0')+' BPM'+(tapTs.length<4?' (TAP MORE)':'')}
-function setBpm(v){v=Math.round(Math.max(50,Math.min(200,v)));if(playing){const pos=(ctx.currentTime-t0)/spb();seq.bpm=v;t0=ctx.currentTime-pos*spb()}else seq.bpm=v;saveSeq();ui();$('sqSpeed').textContent=$('sqBpm').textContent=v}
+function setBpm(v){v=Math.round(Math.max(50,Math.min(200,v)));if(playing){const pos=(ctx.currentTime-t0)/spb();seq.bpm=v;t0=ctx.currentTime-pos*spb()}else seq.bpm=v;saveSeq();ui();$('sqBpm').textContent=v}
 let rep;for(const type of ['pointerup','pointercancel','touchend','touchcancel','lostpointercapture'])document.addEventListener(type,()=>clearInterval(rep),true);addEventListener('blur',()=>clearInterval(rep));const hold=(el,fn)=>{el.addEventListener('pointerdown',e=>{fn();clearInterval(rep);const st=Date.now();rep=setInterval(()=>{if(Date.now()-st>350)fn()},70)});['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>clearInterval(rep)));el.addEventListener('click',e=>{if(e.detail===0)fn()})};
 /* ---------- TEMPO panel (tap the BPM on the display) ---------- */
 function bpShow(){$('sqSw').value=seq.swing||0;$('sqSwV').textContent=seq.swing||0;$('bpV').innerHTML=String(seq.bpm).padStart(3,'0')+'<small>BPM</small>';$('bpR').value=seq.bpm}
@@ -4711,28 +4545,25 @@ function zoomGrid(e){
  if(paint)return;
  const total=seq.bars*16;
  const count=Math.round(total*Math.pow(4/total,+e.target.value/100));
- if(count===gridCount&&!(sqWide&&sqArr))return;
+ if(count===gridCount)return;
  const center=gridStart+gridCount/2;
  const start=gridStart===0?0:gridStart+gridCount===total?total-count:center-count/2;
- if(sqWide&&sqArr){sqArr=false;sqTool='edit';clipFrom=null}
  gridWindow(start,count);sqFollow=false;renderSq()
 }
-$('sqZoom').oninput=$('rackZoom').oninput=zoomGrid;
+$('sqZoom').oninput=zoomGrid;
 function syncZoom(){
  const total=seq.bars*16;
  if(gridBars!==seq.bars)gridWindow(gridStart,gridBars&&gridCount===gridBars*16?total:gridCount);
  const value=100*Math.log(total/gridCount)/Math.log(total/4);
- for(const id of ['sqZoom','rackZoom']){
-  const r=$(id);
-  if(!r.matches(':active'))r.value=value;
-  r.setAttribute('aria-valuetext',gridCount===total?'All bars':gridCount+' steps')
- }
+ const r=$('sqZoom');
+ if(!r.matches(':active'))r.value=value;
+ r.setAttribute('aria-valuetext',gridCount===total?'All bars':gridCount+' steps');
  const sq=$('sq');
  sq.style.setProperty('--cols',gridCount);
  sq.classList.toggle('dense',gridCount>32);
  sq.classList.toggle('overview',gridCount>16);
- const scale=$('sqScale'),stepWidth=(sq.clientWidth-(sqWide?180:110))/gridCount;
- if(!(sqWide&&sqArr)){
+ const scale=$('sqScale'),stepWidth=scale.clientWidth/gridCount;
+ if(!sqArr){
   scale.innerHTML=Array.from({length:gridCount},(_,k)=>{
    const c=gridStart+k;
    const label=c%16===0?(stepWidth>=32?'B':'')+(Math.floor(c/16)+1):
@@ -4744,7 +4575,7 @@ function syncZoom(){
 }
 let scrubGrid=null;
 $('sqScale').onpointerdown=e=>{
- if(paint||sqWide&&sqArr||e.button!==0)return;
+ if(paint||sqArr||e.button!==0)return;
  e.preventDefault();$('sqScale').setPointerCapture(e.pointerId);
  scrubGrid={id:e.pointerId,x:e.clientX,start:gridStart};sqFollow=false
 };
@@ -4798,116 +4629,42 @@ function generate(st,n,from=styleSnap()){
  if(!sameSnap(before,undoSnap(true)))commitUndo(withStyle(before,from));
  saveSeq();demoMsg=false;Rn=Math.random;return true;
 }
-/* Landscape channel rack. The arrange grid is a view of existing events,
-   not a second pattern store. Notes, timing and velocity survive bar copies. */
-const sqMedia=matchMedia('(orientation: landscape) and (min-height: 551px)');
-let sqWide=false,sqArr=false,sqRows=8,sqFirst=0,sqTool='edit',clipFrom=null,clipStroke=null;
+/* The arrange grid is a view of existing events, not a second pattern store.
+   Notes, timing and velocity survive bar copies. It needs a tablet's room. */
+const sqRoom=matchMedia('(min-width:700px) and (min-height:551px)');
+let sqArr=false,sqTool='edit',clipFrom=null,clipStroke=null;
 const sqGroups=()=>[...GL].map((_,g)=>g).filter(g=>g===grp||grpHas(g)||seq.events.some(e=>(ownerOf(e.p))===g));
 const sqSounds=()=>pads.slice(G(0),G(0)+16).flatMap((p,i)=>p?[i]:[]);
-const sqRowsFit=()=>innerHeight>=710?16:innerHeight>=350?8:4;
 const speaker=off=>'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h3l5-4v14l-5-4H2Z"/><path d="'+
  (off?'m13 8 5 5m0-5-5 5':'M13 7q3 3 0 6m3-9q5 6 0 12')+'"/></svg>';
-function soundSwitch(index,group=false){
- const off=group?isMuted(index):pads[index].mute;
- const name=group?'group '+GL[index]:esc(pads[index].name);
- return `<button class="sqSpeaker${off?' silent':''}" data-${group?'bankmute':'padmute'}="${index}" aria-label="Mute ${name}" aria-pressed="${!!off}" title="${off?'Unmute':'Mute'} ${name}">${speaker(off)}</button>`;
-}
-function sqOptions(open){
- $('sq').classList.toggle('options',open&&sqWide);
- $('sqTools').setAttribute('aria-expanded',String(open&&sqWide));
- if(open){
-  $('sqOptions').scrollTop=0;
-  $('sqMetro').setAttribute('aria-pressed',String(!!seq.click));
-  $('sqRolesList').innerHTML=sqSounds().map(k=>{
-   const i=G(k);
-   return `<label><span>${pname(i)} · ${esc(pads[i].name)}</span><select data-role="${i}" aria-label="Role of ${pname(i)}">`+
-    ROLES.map(r=>`<option value="${r}"${roleOf(i)===r?' selected':''}>${r||'NONE'}</option>`).join('')+'</select></label>';
-  }).join('');
- }
+function groupSwitch(g){
+ const off=isMuted(g);
+ return `<button class="sqSpeaker${off?' silent':''}" data-bankmute="${g}" aria-label="Mute group ${GL[g]}" aria-pressed="${!!off}">${speaker(off)}</button>`;
 }
 function switchView(arr){
- sqArr=arr;sqTool='edit';clipFrom=null;sqOptions(false);
+ sqArr=arr&&sqRoom.matches;sqTool='edit';clipFrom=null;$('sq').scrollTop=0;
  renderSq();
- if(arr)revealLane(grp);
 }
-function revealLane(g){
- const box=$('sqPlan'),row=box.querySelector('[data-track="'+g+'"]');
- if(!row)return;
- const y=row.getBoundingClientRect(),outer=box.getBoundingClientRect();
- if(y.bottom>outer.bottom)box.scrollTop+=y.bottom-outer.bottom;
- else if(y.top<outer.top)box.scrollTop-=outer.top-y.top;
-}
-function rackGroup(g){
- $('sqNote').hidden=true;
- if(g!==grp){sqFirst=0;clipFrom=null;setGrp(g)}
- if(sqArr)revealLane(g);
-}
-function rackMute(g){toggleMute(g);renderSq()}
 function syncRack(){
- const groups=sqGroups(),sq=$('sq'),arr=sqArr&&sqWide;
- sq.classList.toggle('arr',arr);
- if(!sqWide)return;
- const off=isMuted(grp);
- sq.style.setProperty('--bars',seq.bars);
- $('sqSteps').setAttribute('aria-pressed',String(!arr));$('sqArrange').setAttribute('aria-pressed',String(arr));
- $('sqLink').setAttribute('aria-pressed',String(!!sqFollow));
- $('sqLength').value=String(seq.bars);$('sqSpeed').textContent=seq.bpm;
- $('sqMute').innerHTML=speaker(off);$('sqMute').classList.toggle('silent',off);
- $('sqMute').setAttribute('aria-pressed',String(off));$('sqMute').setAttribute('aria-label','Mute group '+GL[grp]);
- $('sqG').classList.toggle('bankOff',off);
- $('sqBank').innerHTML=[...GL].map((l,g)=>`<option value="${g}">GROUP ${l}${grpHas(g)||g===grp?'':' +'}</option>`).join('');
- $('sqBank').value=String(grp);
- $('sqLoaded').innerHTML=groups.map(g=>`<button data-bank="${g}" style="--bank:${GC[g]}" class="${isMuted(g)?'off':''}" aria-label="Group ${GL[g]}" aria-pressed="${g===grp}">${GL[g]}</button>`).join('');
- const bank=$('sqLoaded').querySelector('[aria-pressed=true]');
- if(bank){
-  const viewport=$('sqLoaded'),r=bank.getBoundingClientRect(),v=viewport.getBoundingClientRect();
-  if(r.right>v.right||r.left<v.left)viewport.scrollLeft+=r.left-v.left;
- }
- const n=sqSounds().length;
- if(n<=sqRows)sqFirst=0;else sqFirst=Math.min(sqFirst,(Math.ceil(n/sqRows)-1)*sqRows);
- $('sqPrev').disabled=sqFirst===0;$('sqNext').disabled=sqFirst+sqRows>=n;
- $('sqPrev').hidden=$('sqNext').hidden=arr||n<=sqRows;
- $('sqRange').textContent=arr?'GROUPS':n>sqRows?(sqFirst+1===n?String(n):(sqFirst+1)+'–'+Math.min(n,sqFirst+sqRows))+' / '+n:'SOUNDS';
- $('sqScale').innerHTML=Array.from({length:arr?seq.bars:16},(_,i)=>'<b>'+(arr?'BAR ':'')+(i+1)+'</b>').join('');
- if(arr)renderPlan(groups);
- if(sq.classList.contains('options'))sqOptions(true);
+ const sq=$('sq');sq.classList.toggle('arr',sqArr);$('sqArrange').hidden=!sqRoom.matches;
+ if(!sqArr)return;
+ sq.style.setProperty('--bars',seq.bars);$('gridRange').textContent='GROUPS';
+ $('sqScale').innerHTML=Array.from({length:seq.bars},(_,i)=>'<b>BAR '+(i+1)+'</b>').join('');
+ renderPlan(sqGroups());
 }
+// Turning the tablet keeps the view; a window too small for it goes back to steps.
 function rackLayout(){
- const wide=!upright&&sqMedia.matches,rows=sqRowsFit();
- if(wide===sqWide&&rows===sqRows)return;
  if(paint)endPaint({pointerId:paint.id});
  if(clipStroke)endStroke({pointerId:clipStroke.id});
- sqWide=wide;sqRows=rows;sqFirst=Math.floor(sqFirst/rows)*rows;
- $('sq').classList.toggle('wide',wide);$('sq').scrollTop=0;
- sqOptions(false);clipFrom=null;sqTool='edit';
+ if(!sqRoom.matches&&sqArr){sqArr=false;clipFrom=null;sqTool='edit'}
  if(!$('sq').hidden)renderSq();
 }
 addEventListener('resize',rackLayout);
-sqMedia.addEventListener('change',rackLayout);
 $('sqSteps').onclick=()=>switchView(false);
 $('sqArrange').onclick=()=>switchView(true);
-$('sqPrev').onclick=()=>{sqFirst=Math.max(0,sqFirst-sqRows);renderSq()};
-$('sqNext').onclick=()=>{sqFirst+=sqRows;renderSq()};
-$('sqBank').onchange=e=>rackGroup(+e.target.value);
-$('sqLoaded').onclick=e=>{const b=e.target.closest('[data-bank]');if(b)rackGroup(+b.dataset.bank)};
-$('sqMute').onclick=()=>rackMute(grp);
-$('sqLink').onclick=()=>{sqFollow=!sqFollow;$('sqLink').setAttribute('aria-pressed',String(sqFollow));lastPh=-1};
-$('sqLength').onchange=e=>{clipFrom=null;setBars(+e.target.value);renderSq()};
-$('sqTools').onclick=() =>sqOptions(!$('sq').classList.contains('options'));
-$('sqBpm').onclick=$('sqTempo').onclick=bpOpen;
-$('sqDone').onclick=()=>sqOptions(false);
-$('sqMetro').onclick=()=>{metroPaused=false;seq.click=!seq.click;saveSeq();ui();$('sqMetro').setAttribute('aria-pressed',String(seq.click))};
-$('sqRolesList').onchange=e=>{
- if(!e.target.matches('select[data-role]'))return;
- const i=+e.target.dataset.role;if(pads[i]){pads[i].role=e.target.value;savePad(i);$('sqNote').hidden=true}
-};
-$('sq').addEventListener('click',e=>{if(e.target===$('sq').querySelector('.in'))sqOptions(false)});
-$('sq').addEventListener('keydown',e=>{
- if(e.key!=='Escape')return;
- if($('sq').classList.contains('options'))sqOptions(false);
- else if(sqWide&&sqArr)switchView(false);
- else $('sqX').click();
-});
+$('sqBpm').onclick=bpOpen;
+$('sqHelpB').onclick=()=>{const h=$('sqHelp'),on=h.hidden;h.hidden=!on;$('sqHelpB').setAttribute('aria-expanded',String(on));$('sqHelpB').classList.toggle('sel',on);if(on)h.scrollIntoView({block:'nearest'})};
+$('sq').addEventListener('keydown',e=>{if(e.key==='Escape'){if(sqArr)switchView(false);else $('sqX').click()}});
 
 // Clips retain off-grid hits and chords. The last bar ends exactly at L().
 const inClip=(e,g,bar)=>(ownerOf(e.p))===g&&e.b>=bar*4&&e.b<(bar+1)*4;
@@ -4938,7 +4695,7 @@ function renderPlan(groups){
  plan.innerHTML=groups.map(g=>{
   const count=pads.slice(pageBase(g),pageBase(g)+16).filter(Boolean).length;
   return `<div class="planRow${isMuted(g)?' muted':''}" data-track="${g}" style="--bank:${GC[g]}">
-   <div class="planLabel${g===grp?' active':''}">${soundSwitch(g,true)}
+   <div class="planLabel${g===grp?' active':''}">${groupSwitch(g)}
     <button data-lane="${g}" title="Edit group ${GL[g]}"><b>Group ${GL[g]}</b><small>${count?count+(count===1?' sound':' sounds'):'Load kit'}</small></button>
    </div>
    <div class="planBars">${Array.from({length:seq.bars},(_,b)=>`<button data-g="${g}" data-bar="${b}"></button>`).join('')}</div>
@@ -4949,7 +4706,7 @@ function renderPlan(groups){
 }
 function updateBrush(){
  $('sqPlan').classList.toggle('painting',sqTool!=='edit');
- $('sqModes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===sqTool)));
+ $('sqModes').querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===sqTool)));
  $('sqResetCopy').hidden=!clipFrom;
  $('sqHint').textContent=sqTool==='edit'?'Tap a bar to edit its steps. Choose COPY to repeat a pattern.':
   sqTool==='erase'?'Tap or drag across bars to erase. Undo restores the last gesture.':
@@ -4962,7 +4719,7 @@ function resetBrush(){
 $('sqModes').onclick=e=>{const b=e.target.closest('[data-tool]');if(b){sqTool=b.dataset.tool;resetBrush()}};
 $('sqResetCopy').onclick=resetBrush;
 function openBar(g,bar){
- gridWindow(bar*16,16);sqFollow=false;sqFirst=0;
+ gridWindow(bar*16,16);sqFollow=false;
  sqArr=false;clipFrom=null;sqTool='edit';
  if(g===grp)renderSq();else setGrp(g);
 }
@@ -5009,7 +4766,7 @@ plan.addEventListener('pointermove',e=>{
 for(const name of ['pointerup','pointercancel','lostpointercapture'])plan.addEventListener(name,endStroke);
 plan.addEventListener('click',e=>{
  const mute=e.target.closest('[data-bankmute]'),lane=e.target.closest('[data-lane]'),btn=e.target.closest('[data-bar]');
- if(mute){rackMute(+mute.dataset.bankmute);return}
+ if(mute){toggleMute(+mute.dataset.bankmute);renderSq();return}
  if(lane){openBar(+lane.dataset.lane,sqPage);return}
  if(!btn)return;
  if(sqTool==='edit'){openBar(+btn.dataset.g,+btn.dataset.bar);return}
@@ -5022,7 +4779,7 @@ function sqHistory(){
 function renderSq(){finishBeatEdit();pageControls();
  syncRack();syncZoom();
  const part=gridCount===8&&gridStart%8===0?(gridStart%16)/8:gridCount===16&&gridStart%16===0?2:-1;
- $('sqTabs').innerHTML=sqWide||seq.bars>1?Array.from({length:seq.bars},(_,b)=>`<button class="tb nl${b===sqPage?' sel':''}" data-b="${b}" aria-label="Bar ${b+1}" aria-pressed="${b===sqPage}">${sqWide&&seq.bars>4?'':'BAR '}${b+1}</button>`).join(''):'';
+ $('sqTabs').innerHTML=Array.from({length:seq.bars},(_,b)=>`<button class="tb nl${b===sqPage?' sel':''}" data-b="${b}" aria-label="Bar ${b+1}" aria-pressed="${b===sqPage}">BAR ${b+1}</button>`).join('');
  $('sqBpm').textContent=seq.bpm;$('sqBars').textContent=seq.bars+(seq.bars>1?' BARS':' BAR');
  $('sqSw').value=seq.swing||0;$('sqSwV').textContent=seq.swing||0;
  renderSty();sqHistory();clearPlayhead();
@@ -5030,7 +4787,7 @@ function renderSq(){finishBeatEdit();pageControls();
   const on=+b.dataset.part===part;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on));
  });
  $('sqG').classList.toggle('half',gridCount<=8);
- if(sqWide&&sqArr){lastPh=-1;return}
+ if(sqArr){lastPh=-1;return}
  const on=new Map();
  for(const e of seq.events){const st=Math.floor(e.b*4+1e-6),key=e.p+':'+st;on.set(key,Math.max(on.get(key)||0,e.v==null?1:e.v))}
  let h='';
@@ -5038,11 +4795,11 @@ function renderSq(){finishBeatEdit();pageControls();
  if($('sqGrp').innerHTML!==groups)$('sqGrp').innerHTML=groups;
  $('sqGrp').value=String(grp);
  const from=gridStart,to=from+gridCount;
- const sounds=sqSounds(),rows=sqWide?sounds.slice(sqFirst,sqFirst+sqRows):sounds;
- $('sqG').style.setProperty('--rows',Math.min(sqRows,Math.max(1,rows.length,Math.min(4,sqRows))));
+ const sounds=sqSounds(),rows=sounds;
+ $('sq').style.setProperty('--n',Math.max(8,rows.length));
  for(const k of rows){
   const i=G(k),p=pads[i];
-  const label=sqWide?soundSwitch(i)+'<button class="snm" data-i="'+i+'" title="'+esc(p.name)+'"><small>'+String(k+1).padStart(2,'0')+'</small><span>'+esc(p.name)+'</span></button>':
+  const label=
    `<button class="snm" data-i="${i}">${esc(p.name)}</button><button class="srl" data-r="${i}">${roleOf(i)||'—'}</button>`;
   h+=`<div class="sr${p.mute?' muted':''}"><div class="sn">${label}</div><div class="sc">`;
   for(let c=from;c<to;c++){const v=on.get(i+':'+c);h+=`<b role="button" tabindex="0" aria-label="${esc(p.name)} bar ${1+Math.floor(c/16)} step ${c%16+1}" aria-pressed="${!!v}" data-i="${i}" data-c="${c}" style="--vel:${v||1}" class="${c%16===0?'barStart ':''}${Math.floor(c/4)%2?'alt':''}${v?' on':''}${v&&v<.6?' lo':''}"></b>`}
@@ -5059,8 +4816,8 @@ function sqFrame(){
  if(!playing){if(lastPh>=0){clearPlayhead();lastPh=-1}return}
  if(ctx.currentTime<cin)return;
  const st=Math.floor(posBeats()*4),pg=Math.floor(st/16),c=st%16;
- const arr=sqWide&&sqArr;
- if(!arr&&(st<gridStart||st>=gridStart+gridCount)&&sqFollow&&!paint&&!$('sq').classList.contains('options')){
+ const arr=sqArr;
+ if(!arr&&(st<gridStart||st>=gridStart+gridCount)&&sqFollow&&!paint){
   gridWindow(Math.floor(st/gridCount)*gridCount,gridCount);renderSq();
  }
  if(st===lastPh)return;lastPh=st;
@@ -5086,14 +4843,14 @@ function applyCell(cell){
  cell.style.setProperty('--vel',1);cell.classList.toggle('on',paint.mode);cell.classList.remove('lo');
  cell.setAttribute('aria-pressed',String(paint.mode));
 }
-$('bStep').onclick=()=>{unlock();if(mixSolo!==-1)resetBuses();mixSwitches();rackLayout();sqArr=false;sqTool='edit';clipFrom=null;sqOptions(false);
- sqFirst=Math.floor(Math.max(0,sqSounds().indexOf(V(sel)))/sqRows)*sqRows;sqFollow=true;$('sqNote').hidden=true;$('sq').hidden=false;renderSq()};
+$('bStep').onclick=()=>{unlock();if(mixSolo!==-1)resetBuses();mixSwitches();sqArr=false;sqTool='edit';clipFrom=null;
+ sqFollow=true;$('sqNote').hidden=true;$('sq').hidden=false;renderSq()};
 $('sqParts').onclick=e=>{
  const b=e.target.closest('[data-part]');if(!b)return;
  const part=+b.dataset.part;gridWindow(sqPage*16+(part===1?8:0),part===2?16:8);sqFollow=false;renderSq();
 };
 $('sqGrp').onchange=e=>{$('sqNote').hidden=true;setGrp(+e.target.value)};
-$('sqX').onclick=()=>{cancelBeatGestures();sqOptions(false);$('sq').hidden=true;ui();drawTL()};
+$('sqX').onclick=()=>{cancelBeatGestures();$('sq').hidden=true;ui();drawTL()};
 const styN={};
 let genreOrder=Object.keys(STY);
 try{
@@ -5104,7 +4861,7 @@ let gesture=null,styleMarkup=null,cancelGenreGesture=()=>{};
 function renderSty(force=false){
  if(gesture)return;
  const row=$('sqSty');
- const n=styN[grp+sqStyle]||1;const label=STY[sqStyle].n+' · '+n+'/8';
+ const n=styN[grp+sqStyle]||1;const label='BEAT '+n+'/8';
  if($('sqVariantLabel').textContent!==label)$('sqVariantLabel').textContent=label;
  const html=genreOrder.map(id=>`<button class="tb nl${id===sqStyle?' sel':''}" data-s="${id}">${STY[id].n}</button>`).join('');
  // Do not interrupt momentum when playback advances to another bar.
@@ -5210,7 +4967,7 @@ function renderSty(force=false){
   const r=Math.min(140,Math.max(44,(h-24)/groups.length)*Math.sqrt(next));
   y=(y+t-24)*r/rh-t+24;z=next;draw()
  }
- $('wideMap').onclick=$('mapOpen').onclick=()=>{groups=sqGroups();x=y=0;z=1;dialog.showModal();draw()};
+ $('mapOpen').onclick=()=>{groups=sqGroups();x=y=0;z=1;dialog.showModal();draw()};
  $('mapFit').onclick=()=>{x=y=0;z=1;draw()};slider.oninput=()=>zoom(+slider.value);
  $('mapClose').onclick=()=>dialog.close();dialog.onclose=()=>pts.clear();
  new ResizeObserver(draw).observe(canvas);
@@ -5231,17 +4988,17 @@ function renderSty(force=false){
   if(!pts.delete(e.pointerId)||drag||e.offsetX<34||e.offsetY<24)return;
   const bank=groups[Math.floor((y+e.offsetY-24)/rh)],bar=Math.floor((x+e.offsetX-34)/bw);
   if(bank==null||bar<0||bar>=seq.bars)return;
-  dialog.close();sqOptions(false);gridWindow(bar*16,16);sqFollow=false;sqFirst=0;setGrp(bank);renderSq();
-  if(!sqWide)$('sqG').scrollIntoView({block:'start'})
+  dialog.close();gridWindow(bar*16,16);sqFollow=false;setGrp(bank);renderSq();
+  $('sqG').scrollIntoView({block:'start'})
  };
 })();
 function runStyle(id,variant){
  if($('sq').hidden||!STY[id])return;
  $('sqNote').hidden=true;unlock();clearMove();const n=Math.max(1,Math.min(8,variant??styN[grp+id]??1)),from=styleSnap();sqStyle=id;
- if(generate(id,n,from)){sqOptions(false);styN[grp+id]=n;sqFollow=true;renderSq();drawTL();if(!playing)start();msg(STY[id].n+' #'+n)}else renderSty()};
+ if(generate(id,n,from)){styN[grp+id]=n;sqFollow=true;renderSq();drawTL();if(!playing)start();msg(STY[id].n+' #'+n)}else renderSty()};
 for(const [id,step] of [['sqVariantPrev',-1],['sqVariantNext',1]])$(id).onclick=()=>runStyle(sqStyle,((styN[grp+sqStyle]||1)-1+step+8)%8+1);
-$('sqPlay').onclick=()=>{if(transportActive())stop();else{if(!sqWide)sqFollow=true;start()}};
-hold($('sqDn'),()=>{setBpm(seq.bpm-1);$('sqSpeed').textContent=$('sqBpm').textContent=seq.bpm});hold($('sqUp'),()=>{setBpm(seq.bpm+1);$('sqSpeed').textContent=$('sqBpm').textContent=seq.bpm});
+$('sqPlay').onclick=()=>{if(transportActive())stop();else{sqFollow=true;start()}};
+hold($('sqDn'),()=>{setBpm(seq.bpm-1);$('sqBpm').textContent=seq.bpm});hold($('sqUp'),()=>{setBpm(seq.bpm+1);$('sqBpm').textContent=seq.bpm});
 $('sqBars').onclick=()=>{const old=seq.bars;setBars(old===1?2:old===2?4:old===4?8:1);renderSq()};
 $('sqSw').oninput=e=>{seq.swing=+e.target.value;$('sqSwV').textContent=seq.swing;saveSeq()};
 $('sqTabs').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;gridWindow(+b.dataset.b*16,Math.min(16,gridCount));sqFollow=false;renderSq()};
@@ -5251,7 +5008,7 @@ $('sqClr').onclick=()=>{if(!seq.events.some(e=>ownerOf(e.p)===grp))return;pushUn
 const sqG=$('sqG');
 let movingStep=false,moveSource=null;
 function clearMove(){moveSource=null;sqG.querySelectorAll('.moveSource').forEach(el=>el.classList.remove('moveSource'))}
-$('sqMove').onclick=()=>{finishBeatEdit();movingStep=!movingStep;clearMove();$('sqMove').setAttribute('aria-pressed',String(movingStep));$('sqMove').classList.toggle('sel',movingStep);if(sqWide)sqOptions(false);msg(movingStep?'MOVE: TAP SOURCE THEN TARGET':'STEP EDIT')};
+$('sqMove').onclick=()=>{finishBeatEdit();movingStep=!movingStep;clearMove();$('sqMove').setAttribute('aria-pressed',String(movingStep));$('sqMove').classList.toggle('sel',movingStep);msg(movingStep?'MOVE: TAP SOURCE THEN TARGET':'STEP EDIT')};
 function moveStep(cell){
  const i=+cell.dataset.i,c=+cell.dataset.c,beat=c/4;
  if(!pads[i])return;
@@ -5287,13 +5044,8 @@ sqG.addEventListener('pointerdown',e=>{
 let lastNm={i:-1,t:0};
 sqG.addEventListener('click',e=>{
  const nm=e.target.closest('.snm'),rl=e.target.closest('.srl');
- const mute=e.target.closest('[data-padmute]');
- if(mute){
-  const i=+mute.dataset.padmute,p=pads[i];if(!p)return;
-  togglePadMute(i);return;
- }
  if(nm){unlock();const i=+nm.dataset.i,p=pads[i],now=Date.now();
-  if(!sqWide&&p&&lastNm.i===i&&now-lastNm.t<380){lastNm={i:-1,t:0};togglePadMute(i);return}
+  if(p&&lastNm.i===i&&now-lastNm.t<380){lastNm={i:-1,t:0};togglePadMute(i);return}
   lastNm={i,t:now};play(i);selPad(i);return}
  if(rl){$('sqNote').hidden=true;const i=+rl.dataset.r,p=pads[i];if(!p)return;p.role=ROLES[(ROLES.indexOf(roleOf(i))+1)%ROLES.length];savePad(i);rl.textContent=p.role||'—';msg((p.name||'')+' → '+(p.role||'NO ROLE'))}
 });
@@ -7451,7 +7203,7 @@ $('slUn').onclick=async()=>{
   $('pageEditor').hidden=true;$('pageEdit').hidden=false;$('pageDelete').disabled=true;$('pageDelete').textContent='DELETE';
   dlg.showModal()
  }
- $('beatPages').onclick=$('toolPages').onclick=show;
+ $('beatPages').onclick=show;
  const strip=$('grps');
  let press=null,skipClick=null;
  function cancelPress(){
