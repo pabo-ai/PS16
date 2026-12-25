@@ -801,7 +801,7 @@ body.mix #mxQuick{grid-column:1/-1;display:grid;grid-template-columns:1.3fr repe
 #mx .mxStrip input[type=range]::-webkit-slider-runnable-track{height:7px;background:#39404a}
 #mx .mxStrip input[type=range]::-moz-range-track{height:7px;background:#39404a}
 body.scr #app .brand .bx,body.scr #app #tapB,body.scr #app #rateQ{display:none!important}
-body.scr #app .brand #sPlay{display:block;min-width:80px}
+body.scr #app .brand #sDone{display:block;min-width:80px}
 body.scr #app .lcd{min-height:105px}
 body.scr #app .lcd #iMsg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.scr #scrP{position:relative}
@@ -870,7 +870,7 @@ body.ei:not(.scr) #app .lcd .r.eo{line-height:1.08}
   grid-column:var(--disc);grid-row:1/-1;display:block;width:100%;height:100%;min-height:0;
   background:#171719;box-shadow:0 0 0 2px #0006,0 2px 0 #fff6;border-radius:12px;touch-action:none;
  }
- body.scr #app #scrBar .tb,body.scr #app .brand :is(#sPlay,#sTake){
+ body.scr #app #scrBar .tb,body.scr #app .brand :is(#sDone,#sTake){
   display:block;height:100%;width:100%;min-height:0;min-width:0;padding:0 2px;white-space:nowrap;
   font:700 clamp(12px,1.8vw,18px)/1 "Archivo Narrow","Arial Narrow",Arial,sans-serif;
   letter-spacing:.015em;touch-action:none;
@@ -944,7 +944,7 @@ body.ei:not(.scr) #app .lcd .r.eo{line-height:1.08}
  body.scr #app #sStrip{padding-block:2px;grid-template-rows:13px minmax(0,1fr)}
 }
 @media(orientation:landscape) and (max-width:680px){
- body.scr #app #scrBar .tb,body.scr #app .brand :is(#sPlay,#sTake){font-size:11px;letter-spacing:0}
+ body.scr #app #scrBar .tb,body.scr #app .brand :is(#sDone,#sTake){font-size:11px;letter-spacing:0}
 }
 /* Leave room for each parameter name even under Safari's expanded bars. */
 #deckOptions #sEndOptions{display:contents}
@@ -1230,9 +1230,9 @@ html:not(.dk) body:not(.scr) #app #pads .pad, html:not(.dk) #mxAudition{box-shad
 /* Landscape-only platter framing; preserve the existing fader area. */
 #sView{display:none}
 @media(orientation:landscape){
- body.scr #app #scrBar #sDeck{grid-area:1/var(--bank)/2/span 2}
- body.scr #app #scrBar #sView{display:block;grid-area:1/calc(var(--bank) + 2)/2/span 2;font-size:clamp(11px,1.55vw,15px)}
- body.scr #app #scrBar #sDone{grid-area:1/calc(var(--bank) + 4)/2/span 2}
+ body.scr #app .brand #sDone{grid-area:1/var(--bank)/2/span 2}
+ body.scr #app #scrBar #sView{display:block;grid-area:1/calc(var(--bank) + 4)/2/span 2;font-size:clamp(11px,1.55vw,15px)}
+ body.scr #app #scrBar #sDeck{grid-area:1/calc(var(--bank) + 2)/2/span 2}
 }
 #calibrate{padding-inline:9px;width:min(97vw,590px);max-width:97vw}
 .psSheet{box-sizing:border-box;background:linear-gradient(var(--ch),var(--ch2));color:inherit;width:min(94vw,590px);max-height:89dvh;overflow:auto;touch-action:pan-y;padding:18px;border:1px solid #8887;border-radius:17px;margin:auto;overscroll-behavior:contain}
@@ -1608,6 +1608,10 @@ html.dk #grps .sel .pageStack{color:#101112}
 #sSoundQuick{min-width:0;max-width:75%;flex:1;overflow:hidden;background:transparent;color:inherit;border:1px solid currentColor;border-radius:3px;font:inherit}
 #sSoundQuick[hidden],#iT[hidden]{display:none!important}
 @media(orientation:landscape){body.scr #app #deckOptions:not([hidden]){grid-template-rows:none;grid-auto-rows:minmax(36px,auto)}}
+/* The way back: always the first key, brighter than the rest, named after where it leads. */
+body:not(.scr) #sDone{display:none}
+body.scr #app#app .brand #sDone{color:#24231f;background:linear-gradient(#f4f1ea,#d3cec2);text-shadow:none;white-space:nowrap}
+#sDone::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.35em;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-.06em) rotate(45deg);pointer-events:none}
 /* Pad volume sits at the far end of the deck from the crossfader, so a finger that
    slips off the fader cannot reach it. */
 #sPadLevel{display:none;grid-template-columns:auto minmax(0,1fr) 38px;align-items:center;gap:0 8px;min-width:0;box-sizing:border-box;padding:0 10px;border-radius:9px;background:#16181a;box-shadow:inset 0 1px 7px #0006;touch-action:none;color:#e3e5e7;font:700 10px/1 system-ui,sans-serif}
@@ -1932,7 +1936,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 <body>
 <div id="edgeTop" aria-hidden="true"></div>
 <div id="app">
- <div class="brand"><button class="tb" id="sPlay" aria-label="Play or stop the beat">PLAY</button><span id="sDeckName">PS–16</span><label id="sPadLevel"><span>PAD VOL</span><input id="sLevel" aria-label="Scratch pad volume" type="range" min="0" max="100" step="1" value="100"><output id="sLevelVal">100%</output></label><button class="tb nl" id="sTake">● REC TAKE</button><button class="tb" id="tapB" aria-label="Tap tempo">TAP</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">BEAT</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb nl" id="bPads">SCRATCH</button><button class="tb" id="bMixE">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
+ <div class="brand"><button class="tb light nl" id="sDone" aria-label="Back to pads">PADS</button><span id="sDeckName">PS–16</span><label id="sPadLevel"><span>PAD VOL</span><input id="sLevel" aria-label="Scratch pad volume" type="range" min="0" max="100" step="1" value="100"><output id="sLevelVal">100%</output></label><button class="tb nl" id="sTake">● REC TAKE</button><button class="tb" id="tapB" aria-label="Tap tempo">TAP</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">BEAT</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb nl" id="bPads">SCRATCH</button><button class="tb" id="bMixE">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
  <div class="lcd" aria-live="polite">
   <div class="r"><span id="lPos">BAR 1.1.1</span><span id="lBpm" role="button" tabindex="0" aria-label="Tempo. Tap to change">090 BPM</span></div>
   <canvas id="tl" aria-label="Sequence timeline"></canvas>
@@ -1984,7 +1988,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
    <button class="tb nl" id="sMot" aria-pressed="false">MOTOR</button>
    <button class="tb nl" id="sCut" aria-label="Momentary fader cut">CUT</button>
    <button class="tb nl" id="sDeck" aria-controls="deckOptions" aria-expanded="false">DECK</button>
-   <button class="tb nl" id="sView" title="Adjust vinyl size" aria-label="Adjust record size">SIZE</button><button class="tb light nl" id="sDone">DONE</button>
+   <button class="tb nl" id="sView" title="Adjust vinyl size" aria-label="Adjust record size">SIZE</button><button class="tb nl" id="sPlay" aria-label="Play or stop the beat">PLAY</button>
   </div>
   <div id="deckOptions" hidden>
    <button class="tb nl" id="sSoundList">SOUNDS</button>
@@ -5843,6 +5847,8 @@ async function scrEnter(switching=false){endTrim(true);
   scrMode.send({...deckParams(),L:levels,ssr:bsr,N:noise,nl:1,de:riaa(ctx.sampleRate,true),seek:0,drag:false,motor:false},
    [...levels.flat().map(a=>a.buffer),noise.buffer]);
   syncDeckOrientation();scrOn=true;lastTake=-1;takeUI();deckDirection();document.body.classList.add('scr');
+  // The key names the screen it returns to.
+  $('sDone').textContent=directDeck?'PADS':'SAMPLE';$('sDone').setAttribute('aria-label',directDeck?'Back to pads':'Back to the sample editor');
   if(!switching)$('sFader').value=scrReverse?0:1000;syncFader();deckControls(false);deckOptions(false);vinylViewLabel();scratchSoundUI();
   $('iT').textContent=pname(index)+' '+p.name;$('iMsg').textContent='DRAG VINYL · HOLD CUE TO SET';
   scrDisc=null;scrCanvas=null;scrWaveCanvas=null;cancelAnimationFrame(scrAnim);scrAnim=requestAnimationFrame(scrFrame);
