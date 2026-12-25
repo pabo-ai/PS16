@@ -1694,20 +1694,30 @@ body.scr #app .brand #sDeckName{display:none}
 #smartBass .sbEditor{justify-content:space-between}
 
 
-/* Landscape main screen: one pad is exactly two rows of keys. fitPads() measures the pads
-   and sets --kt, --kb and --kg (space above, space below, gap), so the keys, the display
-   and the groups share the pads' top and bottom edges. The logo heads the left column. */
+/* Landscape: one pad is exactly two rows of keys, and every visible edge lines up.
+   --pg is the gap between pad frames. A pad's cap sits --vt inside its frame, a key's
+   side hangs below its face, so faces are inset by --vt above and --vb below to put the
+   edges you see on one line. All gaps come out as --pg + 2 * --vt. fitPads() measures the
+   pads and sets --kt and --kb, the space above and below them. The space at the top and
+   bottom of the screen is the same: the system inset is shared between both. */
 @media(orientation:landscape){
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app{grid-template-rows:var(--kt,0px) repeat(8,minmax(0,1fr)) var(--kb,0px);row-gap:0}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #padStage{grid-row:1/-1}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app :is(.brand,.tp)>.tb, html:not(.upright) body:not(.scr):not(.ei) #app#app#app .bx>.tb, html:not(.upright) body:not(.scr):not(.ei) #app#app#app #settingsWide{height:auto;min-height:0;align-self:stretch;margin-block:calc(var(--kg,5px)/2)}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #look{grid-area:2/1/3/3;width:100%;height:auto;min-height:0;align-self:stretch;margin-block:calc(var(--kg,5px)/2);padding:0 2px;flex-direction:row;justify-content:flex-start;gap:clamp(5px,.75vw,11px);white-space:nowrap;overflow:visible}
+ html:not(.upright) body:not(.scr) #app#app#app{--pg:3px;--vt:3px;--vb:6px;--vpad:8px;--pads:52%;padding-block:calc((var(--ps-top) + var(--ps-bottom))/2 + var(--vpad))}
+ html.dk:not(.upright) body:not(.scr) #app#app#app{--vt:2px;--vb:2px}
+ html:not(.upright) body:not(.scr) #app#app#app #padStage{margin:0;padding:calc(var(--pg)/2) 0;--pad-gap:var(--pg)}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app{--mid:min(calc(var(--usable) - 2*var(--vpad) - var(--pg) - 2*var(--vt)),var(--pads));grid-template-rows:var(--kt,0px) repeat(8,minmax(0,1fr)) var(--kb,0px);grid-template-columns:repeat(2,minmax(0,1fr)) var(--mid) repeat(2,minmax(0,1fr))!important;gap:0 calc(var(--pg) + 2*var(--vt))}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app:has(#pads:not(.p16)){--mid:var(--pads)}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #padStage{grid-row:1/-1;margin-inline:calc(-1*var(--vt))}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app :is(.brand,.tp)>.tb, html:not(.upright) body:not(.scr):not(.ei) #app#app#app .bx>.tb, html:not(.upright) body:not(.scr):not(.ei) #app#app#app #settingsWide{height:auto;min-height:0;align-self:stretch;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #look{grid-area:2/1/3/3;width:100%;height:auto;min-height:0;align-self:stretch;margin-block:calc(var(--pg)/2 + var(--vt));padding:0 2px;flex-direction:row;justify-content:flex-start;gap:clamp(5px,.75vw,11px);white-space:nowrap;overflow:visible}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #look b{font-size:clamp(16px,2.3vw,30px)}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #look span{font-size:clamp(9px,1.36vw,18px);letter-spacing:.1em}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app>.lcd{grid-area:3/1/6/3;height:auto;align-self:stretch;margin-block:calc(var(--kg,5px)/2)}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #grpW{grid-area:2/4/5/6;align-self:stretch;margin-block:calc(var(--kg,5px)/2)}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app #rateQ{grid-area:5/4/6/6;height:auto;margin-block:calc(var(--kg,5px)/2)}
- html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuick{grid-area:6/1/9/3;margin-block:calc(var(--kg,5px)/2);gap:var(--kg,5px) var(--gap)}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app>.lcd{grid-area:3/1/6/3;height:auto;align-self:stretch;margin-block:calc(var(--pg)/2 + var(--vt))}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #grpW{grid-area:2/4/5/6;align-self:stretch;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #grpW{padding-bottom:0}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #grps{height:calc(100% + 6px);margin:-2px -3px -4px;padding:2px 3px 4px;scroll-padding-inline:3px;gap:calc(var(--pg) + var(--vt) + var(--vb)) 5px}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #grpPg{bottom:calc(-1.5px - var(--vb) + var(--vt)/2 - var(--pg)/2 + var(--vt)/2 - var(--vt))}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #rateQ{grid-area:5/4/6/6;height:auto;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuick{grid-area:6/1/9/3;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb));gap:calc(var(--pg) + var(--vt) + var(--vb)) calc(var(--pg) + 2*var(--vt))}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bRec{grid-area:6/1}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bPlay{grid-area:6/2}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bClick{grid-area:7/1}
@@ -1731,6 +1741,64 @@ body.scr #app .brand #sDeckName{display:none}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kOd{grid-area:7/5}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kOu{grid-area:8/5}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kUn{grid-area:9/4}
+}
+/* The sample editor follows the same idea. */
+@media(orientation:landscape) and (min-height:551px){
+ html:not(.upright) body:not(.scr) #app#app#app{--pg:clamp(4px,.7dvh,8px);--vpad:11px;--pads:56%}
+ html:not(.upright) body.ei:not(.scr) #app#app#app{--mid:min(calc(var(--usable) - 2*var(--vpad) - var(--pg) - 2*var(--vt)),var(--pads));grid-template-rows:var(--kt,0px) repeat(10,minmax(0,1fr)) var(--kb,0px);grid-template-columns:repeat(2,minmax(0,1fr)) var(--mid) repeat(2,minmax(0,1fr))!important;gap:0 calc(var(--pg) + 2*var(--vt))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app:has(#pads:not(.p16)){--mid:var(--pads)}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #padStage{margin-inline:calc(-1*var(--vt))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #grpW{padding-bottom:0}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #grps{height:calc(100% + 6px);margin:-2px -3px -4px;padding:2px 3px 4px;scroll-padding-inline:3px;gap:calc(var(--pg) + var(--vt) + var(--vb)) 5px}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #grpPg{bottom:calc(-1.5px - var(--vb) + var(--vt)/2 - var(--pg)/2 + var(--vt)/2 - var(--vt))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app :is(.brand,.bx,#ip)>.tb{height:auto;min-height:0;align-self:stretch;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #look{grid-area:2/1/3/3;width:100%;height:auto;min-height:0;align-self:stretch;padding:0 2px;flex-direction:row;justify-content:flex-start;gap:clamp(5px,.75vw,11px);white-space:nowrap;overflow:visible;margin-block:calc(var(--pg)/2 + var(--vt))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #look b{font-size:clamp(16px,2.3vw,30px)}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #look span{font-size:clamp(9px,1.36vw,18px);letter-spacing:.1em}
+ html:not(.upright) body.ei:not(.scr) #app#app#app>.lcd{grid-area:3/1/6/3;height:auto;align-self:stretch;margin-block:calc(var(--pg)/2 + var(--vt))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #grpW{grid-area:2/4/5/6;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #rateQ{grid-area:5/4/7/6;height:auto;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app :is(#ptP,#lvP){grid-area:6/1/12/3;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iS{grid-area:6/1/7/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iE{grid-area:6/2/7/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iL{grid-area:7/1/8/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iR{grid-area:7/2/8/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iOut{grid-area:8/1/9/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iIn{grid-area:8/2/9/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iFit{grid-area:9/1/10/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iAuto{grid-area:9/2/10/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iPrev{grid-area:10/1/11/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iScr{grid-area:10/2/11/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iRev{grid-area:11/1/12/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iSlice{grid-area:11/2/12/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #bStep{grid-area:5/4/6/5}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #bMixE{grid-area:5/5/6/6}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #bKit{grid-area:6/4/7/5}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #tapB{grid-area:6/5/7/6}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #bRpt{grid-area:7/4/8/5}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #bRate{grid-area:7/5/8/6}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iLoad{grid-area:8/4/9/5}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iMic{grid-area:8/5/9/6}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iMore{grid-area:9/4/10/5}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iStem{grid-area:9/5/10/6}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iNorm{grid-area:10/4/11/5}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iPitch{grid-area:10/5/11/6}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iDone{grid-area:11/4/12/6}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iLoad{grid-area:6/1/8/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iMic{grid-area:8/1/10/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iLibrary{grid-area:10/1/12/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iMore{grid-area:8/4/10/6}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iDone{grid-area:10/4/12/6}
+}
+@media(orientation:landscape) and (max-height:550px){
+ html:not(.upright) body.ei:not(.scr) #app#app#app{grid-template-rows:auto auto minmax(48px,1fr) auto auto;grid-template-columns:minmax(0,1fr) min(calc(var(--usable) - 2*var(--vpad) - var(--pg)),48%)}
+ html:not(.upright) body.ei:not(.scr) #app#app#app>#look{grid-area:1/1/2/2;width:100%;height:auto;min-height:0;align-self:stretch;padding:0 2px;flex-direction:row;justify-content:flex-start;gap:clamp(5px,.75vw,11px);white-space:nowrap;overflow:visible;margin-top:calc(var(--kt,0px) + var(--pg)/2 + var(--vt))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app>.brand{grid-area:2/1/3/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app>.lcd{grid-area:3/1/4/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app>:is(#ip,#ptP,#lvP){grid-area:4/1/5/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app>#grpW{grid-area:5/1/6/2;padding-bottom:0;margin-bottom:calc(var(--kb,0px) + var(--pg)/2 + var(--vb))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #grpPg{bottom:-9px}
+ html:not(.upright) body.ei:not(.scr) #app#app#app>#padStage{grid-area:1/2/6/3;margin-bottom:0}
 }
 /* Screen edges follow the look. iOS 26 ignores theme-color: it colours the status
    bar from a full-width fixed element at the top edge, and keeps an old colour while
@@ -3031,12 +3099,12 @@ function modeMsg(){
 // Landscape: line the key columns up with the pads. The tracks these values size sit
 // beside the pads, so writing them cannot change the pads again.
 function alignKeys(pd){
- const app=$('app'),p=pd.children,vars={kt:0,kb:0,kg:5};
+ const app=$('app'),p=pd.children,vars={kt:0,kb:0};
  if(pd.classList.contains('p16')&&p.length>=16){
   let top=1e9,bottom=0;for(const e of p){const y=e.offsetTop,b=y+e.offsetHeight;if(y<top)top=y;if(b>bottom)bottom=b}
   const box=app.getBoundingClientRect(),cs=getComputedStyle(app),at=pd.getBoundingClientRect().top+pd.clientTop,g=parseFloat(getComputedStyle(pd).rowGap)||5;
   const own=p[0].offsetParent===pd?0:pd.offsetTop+pd.clientTop;
-  vars.kg=g;vars.kt=Math.max(0,at+top-own-g/2-box.top-parseFloat(cs.paddingTop));
+  vars.kt=Math.max(0,at+top-own-g/2-box.top-parseFloat(cs.paddingTop));
   vars.kb=Math.max(0,box.bottom-parseFloat(cs.paddingBottom)-(at+bottom-own+g/2));
  }
  for(const k in vars){const v=vars[k].toFixed(1)+'px';if(app.style.getPropertyValue('--'+k)!==v)app.style.setProperty('--'+k,v)}
