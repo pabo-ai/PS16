@@ -299,7 +299,7 @@ body.mix .pad{cursor:ns-resize}
 .tp #bShift,.tp #bCopy{font:700 10.5px "Archivo Narrow",sans-serif;background:linear-gradient(#f6f3ed,#dcd8cf 70%,#cdc8bd);color:#24231f;text-shadow:0 1px 0 rgba(255,255,255,.7)}
 .tp #bShift.on,.tp #bCopy.on{background:linear-gradient(#ffd27a,#e8a23a)}
 .pad.csrc{outline:3px dashed #e8a23a;outline-offset:-6px}
-#lMode{font-size:16px;align-self:flex-end;flex:none}
+#lMode{font-size:min(16px,1em);align-self:flex-end;flex:none}
 .tb.rec.wait::after{animation:blink .5s steps(1) infinite}@keyframes blink{50%{opacity:.15}}
 @media(prefers-reduced-motion:reduce){.tb.rec.wait::after{animation:none}}
 #grps .tb{height:36px;font:22px/1 VT323,ui-monospace,monospace;padding:0}
@@ -1405,7 +1405,7 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
 #grps [data-g]{-webkit-touch-callout:none}
 #lMode.hasPages{max-width:72%}
 @media(orientation:landscape) and (max-height:550px){
- #app #lMode.hasPages{font-size:clamp(10px,1.6vw,14px)}
+ #app #lMode.hasPages{font-size:min(1em,clamp(10px,1.6vw,14px))}
 }
 #beatPages,#toolPages{height:100%;font-size:13px;padding:0 3px;min-height:30px}
 #sq:not(.wide) #toolPages,#sq.wide #beatPages{display:none}
