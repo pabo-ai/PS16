@@ -180,7 +180,7 @@ body.rq #app .brand #bRpt{min-width:72px}
 .brand{gap:6px}
 @media(max-width:560px){#app .bx .tb{font-size:clamp(10.5px,3.25vw,13px);padding:0 clamp(4px,1.4vw,8px)}#rateQ .tb{font-size:13px}}
 #rateQ{display:none;flex:1 1 auto;align-self:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-width:0}
-body.rq #rateQ{display:grid}body.rq #bStep,body.rq #bRate,body.rq #bMix,body.rq #bKit{display:none}
+body.rq #rateQ{display:grid}body.rq #bStep,body.rq #bRate,body.rq #bPads,body.rq #bMixE,body.rq #bKit{display:none}
 #rateQ .tb{font:700 15px "Archivo Narrow",sans-serif;padding:0;height:auto;align-self:stretch}
 #rateQ .tb.sel{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
 #tapB{display:none;flex:0 0 auto;min-width:84px;font-size:14px;padding:0 12px}body.ei:not(.scr) #tapB{display:block}#tapB.hit{background:linear-gradient(#ffd27a,#e8a23a);color:#24231f}
@@ -1249,12 +1249,13 @@ html.dk .psSheet{background:#202125;color:#eee}
 #cardLine{height:24px;border-inline:2px solid;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}
 #look{touch-action:manipulation}
 #settingsWide{display:none}
-#app #bPads,#app #kPads{font-size:clamp(9px,2.6vw,12px);padding:0 1px}
+#app #kPads{font-size:clamp(9px,2.6vw,12px);padding:0 1px}
 #zoomTools:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px;background:#232324;border-radius:10px;align-items:stretch;color:#eee;z-index:4}
 #zoomTools .tb{min-width:0;height:auto;font-size:13px;padding:0}
 #zRange{grid-column:1/3;min-width:0;width:100%;accent-color:#ffae44;touch-action:none}
 #zRead{align-self:center;text-align:center;font:bold 14px system-ui}
 body.sizing #sStrip{visibility:hidden}
+@media(orientation:landscape){body.sizing #app #scrBar :is(#sCue,#sCut){visibility:hidden}}
 body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
 @media(orientation:portrait){
  body.scr #app #scrBar{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
@@ -1303,12 +1304,12 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
  body:not(.scr):not(.ei) #app #kSc{grid-area:4/1}
  body:not(.scr):not(.ei) #app #kRt{grid-area:4/2}
  body:not(.scr):not(.ei) #app #bStep{grid-area:1/4}
- body:not(.scr):not(.ei) #app #bMix{grid-area:1/5}
+ body:not(.scr):not(.ei) #app #bPads{grid-area:1/5}
  body:not(.scr):not(.ei) #app #bKit{grid-area:2/4}
  body:not(.scr):not(.ei) #app #bKeys{grid-area:2/5}
  body:not(.scr):not(.ei) #app #bCopy{grid-area:3/4}
  body:not(.scr):not(.ei) #app #bQ{grid-area:3/5}
- body:not(.scr):not(.ei) #app #bPads{grid-area:4/4}
+ body:not(.scr):not(.ei) #app #bMix{grid-area:4/4}
  body:not(.scr):not(.ei) #app #bEdit{grid-area:4/5}
  body:not(.scr):not(.ei) #app #bClr{grid-area:5/4}
  body:not(.scr):not(.ei) #app #settingsWide{grid-area:5/5}
@@ -1432,12 +1433,12 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
  body:not(.scr):not(.ei) #app #kSc{grid-area:6/1}
  body:not(.scr):not(.ei) #app #kRt{grid-area:6/2}
  body:not(.scr):not(.ei) #app #bStep{grid-area:3/4}
- body:not(.scr):not(.ei) #app #bMix{grid-area:3/5}
+ body:not(.scr):not(.ei) #app #bPads{grid-area:3/5}
  body:not(.scr):not(.ei) #app #bKit{grid-area:4/4}
  body:not(.scr):not(.ei) #app #bKeys{grid-area:4/5}
  body:not(.scr):not(.ei) #app #bCopy{grid-area:5/4}
  body:not(.scr):not(.ei) #app #bQ{grid-area:5/5}
- body:not(.scr):not(.ei) #app #bPads{grid-area:6/4}
+ body:not(.scr):not(.ei) #app #bMix{grid-area:6/4}
  body:not(.scr):not(.ei) #app #bEdit{grid-area:6/5}
  body:not(.scr):not(.ei) #app #bClr{grid-area:7/4}
  body:not(.scr):not(.ei) #app #settingsWide{grid-area:7/5}
@@ -1552,7 +1553,7 @@ html.dk #grps .sel .pageStack{color:#101112}
  html:not(.upright) body.ei:not(.scr) #app#app #iRev{grid-area:9/1/10/2}
  html:not(.upright) body.ei:not(.scr) #app#app #iSlice{grid-area:9/2/10/3}
  html:not(.upright) body.ei:not(.scr) #app#app #bStep{grid-area:4/4/5/5}
- html:not(.upright) body.ei:not(.scr) #app#app #bMix{grid-area:4/5/5/6}
+ html:not(.upright) body.ei:not(.scr) #app#app #bMixE{grid-area:4/5/5/6}
  html:not(.upright) body.ei:not(.scr) #app#app #bKit{grid-area:5/4/6/5}
  html:not(.upright) body.ei:not(.scr) #app#app #tapB{grid-area:5/5/6/6}
  html:not(.upright) body.ei:not(.scr) #app#app #bRpt{grid-area:6/4/7/5}
@@ -1701,6 +1702,11 @@ body.scr #app .brand #sDeckName{display:none}
    10px deep to be read, but only the top 2px are painted, clear of the buttons. */
 #edgeTop{position:fixed;top:0;left:0;right:0;box-sizing:content-box;height:2px;padding-bottom:10px;background-clip:content-box;z-index:7;opacity:.11;pointer-events:none;background-color:#d4cfc3}
 html.dk #edgeTop{background-color:#17181a}
+/* SCRATCH has the top bar, MIX the row below. That row is hidden in the sample editor,
+   which already has its own SCRATCH, so the bar shows MIX there instead. */
+#bMixE,body.ei #app #bPads,body.keys .tp #kPads{display:none}
+body.ei:not(.rq) #app #bMixE{display:block}
+body.keys .tp #bMix{display:block;order:1}
 /* Every screen starts in the status bar's colour and eases into its own glow, so no
    line shows where the bar ends. */
 html:not(.dk) :is(#ed,#kt,#sq,#qz,#mt,#sl,#st,#mc,#br,#nb){background:linear-gradient(#d4cfc3,rgba(212,207,195,0) 110px),radial-gradient(130% 70% at 15% 0%,rgba(255,255,255,.38),transparent 60%),linear-gradient(#d4cfc3,#c0baad 55%,#b0aa9d)}
@@ -1821,7 +1827,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 <body>
 <div id="edgeTop" aria-hidden="true"></div>
 <div id="app">
- <div class="brand"><button class="tb" id="sPlay" aria-label="Play or stop the beat">PLAY</button><span id="sDeckName">PS–16</span><label id="sPadLevel"><span>PAD VOL</span><input id="sLevel" aria-label="Scratch pad volume" type="range" min="0" max="100" step="1" value="100"><output id="sLevelVal">100%</output></label><button class="tb nl" id="sTake">● REC TAKE</button><button class="tb" id="tapB" aria-label="Tap tempo">TAP</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">BEAT</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
+ <div class="brand"><button class="tb" id="sPlay" aria-label="Play or stop the beat">PLAY</button><span id="sDeckName">PS–16</span><label id="sPadLevel"><span>PAD VOL</span><input id="sLevel" aria-label="Scratch pad volume" type="range" min="0" max="100" step="1" value="100"><output id="sLevelVal">100%</output></label><button class="tb nl" id="sTake">● REC TAKE</button><button class="tb" id="tapB" aria-label="Tap tempo">TAP</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">BEAT</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb nl" id="bPads">SCRATCH</button><button class="tb" id="bMixE">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
  <div class="lcd" aria-live="polite">
   <div class="r"><span id="lPos">BAR 1.1.1</span><span id="lBpm" role="button" tabindex="0" aria-label="Tempo. Tap to change">090 BPM</span></div>
   <canvas id="tl" aria-label="Sequence timeline"></canvas>
@@ -1842,7 +1848,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
   <button class="tb nl r2" id="bUndo">UNDO</button>
   <button class="tb nl r2" id="bRedo">REDO</button>
   <button class="tb nl r2" id="bClr" style="font-size:10.5px">PROJECT</button>
-  <button class="tb nl r2" id="bPads">SCRATCH</button>
+  <button class="tb r2" id="bMix">MIX</button>
   <button class="tb nl r2" id="bQ" style="font-size:10px">QUANTIZE</button>
   <button class="tb light r2" id="bEdit" style="font-size:9.5px">SAMPLE</button>
   <button class="tb nl kp" id="kSc">MINOR</button>
@@ -3331,7 +3337,7 @@ $('mxQuickSolo').onclick=$('mxSolo').onclick=()=>{
  if(mixSolo===grp&&isMuted(grp))toggleMute(grp);
  grpG.forEach(bus=>syncGroup(bus));mixSwitches();
 };
-$('mxQuickDone').onclick=()=>$('bMix').click();
+$('mxQuickDone').onclick=$('bMixE').onclick=()=>$('bMix').click();
 
 const gVol=g=>(Array.isArray(seq.gvol)&&seq.gvol[g]!=null?seq.gvol[g]:100)/100;
 function setGVol(g,v){if(!Array.isArray(seq.gvol))seq.gvol=Array(NG).fill(100);seq.gvol[g]=Math.max(0,Math.min(100,Math.round(v)));
