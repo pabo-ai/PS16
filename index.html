@@ -2561,8 +2561,15 @@ function changeVoiceLevel(v,w,level,ramp=.02){
   v.levelRamp=w<v.t?null:{from,t:w,end};v.level=level
  }catch(_){}
 }
+// A second source.stop(t) replaces the first one, so touching a cancelled voice
+// again would bring its note back to life on top of the new one.
+function cancelVoice(v){
+ if(!v||v.done||v.cancelled)return;const now=ctx.currentTime;
+ if(v.t<=now)fadeVoice(v,now,.009);else try{v.s.stop(now)}catch(_){}
+ v.cancelled=true;
+}
 function fadeVoice(v,w,length=.018){
- if(!v||v.done||w>=v.end)return;
+ if(!v||v.done||v.cancelled||w>=v.end)return;
  const level=voiceLevel(v,w),end=Math.min(v.end,w+length);
  if(end<=w)return;
  try{
@@ -2629,6 +2636,9 @@ function tick(){
  if(!playing)return;
  const end=(ctx.currentTime+.12-t0)/spb();if(!Number.isFinite(cursor)){stop();return}if(end<=cursor)return;
  const Ln=L();if(!Number.isFinite(Ln)||Ln<=0||!Number.isFinite(end)){stop();return}if(end-cursor>Ln)cursor=Math.max(cursor,end-.5);
+ // After a stall, skip notes that are already well past. Starting them all
+ // "now" stacks several hits into one overloaded, crackling burst.
+ cursor=Math.max(cursor,(ctx.currentTime-.06-t0)/spb());if(end<=cursor)return;
  for(let k=Math.floor(cursor/Ln);k<=Math.floor(end/Ln);k++){
   for(const e of (sbPreview?.events||seq.events)){
    if(e.b>=Ln)continue;const ab=k*Ln+e.b;
@@ -2648,9 +2658,9 @@ function stop(){
  recOpen.length=rp.length=held.length=liveV.length=0;Object.keys(liveV).forEach(k=>delete liveV[k]);try{cancelTicks()}catch(_){}
  const now=ctx.currentTime;
  for(const v of sounding){
-  v.cancelled=true;
   // Explicitly stop every voice, including those superseded by later notes.
-  try{if(v.t<=now)fadeVoice(v,now,.009);v.s.stop(v.t>now?now:now+.012)}catch(_){}
+  try{if(v.t<=now&&!v.cancelled)fadeVoice(v,now,.009);v.s.stop(v.t>now?now:now+.012)}catch(_){}
+  v.cancelled=true;
   sounding.delete(v);
  }
  prevOn=false;
@@ -2718,6 +2728,14 @@ const stepB=()=>RATES[seq.rate??2][1];
 let rqUntil=0,rqT=null;
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{held.forEach((id,i)=>{if(id===e.pointerId){held[i]=undefined;try{padUp(i,e.type==="pointercancel")}catch(_){}rqUntil=Date.now()+1500}});clearTimeout(rqT);rqT=setTimeout(rqSync,1550)},true));
 addEventListener('blur',()=>{held.forEach((id,i)=>{if(id!=null){held[i]=undefined;try{padUp(i)}catch(_){}}});rqUntil=0;rqSync()});
+// WebKit can lose a pointerup. When the last finger leaves the glass, nothing
+// held by touch may keep sounding or repeating.
+const heldTouch=[];
+for(const name of ['touchend','touchcancel'])document.addEventListener(name,e=>{
+ if(e.touches.length)return;
+ held.forEach((id,i)=>{if(id!=null&&heldTouch[i]){held[i]=undefined;try{padUp(i,name==='touchcancel')}catch(_){}}});
+ for(const id of Object.keys(pkT))if(pkT[id].touch)pkUp(id);
+},true);
 function rqSync(){const on=!!(seq.rpt||rptHeld)&&!ein&&!(typeof scrOn!=='undefined'&&scrOn)&&(held.some(x=>x!=null)||Date.now()<rqUntil);
  if(document.body.classList.contains('rq')!==on){document.body.classList.toggle('rq',on);if(typeof fitPads==='function')fitPads()}
  const r=seq.rate??2;document.querySelectorAll('#rateQ [data-r]').forEach(b=>b.classList.toggle('sel',+b.dataset.r===r))}
@@ -2736,7 +2754,7 @@ function rptTick(){const nowB=clockBeat(),ahead=nowB+.1/spb(),base=playing?t0:fT
     if(playing&&rec&&ctx.currentTime>=recFrom){const Ln=L(),b=((r.next%Ln)+Ln)%Ln;if(!seq.events.some(e=>e.p===r.src&&e.t==r.semi&&Math.abs(e.b-b)<1e-4)){const ev={p:r.src,b};if(r.semi!=null)ev.t=r.semi;if(p&&p.mode==='hold')ev.d=r.st*.9;if(r.next>=cursor)ev.skip=r.next;seq.events.push(ev)}}}
    r.next+=r.st}});
  if(!any){clearInterval(rpTimer);rpTimer=null}}
-function stopRpt(i){const r=rp[i];if(!r)return;rp[i]=null;const v=voices[r.src];if(v&&v.t>ctx.currentTime+.005){try{v.s.stop()}catch(e){}}if(playing&&rec)saveSeq()}
+function stopRpt(i){const r=rp[i];if(!r)return;rp[i]=null;const v=voices[r.src];if(v&&v.t>ctx.currentTime+.005)cancelVoice(v);if(playing&&rec)saveSeq()}
 const liveV=[],recOpen=[],held=[];
 // Only manual, long one-shots can latch. Sequencer voices never own a STOP label.
 function manualShot(gi){
@@ -2753,7 +2771,8 @@ function refreshShot(gi){const i=V(gi);if(i>=0&&i<N&&G(i)===gi)showShot(i)}
 function padUp(i,cancel=false){
  const wasR=!!rp[i];stopRpt(i);
  const o=recOpen[i];if(o){recOpen[i]=null;if(playing){o.ev.d=wasR?stepB()*.9:Math.max(.06,(ctx.currentTime-latS()-t0)/spb()-o.raw);saveSeq()}}
- if(keys&&liveV['k'+i]){const v=liveV['k'+i],sp=pads[kSrc];liveV['k'+i]=null;if(sp&&sp.mode==='hold')rel(v);return}
+ // The key may be released after KEYS was closed or its sound was changed.
+ if(liveV['k'+i]){const v=liveV['k'+i];liveV['k'+i]=null;if(v.hold)rel(v);return}
  const v=liveV[i];liveV[i]=null;
  if(v?.hold||(v?.manualAt!=null&&(cancel||performance.now()-v.manualAt>=350)))rel(v)
 }
@@ -2798,13 +2817,10 @@ function syncPadMuteUI(){
 }
 function togglePadMute(i){
  const p=pads[i];if(!p)return;unlock();p.mute=!p.mute;
- if(p.mute){const now=ctx.currentTime;
+ if(p.mute){
   // Cancel all copies of this pad, including lookahead and tuned notes.
   // This never cuts an independent audition or an unrelated pad.
-  for(const v of sounding)if(v.pad===i&&!v.done){
-   v.cancelled=true;
-   if(v.t>now)try{v.s.stop(now)}catch(_){}else fadeVoice(v,now,.012)
-  }
+  for(const v of sounding)if(v.pad===i)cancelVoice(v)
  }
  savePad(i);updPads();syncPadMuteUI();if(!$('sq').hidden)renderSq();msg(pname(i)+(p.mute?' MUTED':' UNMUTED'))
 }
@@ -2854,7 +2870,7 @@ function renderPads(){
    }
    if(mixOn){try{b.setPointerCapture(e.pointerId)}catch(_){}const gi=G(i),p=pads[gi],v=hit(i);
     if(p)mixDrags.set(e.pointerId,{i,gi,p,y:e.clientY,v0:p.vol,span:Math.max(48,Math.min(140,b.clientHeight*.9)),v,at:performance.now(),moved:false});return}
-   if(!edit){try{b.setPointerCapture(e.pointerId)}catch(_){}held[i]=e.pointerId;hit(i);startRpt(i);rqSync();return}
+   if(!edit){if(held[i]!=null)padUp(i);try{b.setPointerCapture(e.pointerId)}catch(_){}held[i]=e.pointerId;heldTouch[i]=e.pointerType==='touch';hit(i);startRpt(i);rqSync();return}
    unlock();try{b.setPointerCapture(e.pointerId)}catch(_){}
    dg={i,id:e.pointerId,x:e.clientX,y:e.clientY,lift:false,tgt:-1};
    dg.h=setTimeout(()=>{if(dg&&dg.i===i)liftPad()},300);
@@ -3496,14 +3512,14 @@ function projSnap(){const o={t:Date.now(),seq:{events:evCopy()},pads:pads.map(pa
 async function snapBeat(){await putA('prevbeat',projSnap())}
 async function applySnap(pb){
  seq.projectKey=null;seq.extra=[];seq.pg=[];slUndo=null;delA('slundo');
- for(let i=0;i<Math.max(pads.length,pb.pads.length);i++){const x=pb.pads[i];try{if(voices[i])voices[i].s.stop()}catch(_){}pads[i]=x&&x.data?Object.assign({},x):null;if(pads[i]){mkPeaks(pads[i]);await proc(pads[i])}savePad(i)}
+ for(let i=0;i<Math.max(pads.length,pb.pads.length);i++){const x=pb.pads[i];cancelVoice(voices[i]);pads[i]=x&&x.data?Object.assign({},x):null;if(pads[i]){mkPeaks(pads[i]);await proc(pads[i])}savePad(i)}
  pads.length=Math.max(TOT,pb.pads.length);seq.events=pb.seq.events||[];seq.fx=[];seq.gvol=[];seq.mutes=[];SEQK.forEach(k=>{if(k!=='grp'&&pb.seq[k]!=null)seq[k]=pb.seq[k]});resetBuses();setGrpRaw(pb.seq.grp|0);selPad(G(0));
  undo.length=0;redo.length=0;saveSeq();updPads();ui();drawTL()}
 async function nbOpen(){if(mixSolo!==-1)resetBuses();mixSwitches();resetExport();projShow();projIdx().then(projRender);$('nbG').textContent=GL[grp];$('nbG2').textContent=GL[grp];const pb=await get('prevbeat');$('nbRes').hidden=!pb;if(pb){const d=new Date(pb.t);$('nbResT').textContent='Saved '+d.toLocaleDateString()+' '+d.toTimeString().slice(0,5)+' · '+(pb.seq.bpm||90)+' BPM · '+pb.seq.events.length+' notes'}$('nb').hidden=false}
 $('bClr').onclick=()=>{unlock();nbOpen()};$('nbX').onclick=()=>{$('nb').hidden=true;resetExport()};
 $('nbGrp').onclick=()=>{pushUndo();seq.events=seq.events.filter(e=>(ownerOf(e.p))!==grp);demoMsg=false;saveSeq();drawTL();$('nb').hidden=true;msg('GROUP '+GL[grp]+' CLEARED')};
 $('nbGS').onclick=async()=>{const g=grp;if(playing)stop();await snapBeat().catch(()=>{});pushUndo();
- for(const base of pageBases(g))for(let i=0;i<N;i++){const gi=base+i;try{if(voices[gi])voices[gi].s.stop()}catch(_){}pads[gi]=null;savePad(gi)}
+ for(const base of pageBases(g))for(let i=0;i<N;i++){const gi=base+i;cancelVoice(voices[gi]);pads[gi]=null;savePad(gi)}
  seq.events=seq.events.filter(e=>ownerOf(e.p)!==g);seq.extra=seq.extra.map(x=>x===g?-1:x);undo.length=redo.length=0;seq.pg[g]=0;selPad(G(0));demoMsg=false;saveSeq();updPads();ui();drawTL();$('nb').hidden=true;msg('GROUP '+GL[g]+' EMPTY · RESTORE IN CLEAR MENU',true)};
 $('nbAll').onclick=async()=>{await snapBeat();pushUndo();seq.events=[];demoMsg=false;saveSeq();drawTL();ui();$('nb').hidden=true;msg('ALL PATTERNS CLEARED')};
 $('nbNew').onclick=async()=>{if(playing)stop();$('nbNew').disabled=true;msg('NEW BEAT…',true);
@@ -6267,8 +6283,8 @@ function pkMap(){const c=$('pkMap'),[g,w,h]=fit(c);g.clearRect(0,0,w,h);const n=
  PK_W.forEach((m,i)=>{if(isBlk(m+1)&&m+1<=PK_HI)g.fillRect((i+1)*kw-kw*.3,2,kw*.6,(h-4)*.6)});
  g.fillStyle='rgba(232,162,58,.35)';g.fillRect(pkStart*kw,0,pkVis*kw,h);g.strokeStyle='#e8a23a';g.lineWidth=2;g.strokeRect(pkStart*kw+1,1,pkVis*kw-2,h-2)}
 function pkKeyAt(x,y){const el=document.elementFromPoint(x,y);const k=el&&el.closest&&el.closest('#pkIn [data-m]');return k||null}
-function pkDown(id,k,y){const m=+k.dataset.m,t=m-48,sp=pads[kSrc];if(!sp)return;const r=k.getBoundingClientRect(),vel=Math.max(.35,Math.min(1,.45+.6*(y-r.top)/r.height));
- const v=play(kSrc,0,0,vel,t);k.classList.add('on');pkLast=noteName(t);pkInfo();const o={k,m,t,v,rec:null};
+function pkDown(id,k,y,touch){if(pkT[id])pkUp(id);const m=+k.dataset.m,t=m-48,sp=pads[kSrc];if(!sp)return;const r=k.getBoundingClientRect(),vel=Math.max(.35,Math.min(1,.45+.6*(y-r.top)/r.height));
+ const v=play(kSrc,0,0,vel,t);k.classList.add('on');pkLast=noteName(t);pkInfo();const o={k,m,t,v,touch,rec:null};
  if(playing&&rec&&ctx.currentTime>=recFrom){const Ln=L(),raw=Math.max(0,(ctx.currentTime-latS()-t0)/spb());let ab=qz(raw);const b=((ab%Ln)+Ln)%Ln;
   if(!seq.events.some(e=>e.p===kSrc&&e.t===t&&Math.abs(e.b-b)<1e-4)){const ev={p:kSrc,b,t};if(vel<.95)ev.v=+vel.toFixed(2);if(ab>=cursor)ev.skip=ab;seq.events.push(ev);o.rec={ev,raw};saveSeq()}}
  pkT[id]=o}
@@ -6277,8 +6293,8 @@ function pkUp(id){const o=pkT[id];if(!o)return;delete pkT[id];o.k.classList.remo
  const sp=pads[kSrc];if(sp&&sp.mode==='hold'){if(pkSusOn)pkHeld.push(o.v);else rel(o.v)}}
 function pkAllOff(){Object.keys(pkT).forEach(pkUp);pkHeld.splice(0).forEach(v=>rel(v))}
 {const box=$('pkKeys');
- box.addEventListener('pointerdown',e=>{e.preventDefault();unlock();try{box.setPointerCapture(e.pointerId)}catch(_){}const k=pkKeyAt(e.clientX,e.clientY);if(k)pkDown(e.pointerId,k,e.clientY)});
- box.addEventListener('pointermove',e=>{const o=pkT[e.pointerId];if(!o)return;const k=pkKeyAt(e.clientX,e.clientY);if(k&&k!==o.k){pkUp(e.pointerId);pkDown(e.pointerId,k,e.clientY)}});
+ box.addEventListener('pointerdown',e=>{e.preventDefault();unlock();try{box.setPointerCapture(e.pointerId)}catch(_){}const k=pkKeyAt(e.clientX,e.clientY);if(k)pkDown(e.pointerId,k,e.clientY,e.pointerType==='touch')});
+ box.addEventListener('pointermove',e=>{const o=pkT[e.pointerId];if(!o)return;const k=pkKeyAt(e.clientX,e.clientY);if(k&&k!==o.k){pkUp(e.pointerId);pkDown(e.pointerId,k,e.clientY,o.touch)}});
  ['pointerup','pointercancel'].forEach(t=>box.addEventListener(t,e=>pkUp(e.pointerId)));
  const mp=$('pkMap');let md=null;const mset=e=>{const r=mp.getBoundingClientRect();pkScroll((e.clientX-r.left)/r.width*PK_W.length-pkVis/2,false)};
  mp.addEventListener('pointerdown',e=>{e.preventDefault();try{mp.setPointerCapture(e.pointerId)}catch(_){}md=e.pointerId;mset(e)});
