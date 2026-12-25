@@ -49,6 +49,16 @@ async function deck(a){await a.tap('#bPads');await a.page.waitForFunction(()=>__
  await attempt('preset with pending MOVE STEP',async()=>{
   await ev(`stop();movingStep=true;moveSource={i:0,c:0};runStyle('boom')`);ok('preset with pending MOVE STEP',await ev('playing'));});
  await ev('moveSource=null;movingStep=false;stop();undo.length=redo.length=0');
+ await attempt('STOP in a scrolled BEAT',async()=>{
+  await ev(`stop();gridWindow(0,32);renderSq()`);const y=[],bad=[];
+  for(const at of [0,.5,1]){
+   await ev(`runStyle('boom')`);await ev(`sqList.scrollTop=${at}*(sqList.scrollHeight-sqList.clientHeight)`);await wait(350);
+   y.push(await ev(`$('sqPlay').getBoundingClientRect().top`));await tap('#sqPlay');await wait(80);if(await ev('playing'))bad.push(at)}
+  ok('STOP works however far BEAT is scrolled',!bad.length&&new Set(y).size===1,bad+' '+y);
+  ok('BEAT header is outside the scrolling list',await ev(`$('sq').scrollHeight<=$('sq').clientHeight&&!sqList.contains($('sqPlay'))`));
+  await ev(`document.body.scrollTop=60;document.documentElement.scrollTop=60;document.body.style.height='150%';document.body.style.overflow='visible';scrollTo(0,60)`);await wait(200);
+  ok('a shifted page goes back by itself',await ev('scrollY===0&&document.body.scrollTop===0'));await ev(`document.body.style.height=document.body.style.overflow='';sqList.scrollTop=0;gridWindow(0,8);renderSq()`);
+ });
  await attempt('undo',async()=>{
   await ev(`runStyle('boom',1)`);const one=await ev('undoSnap(true)');await ev(`runStyle('dub',3)`);const two=await ev('undoSnap(true)');
   for(let k=0;k<3;k++){await tap('#sqSty [data-s=dub]');await wait(80)}

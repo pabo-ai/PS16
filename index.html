@@ -320,7 +320,7 @@ body.mix .pad{cursor:ns-resize}
  padding-left:max(var(--railL),calc((100% - 680px + var(--railL) - var(--railR))/2));
  padding-right:max(var(--railR),calc((100% - 680px + var(--railR) - var(--railL))/2))
 }
-.sqtop{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:6px;align-items:center;max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 8px;background:linear-gradient(#d4cfc3,#cfcabe);box-shadow:0 6px 8px -6px rgba(0,0,0,.25)}
+.sqtop{position:relative;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:6px;align-items:center;max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 8px;background:linear-gradient(#d4cfc3,#cfcabe);box-shadow:0 6px 8px -6px rgba(0,0,0,.25)}
 .sqtop h2{margin:0;font-size:20px;white-space:nowrap}
 .sqtop .tb{height:38px;padding:0 10px;font-size:12px}
 #sq .in{gap:8px;padding-top:6px}
@@ -1605,6 +1605,14 @@ body.rq:not(.ei,.scr) #app#app .bx{display:none}
 @media(max-width:370px){#app#app#app .tp #bRpt{font-size:8.5px;letter-spacing:-.01em;line-height:1.05}body.ei #app#app #rateQ{gap:1px}body.ei #app #rateQ .tb{font-size:9px}}
 #sq#sq#sq .goBack{color:#24231f;background:linear-gradient(#f4f1ea,#d3cec2);text-shadow:none;white-space:nowrap}
 /* BEAT: one layout everywhere. Two controls share a line as soon as there is room. */
+/* The header stays outside the scrolling part. As a sticky bar inside it, Safari could
+   draw STOP in place while touches landed on whatever had scrolled underneath. */
+#sq:not([hidden]){display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding-bottom:0}
+#sq#sq .in{overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;align-content:start;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+#sq :is(.sqtop,.in){width:100%}#sq .in{grid-auto-rows:max-content}#sq#sq #sqSty{min-height:calc(var(--bh) + 8px)}
+#sq .in::-webkit-scrollbar{display:none}
+#sq #sqG{touch-action:pan-y}
+html,body{overscroll-behavior:none}
 #sq{--rail:72px;--bh:38px;--bf:12px;-webkit-overflow-scrolling:touch}
 #sq .in{align-items:center}
 #sq :is(#sqTempoRow,#sqBarsRow,#sqZoomRow,#sqActs,#sqParts,#sqModes){display:grid;gap:6px;align-items:center;min-width:0}
@@ -3011,6 +3019,19 @@ function ui(){
  modeMsg();fitPads();drawTL();rqSync();transportLast=null;transportLabels();
 }
 $('bPlay').onclick=toggleTransport;
+// The page itself never scrolls; only panels inside it do. iOS can still leave it shifted
+// after its keyboard, a menu or a return from the background, and then every touch lands
+// beside the key it was meant for. Put it back as soon as nothing is being typed.
+(()=>{
+ const root=document.documentElement,typing=()=>document.activeElement?.matches?.('textarea,input:not([type=range]):not([type=checkbox]):not([type=file]):not([type=radio])');
+ const settle=()=>{if(typing())return;if(scrollX||scrollY||root.scrollTop||document.body.scrollTop||window.visualViewport?.offsetTop>.5){scrollTo(0,0);root.scrollTop=document.body.scrollTop=0}};
+ const soon=()=>{settle();setTimeout(settle,120);setTimeout(settle,450)};
+ for(const t of ['focusout','change'])document.addEventListener(t,soon,true);
+ for(const t of ['pageshow','resize','orientationchange','focus'])addEventListener(t,soon);
+ document.addEventListener('visibilitychange',soon);addEventListener('scroll',settle,{passive:true});
+ document.addEventListener('touchstart',settle,{capture:true,passive:true});
+ window.visualViewport?.addEventListener('scroll',settle);window.visualViewport?.addEventListener('resize',soon);
+})();
 // STOP is handled before view-specific handlers; a missed pointerup must never
 // latch a button. Fresh physical contacts replace stale records. No capture on
 // transport buttons; touchstart is a fallback for WebKit's missing pointerdown.
@@ -4632,6 +4653,7 @@ function generate(st,n,from=styleSnap()){
 /* The arrange grid is a view of existing events, not a second pattern store.
    Notes, timing and velocity survive bar copies. It needs a tablet's room. */
 const sqRoom=matchMedia('(min-width:700px) and (min-height:551px)');
+const sqList=$('sq').querySelector('.in');
 let sqArr=false,sqTool='edit',clipFrom=null,clipStroke=null;
 const sqGroups=()=>[...GL].map((_,g)=>g).filter(g=>g===grp||grpHas(g)||seq.events.some(e=>(ownerOf(e.p))===g));
 const sqSounds=()=>pads.slice(G(0),G(0)+16).flatMap((p,i)=>p?[i]:[]);
@@ -4642,7 +4664,7 @@ function groupSwitch(g){
  return `<button class="sqSpeaker${off?' silent':''}" data-bankmute="${g}" aria-label="Mute group ${GL[g]}" aria-pressed="${!!off}">${speaker(off)}</button>`;
 }
 function switchView(arr){
- sqArr=arr&&sqRoom.matches;sqTool='edit';clipFrom=null;$('sq').scrollTop=0;
+ sqArr=arr&&sqRoom.matches;sqTool='edit';clipFrom=null;sqList.scrollTop=0;
  renderSq();
 }
 function syncRack(){
@@ -4663,7 +4685,7 @@ addEventListener('resize',rackLayout);
 $('sqSteps').onclick=()=>switchView(false);
 $('sqArrange').onclick=()=>switchView(true);
 $('sqBpm').onclick=bpOpen;
-$('sqHelpB').onclick=()=>{const h=$('sqHelp'),on=h.hidden;h.hidden=!on;$('sqHelpB').setAttribute('aria-expanded',String(on));$('sqHelpB').classList.toggle('sel',on);if(on)h.scrollIntoView({block:'nearest'})};
+$('sqHelpB').onclick=()=>{const h=$('sqHelp'),on=h.hidden;h.hidden=!on;$('sqHelpB').setAttribute('aria-expanded',String(on));$('sqHelpB').classList.toggle('sel',on);if(on)sqList.scrollTop+=Math.min(h.offsetHeight+24,h.getBoundingClientRect().top-sqList.getBoundingClientRect().top)};
 $('sq').addEventListener('keydown',e=>{if(e.key==='Escape'){if(sqArr)switchView(false);else $('sqX').click()}});
 
 // Clips retain off-grid hits and chords. The last bar ends exactly at L().
@@ -4844,7 +4866,7 @@ function applyCell(cell){
  cell.setAttribute('aria-pressed',String(paint.mode));
 }
 $('bStep').onclick=()=>{unlock();if(mixSolo!==-1)resetBuses();mixSwitches();sqArr=false;sqTool='edit';clipFrom=null;
- sqFollow=true;$('sqNote').hidden=true;$('sq').hidden=false;renderSq()};
+ sqFollow=true;$('sqNote').hidden=true;$('sq').hidden=false;sqList.scrollTop=0;renderSq()};
 $('sqParts').onclick=e=>{
  const b=e.target.closest('[data-part]');if(!b)return;
  const part=+b.dataset.part;gridWindow(sqPage*16+(part===1?8:0),part===2?16:8);sqFollow=false;renderSq();
@@ -4989,7 +5011,7 @@ function renderSty(force=false){
   const bank=groups[Math.floor((y+e.offsetY-24)/rh)],bar=Math.floor((x+e.offsetX-34)/bw);
   if(bank==null||bar<0||bar>=seq.bars)return;
   dialog.close();gridWindow(bar*16,16);sqFollow=false;setGrp(bank);renderSq();
-  $('sqG').scrollIntoView({block:'start'})
+  sqList.scrollTop+=sqG.getBoundingClientRect().top-sqList.getBoundingClientRect().top-8
  };
 })();
 function runStyle(id,variant){
