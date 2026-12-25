@@ -2382,6 +2382,9 @@ const ctx=new AC({latencyHint:'interactive'});
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const master=ctx.createGain();master.gain.value=0.9;
 const outputGate=ctx.createGain();outputGate.connect(ctx.destination);
+// Everything audible meets here, ahead of the limiter: the pads, the metronome and kit
+// previews. Added after it, a click on top of a loud beat went past full scale.
+const mixOut=ctx.createGain();master.connect(mixOut);
 let outputMuted=false;
 function silenceOutput(){
  outputMuted=true;const t=ctx.currentTime,a=outputGate.gain;
@@ -2390,11 +2393,11 @@ function silenceOutput(){
 function enableOutput(){if(!outputMuted)return;outputMuted=false;const t=ctx.currentTime,a=outputGate.gain;a.cancelScheduledValues(t);a.setTargetAtTime(1,t,.0015)}
 const grpG=[];
 /* clean safety limiter: transparent below -2 dBFS, soft-rounds only real overs (no compressor pumping or crackle) */
-const limIn=ctx.createGain();limIn.gain.value=.25;const lim=ctx.createWaveShaper();{const n=16385,c=new Float32Array(n),T=.85;for(let i=0;i<n;i++){const x=i/(n-1)*8-4,a=Math.abs(x);c[i]=a<=T?x:Math.sign(x)*(T+(1-T)*Math.tanh((a-T)/(1-T)))}lim.curve=c;lim.oversample='4x'}
-master.gain.value=.7;const fallbackOut=ctx.createGain();master.connect(limIn);limIn.connect(lim);lim.connect(fallbackOut);fallbackOut.connect(outputGate);
+const limIn=ctx.createGain();limIn.gain.value=.25;const lim=ctx.createWaveShaper();{const n=16385,c=new Float32Array(n),T=.82,C=.95;for(let i=0;i<n;i++){const x=i/(n-1)*8-4,a=Math.abs(x);c[i]=a<=T?x:Math.sign(x)*(T+(C-T)*Math.tanh((a-T)/(C-T)))}lim.curve=c;lim.oversample='4x'}
+master.gain.value=.7;const fallbackOut=ctx.createGain();mixOut.connect(limIn);limIn.connect(lim);lim.connect(fallbackOut);fallbackOut.connect(outputGate);
 /* upgrade: transparent 2 ms look-ahead brickwall limiter at -0.2 dBFS (like a mastering limiter: loud, never clips, no pumping below the ceiling) */
 (async()=>{try{if(!ctx.audioWorklet)return;const src=`class PL extends AudioWorkletProcessor{constructor(){super();const sr=sampleRate,L=this.L=Math.max(8,Math.round(sr*.002));this.C=.977;this.rk=1-Math.exp(-1/(sr*.09));
- this.dl=new Float32Array(L);this.dr=new Float32Array(L);this.rr=new Float64Array(L);this.qi=new Int32Array(L+2);this.qv=new Float64Array(L+2);this.h=0;this.t=0;this.i=0;this.r=1;this.sum=L;this.rr.fill(1);this.gr=1;this.n=0}
+ this.dl=new Float32Array(L);this.dr=new Float32Array(L);this.rr=new Float64Array(L);this.qi=new Float64Array(L+2);this.qv=new Float64Array(L+2);this.h=0;this.t=0;this.i=0;this.r=1;this.sum=L;this.rr.fill(1);this.gr=1;this.n=0}
  process(ins,outs){const x=ins[0],y=outs[0],xl=x&&x[0],xr=x&&(x[1]||x[0]),yl=y[0],yr=y[1]||y[0],n=yl.length,L=this.L,C=this.C,Q=L+2;
   for(let k=0;k<n;k++){const a=xl?xl[k]:0,b=xr?xr[k]:0,pk=Math.max(a<0?-a:a,b<0?-b:b),need=pk>C?C/pk:1,i=this.i;
    while(this.t!==this.h&&this.qv[(this.t+Q-1)%Q]>=need)this.t=(this.t+Q-1)%Q;this.qi[this.t]=i;this.qv[this.t]=need;this.t=(this.t+1)%Q;
@@ -2405,8 +2408,8 @@ master.gain.value=.7;const fallbackOut=ctx.createGain();master.connect(limIn);li
 registerProcessor('ps-lim',PL);`;
  const limUrl=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));try{await ctx.audioWorklet.addModule(limUrl)}finally{URL.revokeObjectURL(limUrl)}
  const ln=new AudioWorkletNode(ctx,'ps-lim',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
- const workletOut=ctx.createGain(),w=ctx.currentTime,running=ctx.state==='running';workletOut.gain.value=running?0:1;master.connect(ln);ln.connect(workletOut);workletOut.connect(outputGate);
- const retire=()=>{try{master.disconnect(limIn);limIn.disconnect();lim.disconnect();fallbackOut.disconnect()}catch(_){}};
+ const workletOut=ctx.createGain(),w=ctx.currentTime,running=ctx.state==='running';workletOut.gain.value=running?0:1;mixOut.connect(ln);ln.connect(workletOut);workletOut.connect(outputGate);
+ const retire=()=>{try{mixOut.disconnect(limIn);limIn.disconnect();lim.disconnect();fallbackOut.disconnect()}catch(_){}};
  if(running){workletOut.gain.setValueAtTime(0,w);workletOut.gain.linearRampToValueAtTime(1,w+.035);fallbackOut.gain.setValueAtTime(1,w);fallbackOut.gain.linearRampToValueAtTime(0,w+.035);
   const finish=()=>{if(ctx.currentTime>=w+.035||ctx.state!=='running'){workletOut.gain.cancelScheduledValues(ctx.currentTime);workletOut.gain.value=1;retire()}else setTimeout(finish,100)};setTimeout(finish,100);
  }else retire();window.__psLim=1}catch(e){}})();
@@ -2802,7 +2805,7 @@ function play(i,when,gate,vel,semi,audition=false){
 function click(w,down,beat=false){
  const at=beat?w:0;
  enableOutput();
- const vol=(seq.mvol??70)/100*(down?1:.75),snd=seq.msnd||'click',g=ctx.createGain();g.connect(outputGate);
+ const vol=(seq.mvol??70)/100*(down?1:.75),snd=seq.msnd||'click',g=ctx.createGain();g.connect(mixOut);
  if(snd==='wood'){[[down?1250:950,.05],[down?1875:1420,.03]].forEach(([f,d])=>{const o=tickSource(at),gg=ctx.createGain();o.frequency.value=f;gg.gain.setValueAtTime(vol*.9,w);gg.gain.exponentialRampToValueAtTime(.001,w+d);o.connect(gg);gg.connect(g);o.onended=()=>{o.disconnect();gg.disconnect();if(d===.05)g.disconnect()};o.start(w);o.stop(w+d+.01)});return}
  const o=tickSource(at);if(snd==='beep'){o.type='sine';o.frequency.value=down?1760:880}else{o.type='square';o.frequency.value=down?2000:1400}
  const d=snd==='beep'?.09:.025;g.gain.setValueAtTime(vol*(snd==='beep'?.7:.35),w);g.gain.exponentialRampToValueAtTime(.001,w+d);o.connect(g);o.onended=()=>{o.disconnect();g.disconnect()};o.start(w);o.stop(w+d+.01)}
@@ -3584,7 +3587,7 @@ async function loadPack(pk,first){
    if(active!==a||panel.hidden)return;
    const s=ctx.createBufferSource(),g=ctx.createGain();
    s.buffer=buf;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(.78,ctx.currentTime,.003);
-   enableOutput();s.connect(g).connect(outputGate);s.start();a.src=s;a.g=g;kitSounding=true;
+   enableOutput();s.connect(g).connect(mixOut);s.start();a.src=s;a.g=g;kitSounding=true;
    b.classList.replace('waiting','listening');live.textContent='Previewing '+b.querySelector('b').textContent+' · Release to stop';
   }catch(err){if(active===a){b.classList.remove('waiting');b.classList.add('failed');live.textContent='Preview unavailable';setTimeout(()=>b.classList.remove('failed'),1600)}}
  }
