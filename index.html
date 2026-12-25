@@ -1263,7 +1263,7 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
  #zoomTools:not([hidden]){position:absolute;bottom:0;left:0;right:0;height:90px}
 }
 @media(orientation:landscape){
- body.scr #app #zoomTools:not([hidden]){grid-area:4/var(--bank)/5/span 6}
+ body.scr #app #zoomTools:not([hidden]){grid-area:5/var(--bank)/7/span 6}
  body:not(.scr):not(.ei) #app{
   --gap:clamp(5px,1.65vh,12px);--middle:min(49%,calc(var(--usable)*.82));
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) var(--middle) repeat(2,minmax(0,1fr))!important;
@@ -1608,8 +1608,13 @@ html.dk #grps .sel .pageStack{color:#101112}
 #sSoundQuick{min-width:0;max-width:75%;flex:1;overflow:hidden;background:transparent;color:inherit;border:1px solid currentColor;border-radius:3px;font:inherit}
 #sSoundQuick[hidden],#iT[hidden]{display:none!important}
 @media(orientation:landscape){body.scr #app #deckOptions:not([hidden]){grid-template-rows:none;grid-auto-rows:minmax(36px,auto)}}
-/* Independent sample level, visible beside the performance fader. */
-#sPadLevel{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) 38px;align-items:center;gap:8px;min-height:30px;border-top:1px solid #ffffff21;touch-action:none;color:#e3e5e7;font:700 10px/1 system-ui,sans-serif}
+/* Pad volume sits at the far end of the deck from the crossfader, so a finger that
+   slips off the fader cannot reach it. */
+#sPadLevel{display:none;grid-template-columns:auto minmax(0,1fr) 38px;align-items:center;gap:0 8px;min-width:0;box-sizing:border-box;padding:0 10px;border-radius:9px;background:#16181a;box-shadow:inset 0 1px 7px #0006;touch-action:none;color:#e3e5e7;font:700 10px/1 system-ui,sans-serif}
+body.scr #sPadLevel{display:grid}
+/* The panel handles touches. iOS would otherwise move the slider on a tap. */
+#sPadLevel>*{pointer-events:none}
+body.scr #app .brand #sDeckName{display:none}
 #sPadLevel span{text-align:left;white-space:nowrap}
 #sLevelVal{text-align:right;font-variant-numeric:tabular-nums}
 #sPadLevel #sLevel{appearance:none;-webkit-appearance:none;min-width:0;width:100%;height:28px;margin:0;background:transparent;touch-action:none;cursor:ew-resize}
@@ -1617,17 +1622,26 @@ html.dk #grps .sel .pageStack{color:#101112}
 #sLevel::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;margin-top:-6.5px;border-radius:50%;border:1px solid #121314;background:#e8e3d9;box-shadow:0 2px 4px #0008}
 #sLevel::-moz-range-track{height:4px;background:#090a0b}
 #sLevel::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#e8e3d9;border:1px solid #121314}
-@media(orientation:portrait){#sStrip{row-gap:0}}
+@media(orientation:portrait){
+ body.scr #sPadLevel{flex:1 1 0;align-self:stretch;max-width:420px;margin:0 auto;padding:5px 11px 0;grid-template:12px minmax(0,1fr)/1fr auto}
+ body.scr #sPadLevel #sLevel{grid-area:2/1/3/-1;height:100%}
+ body.scr #sPadLevel #sLevelVal{grid-area:1/2}
+}
 @media(orientation:landscape){
- body.scr #app #sStrip{grid-template-rows:17px minmax(0,1fr) 30px}
- body.scr #sPadLevel{grid-row:3}
+ body.scr #app{--vol:28px;grid-template-rows:.8fr calc(var(--vol) + 5px) 1.6fr .9fr 1.5fr 1.15fr}
+ body.scr #app #sPadLevel{grid-area:2/var(--bank)/3/span 6;align-self:center;height:var(--vol)}
+ body.scr #app .lcd{grid-row:3/4}
+ body.scr #app :is(#sPlay,#sMot,#sTake){grid-row:4/5}
+ body.scr #app #sStrip{grid-row:5/6}
+ body.scr #app #scrBar :is(#sCue,#sCut){grid-row:6/7}
+ body.scr #app:has(#sDeck[aria-expanded=true]) #sPadLevel{visibility:hidden}
  body.scr #sFader::-webkit-slider-thumb{height:clamp(24px,8vh,56px);margin-top:calc(3.5px - clamp(12px,4vh,28px))}
  body.scr #sFader::-moz-range-thumb{height:clamp(24px,8vh,56px)}
 }
 @media(orientation:landscape) and (max-height:340px){
- body.scr #app #sStrip{grid-template-rows:13px minmax(0,1fr) 25px}
- body.scr #sPadLevel{min-height:25px}
- body.scr #sPadLevel #sLevel{height:25px}
+ body.scr #app{--vol:23px}
+ body.scr #app #sStrip{grid-template-rows:13px minmax(0,1fr)}
+ body.scr #sPadLevel #sLevel{height:23px}
 }
 #sqG b.moveSource{outline:2px solid #ecae43;outline-offset:-2px}#sqMove[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ecae43}
 #smartBass{box-sizing:border-box;width:min(94vw,690px);max-height:min(92dvh,780px);padding:12px;background:var(--case,#d4cfc3);color:var(--ink,#24231f);border:1px solid #777;border-radius:12px;overflow:hidden}
@@ -1807,7 +1821,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 <body>
 <div id="edgeTop" aria-hidden="true"></div>
 <div id="app">
- <div class="brand"><button class="tb" id="sPlay" aria-label="Play or stop the beat">PLAY</button><span id="sDeckName">PS–16</span><button class="tb nl" id="sTake">● REC TAKE</button><button class="tb" id="tapB" aria-label="Tap tempo">TAP</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">BEAT</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
+ <div class="brand"><button class="tb" id="sPlay" aria-label="Play or stop the beat">PLAY</button><span id="sDeckName">PS–16</span><label id="sPadLevel"><span>PAD VOL</span><input id="sLevel" aria-label="Scratch pad volume" type="range" min="0" max="100" step="1" value="100"><output id="sLevelVal">100%</output></label><button class="tb nl" id="sTake">● REC TAKE</button><button class="tb" id="tapB" aria-label="Tap tempo">TAP</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">BEAT</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
  <div class="lcd" aria-live="polite">
   <div class="r"><span id="lPos">BAR 1.1.1</span><span id="lBpm" role="button" tabindex="0" aria-label="Tempo. Tap to change">090 BPM</span></div>
   <canvas id="tl" aria-label="Sequence timeline"></canvas>
@@ -1878,7 +1892,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
  <button class="tb nl" id="zFull">FULL</button><button class="tb nl" id="zClose">CLOSE</button><button class="tb nl" id="zReal">1:1</button>
  <input id="zRange" type="range" min="0" max="100" aria-label="Record zoom"><output id="zRead"></output>
  </div><canvas id="vin" aria-label="Vinyl record. Drag to scratch"></canvas>
-  <div id="sStrip"><span id="sLeft">CUT</span><input id="sFader" aria-label="Scratch crossfader" type="range" min="0" max="1000" value="1000"><span id="sRight">OPEN</span><label id="sPadLevel"><span>PAD VOL</span><input id="sLevel" aria-label="Scratch pad volume" type="range" min="0" max="100" step="1" value="100"><output id="sLevelVal">100%</output></label></div>
+  <div id="sStrip"><span id="sLeft">CUT</span><input id="sFader" aria-label="Scratch crossfader" type="range" min="0" max="1000" value="1000"><span id="sRight">OPEN</span></div>
  </div>
  <div id="grpW"><div id="grps" role="group" aria-label="Groups. Swipe for more groups"></div><div id="grpPg" aria-hidden="true"></div></div>
  <button id="settingsWide" class="tb nl">SETTINGS</button><div id="padStage"><div id="pads"></div></div>
@@ -3866,15 +3880,20 @@ function flushDeckLevel(){if(levelDirty>=0){savePad(levelDirty);levelDirty=-1}}
 $('sLevel').oninput=e=>{if(!scrOn||!pads[scrPad])return;const v=+e.target.value;setPadLevel(scrPad,v/100);$('sLevelVal').textContent=v+'%';$('sLevel').setAttribute('aria-valuetext',v+'%');levelDirty=scrPad;if(levelFinger==null)flushDeckLevel()};
 $('sLevel').onchange=flushDeckLevel;
 {
- const f=$('sLevel');let left=0,span=1;
- function slide(e){f.value=Math.round(100*Math.max(0,Math.min(1,(e.clientX-left)/span)));f.dispatchEvent(new Event('input',{bubbles:true}))}
- f.addEventListener('pointerdown',e=>{
+ // The level follows the drag from where it was. A touch alone never moves it.
+ const f=$('sLevel'),box=$('sPadLevel');let x0=0,v0=0,span=1,moved=false;
+ function slide(e){
+  if(!moved){if(Math.abs(e.clientX-x0)<6)return;moved=true;x0=e.clientX}
+  const v=Math.round(Math.max(0,Math.min(100,v0+100*(e.clientX-x0)/span)));if(v===+f.value)return;
+  f.value=v;f.dispatchEvent(new Event('input',{bubbles:true}))
+ }
+ box.addEventListener('pointerdown',e=>{
   if(!scrOn||e.button!==0||levelFinger!=null)return;e.preventDefault();e.stopPropagation();levelFinger=e.pointerId;
-  const b=f.getBoundingClientRect();left=b.left+8;span=Math.max(1,b.width-16);
-  try{f.setPointerCapture(e.pointerId)}catch(_){}slide(e)
+  span=Math.max(1,f.getBoundingClientRect().width-16);x0=e.clientX;v0=+f.value;moved=false;
+  try{box.setPointerCapture(e.pointerId)}catch(_){}
  });
- f.addEventListener('pointermove',e=>{if(e.pointerId===levelFinger)slide(e)});
- function end(e){if(levelFinger!==e.pointerId)return;levelFinger=null;flushDeckLevel();try{f.releasePointerCapture(e.pointerId)}catch(_){}}
+ box.addEventListener('pointermove',e=>{if(e.pointerId===levelFinger)slide(e)});
+ function end(e){if(levelFinger!==e.pointerId)return;levelFinger=null;flushDeckLevel();try{box.releasePointerCapture(e.pointerId)}catch(_){}}
  for(const k of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(k,end,true)
 }
 async function switchScratchSound(i){
@@ -6174,7 +6193,7 @@ function cancelScratchContact(){
  motorLabel()
 }
 function releaseDeckHands(){
- const contacts=[[$('sCue'),cueId],[$('sCut'),cutId],[$('sStrip'),faderId],[$('sLevel'),levelFinger],...[...vinylTouches.keys()].map(id=>[$('vin'),id])];
+ const contacts=[[$('sCue'),cueId],[$('sCut'),cutId],[$('sStrip'),faderId],[$('sPadLevel'),levelFinger],...[...vinylTouches.keys()].map(id=>[$('vin'),id])];
  resetVinylPinch();clearTimeout(scrCueTimer);cueId=cutId=faderId=levelFinger=null;
  for(const [el,id] of contacts)if(id!=null)try{el.releasePointerCapture(id)}catch(_){}
  flushDeckLevel();cancelScratchContact();
@@ -6301,7 +6320,7 @@ $('sReset').onclick=()=>{scrCue=0;scrSeek();deckOptions(false)};
  }
  rail.addEventListener('pointerdown',e=>{
   syncDeckOrientation();
-  if(faderId!==null||e.button!==0||e.target.closest('#sPadLevel'))return;
+  if(faderId!==null||e.button!==0)return;
   if(!scrOn||!$('deckOptions').hidden)return;
   e.preventDefault();faderId=e.pointerId;
   const box=f.getBoundingClientRect(),cap=parseFloat(getComputedStyle(f).getPropertyValue('--cap'))||29;
