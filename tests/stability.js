@@ -1,0 +1,84 @@
+// node tests/stability.js                      -> checks the working tree
+// node tests/stability.js core | scratch       -> one half only
+// PS16_REF=origin/v71 node tests/stability.js  -> same checks on the old build
+const {open}=require('./harness');
+const part=process.argv[2]||'all';
+let failed=0;const ok=(name,pass,info='')=>{if(!pass)failed++;console.log((pass?'ok    ':'FAIL  ')+name+(info===''?'':'  ['+info+']'))};
+const hide=v=>`__hid=${v};document.dispatchEvent(new Event('visibilitychange'))`;
+const attempt=async(name,fn)=>{try{await fn()}catch(e){ok(name,false,String(e.message).split('\n')[0].slice(0,140))}};
+async function deck(a){await a.tap('#bPads');await a.page.waitForFunction(()=>__ev('scrOn'),null,{timeout:8000});await a.wait(150)}
+(async()=>{
+ const a=await open(),{ev,tap,wait,page}=a;
+ if(part!=='scratch'){
+ // ---- STOP
+ await attempt('STOP with a busy UI',async()=>{
+  await ev(`(()=>{const d=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');Object.defineProperty($('lBpm'),'textContent',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v);if(window.__slow&&!playing){window.__slow=0;const t=performance.now();while(performance.now()-t<200);}}})})()`);
+  await ev('start()');await wait(200);await page.evaluate(()=>{window.__slow=1});await tap('#bPlay',60);await wait(500);
+  ok('STOP stays stopped with a busy UI',!(await ev('playing')));await ev('stop()');
+  await wait(200);await tap('#bPlay');await wait(200);ok('PLAY still starts after STOP',await ev('playing'));await tap('#bPlay');await wait(200);ok('quick STOP',!(await ev('playing')));
+ });
+ // ---- voices
+ await attempt('cancelled voice',async()=>{
+  const stops=JSON.parse(await ev(`(()=>{const v=play(0,ctx.currentTime+.3),real=v.s.stop.bind(v.s),n=[];v.s.stop=t=>{n.push(t);real(t)};v.cancelled=true;v.s.stop(ctx.currentTime);play(0,ctx.currentTime+.3);return JSON.stringify(n)})()`));
+  ok('a cancelled note is never rescheduled',stops.length===1,stops.length);await ev('stop()');
+ });
+ await attempt('stall',async()=>{
+  await ev('seq.click=false;start()');await wait(400);
+  const n=await ev(`(()=>{const t=ctx.currentTime,b=performance.now();while(performance.now()-b<700);const c=cursor,seen=new Set(sounding);tick();return [...sounding].filter(v=>!seen.has(v)&&v.t<=ctx.currentTime+.003).length})()`);
+  ok('no burst of late notes after a stalled UI',n<=3,n+' notes at once');await ev('stop()');
+ });
+ await attempt('stuck repeat',async()=>{
+  await ev(`seq.rpt=true;ui();padEls[0].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:91,pointerType:'touch',isPrimary:true}))`);await wait(200);
+  await ev(`document.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[]}))`);ok('lost release ends note repeat',!(await ev('rp.some(Boolean)')));await ev('stop();seq.rpt=false;ui()');
+  await ev(`pads[9].mode='hold';selPad(9);$('bKeys').click();held[0]=5;hit(0);$('bKeys').click();held[0]=undefined;padUp(0)`);ok('key released after closing KEYS',await ev(`!liveV['k0']`));await ev('stop()');
+ });
+ // ---- iOS audio: allow resume() only where WebKit does
+ await attempt('background',async()=>{
+  await ev(`(()=>{const real=ctx.resume.bind(ctx),good=['touchend','pointerup','click','keydown'];ctx.resume=()=>good.includes(window.event?.type)?real():new Promise(()=>{});window.__hid=false;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__hid})})()`);
+  for(const ms of [25,60,150]){await ev(hide(true));await wait(400);const off=await ev('ctx.state');await ev(hide(false));await wait(900);
+   await tap('#pads .pad:nth-child(1)',ms);await wait(500);ok('audio returns after background, '+ms+' ms tap',off==='suspended'&&await ev('ctx.state')==='running',await ev('ctx.state'));
+   await tap('#pads .pad:nth-child(2)',200);await wait(300)}
+  await ev('delete ctx.resume;stop()');
+ });
+ // ---- Beat
+ await attempt('beat view',async()=>{await tap('#bStep');await wait(200)});
+ await attempt('stale gesture',async()=>{
+  await ev(`$('sqSty').children[0].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:77,pointerType:'touch',isPrimary:true}))`);await wait(80);
+  await tap('#sqSty [data-s=dub]');await wait(250);ok('presets work after a lost release',await ev('sqStyle')==='dub'&&await ev('playing'));await ev('cancelGenreGesture()');
+ });
+ await attempt('preset with pending MOVE STEP',async()=>{
+  await ev(`stop();movingStep=true;moveSource={i:0,c:0};runStyle('boom')`);ok('preset with pending MOVE STEP',await ev('playing'));});
+ await ev('moveSource=null;movingStep=false;stop();undo.length=redo.length=0');
+ await attempt('undo',async()=>{
+  await ev(`runStyle('boom',1)`);const one=await ev('undoSnap(true)');await ev(`runStyle('dub',3)`);const two=await ev('undoSnap(true)');
+  for(let k=0;k<3;k++){await tap('#sqSty [data-s=dub]');await wait(80)}
+  await tap('#sqUndo');await wait(120);ok('one UNDO reverts the preset',await ev('undoSnap(true)')===one);
+  ok('UNDO restores the preset name',await ev('sqStyle')==='boom',await ev('$("sqVariantLabel").textContent'));
+  await tap('#sqRedo');await wait(120);ok('REDO brings it back',await ev('undoSnap(true)')===two&&await ev('sqStyle')==='dub');
+  const steps=[];for(let k=0;k<3;k++){steps.push(await ev('undoSnap()'));await tap('#sqG .sr:nth-child(1) b[data-c="'+(1+2*k)+'"]');await wait(80)}
+  let good=true;for(let k=2;k>=0;k--){await tap('#sqUndo');await wait(80);good=good&&await ev(`sameSnap(${JSON.stringify(steps[k])},undoSnap())`).catch(async()=>steps[k]===await ev('undoSnap()'))}ok('step edits undo one by one while playing',good);
+  await ev('seq.click=true');await wait(300);const clicks=await ev(`(()=>{commitUndo(undoSnap());seq.events=seq.events.slice(1);const n=[];const o=OscillatorNode.prototype.start;doUndo();return [...ticks].length})()`);
+  ok('metronome not doubled by UNDO',clicks<=1,clicks);await ev('seq.click=false;stop()');
+  await ev(`undo.length=redo.length=0;$('bRec').click();0`);await wait(150);await ev('hit(3);padUp(3)');await ev('doUndo()');const mid=await ev('undoSnap()');await wait(60);await ev('hit(4);padUp(4)');await ev('doUndo()');
+  ok('UNDO inside a recording keeps working',await ev('undoSnap()')===mid);await ev('stop();$("sqX").click()');
+ });
+ }
+ // ---- Scratch
+ if(part!=='core'){
+ const plays=()=>ev(`(()=>{if(!window.__c){window.__c={n:0};const o=play;play=function(...x){window.__c.n++;return o(...x)}}return window.__c.n})()`);
+ const usable=async name=>{await wait(350);const r=[];if(await ev('scrOn||ein'))r.push('still in deck');else{
+  const n=await plays();await tap('#pads .pad:nth-child(1)');await wait(50);if(await plays()<=n)r.push('pad');await ev('stop()');await wait(100);
+  await tap('#bPlay');await wait(120);if(!await ev('playing'))r.push('play');await tap('#bPlay');await wait(120);if(await ev('playing'))r.push('stop');
+  await tap('#bMix');await wait(60);if(!await ev('mixOn'))r.push('mix');await tap('#mxQuickDone');await wait(60);
+  await tap('#bStep');await wait(80);if(await ev(`$('sq').hidden`))r.push('beat');await tap('#sqX');await wait(60)}ok('controls work after Scratch: '+name,!r.length,r.join(', '))};
+ for(const [name,sel] of [['plain',null],['finger on vinyl','#vin'],['finger on fader','#sFader'],['finger on CUT','#sCut']])await attempt(name,async()=>{
+  await deck(a);if(sel){const f={...await a.centre(sel),id:1},d={...await a.centre('#sDone'),id:2};await a.touch('touchStart',[f]);await wait(60);await a.touch('touchStart',[f,d]);await wait(40);await a.touch('touchEnd',[f]);await wait(60);await a.touch('touchEnd',[])}else await tap('#sDone');await usable(name)});
+ await attempt('rotation',async()=>{await deck(a);await page.setViewportSize({width:844,height:390});await wait(300);await tap('#sDone');await page.setViewportSize({width:390,height:844});await wait(200);await usable('rotated in the deck')});
+ await attempt('take',async()=>{await deck(a);await tap('#sTake');await wait(300);await tap('#sDone');await usable('while recording a take')});
+ await attempt('pointercancel',async()=>{await deck(a);await ev(`(()=>{const b=$('sDone'),r=b.getBoundingClientRect(),o={clientX:r.x+9,clientY:r.y+9},T=new Touch({identifier:5,target:b,...o}),f=(C,t,x)=>b.dispatchEvent(new C(t,{bubbles:true,cancelable:true,...o,...x}));f(PointerEvent,'pointerdown',{pointerId:50});f(TouchEvent,'touchstart',{changedTouches:[T],touches:[T]});f(PointerEvent,'pointercancel',{pointerId:50});f(TouchEvent,'touchend',{changedTouches:[T],touches:[]})})()`);await usable('pointer cancelled on DONE');await ev('scrOn&&leaveDeck()')});
+ await attempt('cancel load',async()=>{await wait(200);await ev('quickScratch();stop();0');await wait(800);await usable('STOP while loading');await ev('ein&&closeEd()')});
+ }
+ ok('Smart Bassline is not offered',!(await page.locator('#sqSmartBass').isVisible())&&await ev(`(()=>{$('sqSmartBass').onclick();const o=sbDialog.open;if(o)sbDialog.close();return !o})()`));
+ ok('no script errors',!a.errors.length,a.errors.join(' | ').slice(0,200));
+ await a.close();console.log(failed?failed+' FAILED':'ALL PASSED');process.exit(failed?1:0);
+})().catch(e=>{console.error(e);process.exit(1)});
