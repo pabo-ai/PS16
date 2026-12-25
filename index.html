@@ -1829,16 +1829,14 @@ body.keys .tp #bRpt{order:2}
 body:not(.ei,.scr) #app .brand .bx{flex:1 1 0;min-width:0}
 body:not(.ei,.scr) #app .brand .bx>.tb{flex:1 1 0;min-width:0}
 body.rq:not(.ei,.scr) #app#app .bx{display:none}
-#app#app :is(#bRpt,#bRptE){line-height:1.12;white-space:normal;padding-inline:1px}
-:is(#bRpt,#bRptE) :is(span,small){display:inline-block;white-space:nowrap;pointer-events:none}
-:is(#bRpt,#bRptE) small{font-size:.94em;opacity:.72}
+#app#app :is(#bRpt,#bRptE){white-space:nowrap;padding-inline:1px}
 #rateQ .tb{min-width:0}
 @media(max-width:620px){
  body.ei #app #rateQ{gap:3px}
  body.ei #app #rateQ .tb{font-size:clamp(9px,3vw,12px);padding:0;letter-spacing:-.02em}
 }
 @media(orientation:portrait) and (max-width:560px){#app#app#app .tp #bRpt{font-size:clamp(8.5px,2.6vw,12px)}}
-@media(max-width:370px){#app#app#app .tp #bRpt{font-size:8.5px;letter-spacing:-.01em;line-height:1.05}body.ei #app#app #rateQ{gap:1px}body.ei #app #rateQ .tb{font-size:9px}body.rq.ei #app#app #bRptE small{display:none}}
+@media(max-width:370px){#app#app#app .tp #bRpt{font-size:8.5px;letter-spacing:-.01em;line-height:1.05}body.ei #app#app #rateQ{gap:1px}body.ei #app #rateQ .tb{font-size:9px}}
 #sq#sq#sq .goBack{color:#24231f;background:linear-gradient(#f4f1ea,#d3cec2);text-shadow:none;white-space:nowrap}
 #sq#sq.wide .sqtop #sqX{order:-3;width:auto;min-width:84px}
 /* Every screen starts in the status bar's colour and eases into its own glow, so no
@@ -2942,8 +2940,8 @@ function rqSync(){const now=Date.now(),on=!!(seq.rpt||rptHeld)&&!mixOn&&!(typeof
  clearTimeout(rqT);if(on&&now<rqUntil)rqT=setTimeout(rqSync,rqUntil-now+30);
  if(document.body.classList.contains('rq')!==on){document.body.classList.toggle('rq',on);if(typeof fitPads==='function')fitPads()}
  const r=seq.rate??2;document.querySelectorAll('#rateQ [data-r]').forEach(b=>b.classList.toggle('sel',+b.dataset.r===r))}
-// One key for note repeat: it shows the rate, and the rates open while it is in use.
-function rptLabel(){for(const id of ['bRpt','bRptE']){const b=$(id);b.innerHTML=`<span>${seq.rpt?'RPT LOCK':'NOTE RPT'}</span> <small>${RATES[seq.rate??2][0]}</small>`;b.classList.toggle('on',!!seq.rpt||rptHeld)}}
+// One key for note repeat. It lights while on; the rates open when it is switched on or held.
+function rptLabel(){for(const id of ['bRpt','bRptE']){const b=$(id);const on=!!seq.rpt||rptHeld;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label','Note repeat '+RATES[seq.rate??2][0])}}
 function setRate(k){seq.rate=k;const st=stepB(),now=clockBeat();
  rp.forEach(r=>{if(!r)return;const last=Math.max(now,r.next-r.st);r.next=Math.ceil((last+1e-6)/st)*st;r.st=st});
  saveSeq();rptLabel();msg('REPEAT '+RATES[k][0]);rqUntil=Math.max(rqUntil,Date.now()+1500);rqSync()}
