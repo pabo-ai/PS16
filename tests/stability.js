@@ -40,6 +40,24 @@ async function deck(a){await a.tap('#bPads');await a.page.waitForFunction(()=>__
    await tap('#pads .pad:nth-child(2)',200);await wait(300)}
   await ev('delete ctx.resume;stop()');
  });
+ // ---- Sample display: hold still to zoom
+ await attempt('hold to zoom',async()=>{
+  await ev('openIn(0)');await wait(500);
+  const box=await ev(`(()=>{const r=wv.getBoundingClientRect();return {l:r.left,w:r.width,y:r.top+r.height/2}})()`),at=x=>({x:box.l+x,y:box.y}),st=()=>ev(`({s:pads[0].s,e:pads[0].e,a:view.a,b:view.b,x:tToX(pads[0][markSel])})`);
+  const o=await st(),same=v=>v.a===o.a&&v.b===o.b;
+  for(const [name,x] of [['START',4],['END',box.w-4],['middle',box.w/2]]){
+   const b=await st();await a.touch('touchStart',[at(x)]);await wait(700);const z=await st();
+   ok('holding '+name+' zooms the display 8x',Math.abs((o.b-o.a)/(z.b-z.a)-8)<.1,(o.b-o.a)/(z.b-z.a));
+   ok(name+' cut is in view and clear of the finger',z.x>30&&z.x<box.w-30&&Math.abs(z.x-x)>=Math.min(100,box.w*.3)-1,z.x+' '+x);
+   const dir=x>box.w/2?-1:1;for(let k=1;k<=5;k++){await a.touch('touchMove',[at(x+dir*k*8)]);await wait(20)}const m=await st();
+   ok(name+' slides finely and stays in place',Math.abs(Math.abs((m.s+m.e)-(z.s+z.e))-40/box.w*(z.b-z.a))<.001&&Math.abs(m.x-z.x)<1,[m.s-z.s,m.e-z.e,m.x-z.x]);
+   await a.touch('touchEnd',[]);await wait(350);const f=await st();ok(name+' release zooms back out and keeps the cut',same(f)&&Math.abs(f.s-m.s)+Math.abs(f.e-m.e)<1e-9)}
+  const b=await st();await a.touch('touchStart',[at(4)]);await wait(480);await a.touch('touchMove',[at(30)]);await ev('cancelTrim()');await a.touch('touchEnd',[]);await wait(300);const c=await st();
+  ok('an interrupted hold restores view and cut',same(c)&&c.s===b.s&&c.e===b.e);
+  await a.touch('touchStart',[at(box.w/2)]);await wait(520);await a.touch('touchStart',[at(box.w/2),at(box.w/2+60)]);await a.touch('touchMove',[at(box.w/2-40),at(box.w/2+100)]);await wait(60);await a.touch('touchEnd',[]);await wait(250);
+  const q=await st();ok('pinch still works after a hold',q.b-q.a<o.b-o.a&&q.s===b.s&&q.e===b.e);
+ });
+ await ev('closeEd();stop();undo.length=redo.length=0');
  // ---- Beat
  await attempt('beat view',async()=>{await tap('#bStep');await wait(200)});
  await attempt('stale gesture',async()=>{

@@ -1228,7 +1228,6 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
  body.keys:not(.scr):not(.ei) #app #kUn{grid-area:7/4}
 }
 #wv{-webkit-touch-callout:none;touch-action:none}
-#trimLens{position:fixed;z-index:200;pointer-events:none;width:clamp(156px,42vw,222px);height:clamp(83px,12dvh,113px);border-radius:50%;mask-image:radial-gradient(ellipse closest-side,#000 82%,#000d 94%,transparent);-webkit-mask-image:radial-gradient(ellipse closest-side,#000 82%,#000d 94%,transparent)}
 
 #bp{z-index:30;overflow:auto;align-items:safe center;padding-block:calc(var(--ps-top) + 12px) calc(var(--ps-bottom) + 12px);touch-action:pan-y}
 #bp .bpIn{max-height:100%;overflow-y:auto;touch-action:pan-y}
@@ -2207,7 +2206,7 @@ html.upright body.scr #app{max-width:min(620px,calc(var(--ps-vh)*.67))!important
   <div class="kn"><label for="enh">ENHANCE<small>depth & punch</small></label><input type="range" id="enh" min="0" max="100" value="0"><output id="enhV">0</output></div>
   <div class="kn"><label for="tune">TUNE<small>semitones</small></label><input type="range" id="tune" min="-24" max="24" step="0.01" value="0"><output id="tuneV">0</output></div>
   <div class="kn"><label for="vol">LEVEL<small>volume</small></label><input type="range" id="vol" min="0" max="100" value="85"><output id="volV">85</output></div>
-  <p class="hint">Tap to place START or END. Hold still for the 8× magnifier, then slide to fine-tune. Pinch to zoom. Drag away from a marker to scroll.</p>
+  <p class="hint">Tap to place START or END. Hold still and the display zooms in 8×, then slide to fine-tune. Let go to zoom back out. Pinch to zoom. Drag away from a marker to scroll.</p>
   <button class="tb nl" id="edMove" style="height:48px">MOVE PADS</button>
   <button class="tb nl" id="edClr" style="background:linear-gradient(#5a2a26,#3c1c19)">CLEAR PAD</button>
  </div>
@@ -4027,7 +4026,7 @@ function syncKnobs(){const p=pads[cur];
  ['enh','tune','vol','prev','nm','zOut','zIn','zFit','zSel','mS','mE','nL','nR','edClr','mOne','mHold','nOn','nOff','iS','iE','iL','iR','iPrev','iOut','iIn','iFit','iStem','iSlice','iScr','iNorm','iRev','iPitch','iAuto','aS'].forEach(id=>$(id).disabled=!p);$('iRev').classList.toggle('on',!!(p&&p.rev));if(document.body.classList.contains('lv'))setTimeout(lvShow,0);times();syncMode();iTitle()}
 function syncMode(){const p=pads[cur];$('mOne').classList.toggle('sel',!!p&&p.mode!=='hold');$('mHold').classList.toggle('sel',!!p&&p.mode==='hold');$('nOn').classList.toggle('sel',!!p&&p.norm!==false);$('nOff').classList.toggle('sel',!!p&&p.norm===false)}
 const setMode=m=>{const p=pads[cur];if(!p)return;p.mode=m;syncMode();savePad(cur)};
-function times(){const p=pads[cur];$('iTm').textContent=p?'S '+p.s.toFixed(2)+' E '+p.e.toFixed(2):'';$('tS').textContent='S '+(p?p.s.toFixed(3):'0.000');$('tE').textContent='E '+(p?p.e.toFixed(3):'0.000');$('tL').textContent=(p?(p.e-p.s).toFixed(3):'0.000')+' s'}
+function times(){const p=pads[cur];const n=drag?.fine?3:2;$('iTm').textContent=p?'S '+p.s.toFixed(n)+' E '+p.e.toFixed(n):'';$('tS').textContent='S '+(p?p.s.toFixed(3):'0.000');$('tE').textContent='E '+(p?p.e.toFixed(3):'0.000');$('tL').textContent=(p?(p.e-p.s).toFixed(3):'0.000')+' s'}
 function setSel(m){markSel=m;$('iS').classList.toggle('sel',m==='s');$('iE').classList.toggle('sel',m==='e');$('mS').classList.toggle('sel',m==='s');$('mE').classList.toggle('sel',m==='e')}
 $('mS').onclick=()=>{setSel('s');drawW()};$('mE').onclick=()=>{setSel('e');drawW()};
 const dur=()=>{const p=pads[cur];return p?p.data.length/p.sr:1};
@@ -4329,40 +4328,36 @@ function trimPeaks(g,p,start,sp,w,mid,amp){
   if(mx<mn)continue;const y0=mid-mx*amp,y1=mid-mn*amp;g.fillRect(x,y0,1,Math.max(1,y1-y0));
  }
 }
-const ptrs=new Map(),lens=document.createElement('canvas');
-lens.id='trimLens';lens.hidden=true;lens.setAttribute('aria-hidden','true');document.body.append(lens);
-const trimFactor=8;
-let drag=null;
-function drawLens(d){
- const p=d.pad,P=PAL(),t=p[d.m],box=wv.getBoundingClientRect();
- lens.hidden=false;
- const [g,w,h]=fit(lens),cx=w/2,mid=h/2,sp=w*d.secondsPerPixel;
- const l=box.left+wv.clientLeft+Math.max(0,Math.min(wv.clientWidth,tToX(t)));
- lens.style.left=Math.max(8,Math.min(innerWidth-w-8,l-cx))+'px';
- const above=d.y0-h-50;
- lens.style.top=(above>=Math.max(8,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ps-top'))||0)?above:Math.min(innerHeight-h-8,d.y0+54))+'px';
- g.clearRect(0,0,w,h);
- g.fillStyle=P.bg;g.fillRect(0,0,w,h);
- g.fillStyle=P.a(.11);g.fillRect(d.m==='s'?0:cx,0,cx,h);
- g.fillStyle=P.a(.36);g.fillRect(0,mid,w,1);
- // Refraction only at the periphery. Preserve the exact scale at the cut.
- g.fillStyle=P.wv;const amp=(h-12)/2/Math.max(.000001,p.gpk);
- for(let x=0;x<w;x++){
-  const u=(x-cx)/cx,r=u**4;
-  g.save();g.translate(x,0);
-  trimPeaks(g,p,t+u*sp*.5*(1+.24*r),d.secondsPerPixel*(1+1.2*r),1,mid,amp*(1-.38*r));g.restore()
- }
- g.fillStyle=P.mk;g.fillRect(cx-1,0,2,h);
- const shine=g.createRadialGradient(cx*.73,h*.13,0,cx*.73,h*.13,h*.72);
- shine.addColorStop(0,'#ffffff42');shine.addColorStop(1,'#ffffff00');g.fillStyle=shine;g.fillRect(0,0,w,h)
+const ptrs=new Map(),trimFactor=8;
+let drag=null,zoomRun=null;
+// Holding still zooms the whole display around the cut, so no finger hides it. The cut
+// then keeps its place while the sound slides under it. Letting go zooms back out.
+function fineView(d,t,k){
+ const w=wv.clientWidth,span=d.span*Math.pow(d.secondsPerPixel*w/d.span,k),x=d.fromX+(d.cutX-d.fromX)*k,a=t-x/w*span;
+ view={a,b:a+span}
 }
+function zoomTo(d,on){
+ const run=zoomRun={d,on,k:d.k||0,at:performance.now(),v:null},from=run.k;
+ const step=()=>{
+  // Anything else that sets the view wins over the animation.
+  if(zoomRun!==run||run.v&&view!==run.v)return;
+  if(scrOn||pads[cur]!==d.pad){zoomRun=null;return}
+  const u=Math.min(1,(performance.now()-run.at)/150),e=u*(2-u);
+  d.k=on?from+(1-from)*e:from*(1-e);
+  if(!on&&u===1){view=d.home;zoomRun=null}else{fineView(d,d.pad[d.m],d.k);run.v=view;if(u===1)zoomRun=null;else requestAnimationFrame(step)}
+  drawW()
+ };
+ step()
+}
+function zoomDone(){const r=zoomRun;zoomRun=null;if(r&&!r.on&&(!r.v||view===r.v))view=r.d.home}
 function endTrim(cancel){
- const d=drag;drag=null;ptrs.clear();lens.hidden=true;
+ zoomDone();const d=drag;drag=null;ptrs.clear();
  if(!d)return;
  clearTimeout(d.timer);
  if(d.m==='pinch'||pads[cur]!==d.pad)return;
- if(cancel){d.pad.s=d.s;d.pad.e=d.e;setSel(d.old);times()}
- else if(d.pad.s!==d.s||d.pad.e!==d.e)reproc(true)
+ if(cancel){d.pad.s=d.s;d.pad.e=d.e;setSel(d.old);times();if(d.fine)view=d.home;return}
+ if(d.fine){d.fromX=(d.pad[d.m]-d.home.a)/d.span*wv.clientWidth;zoomTo(d,false);times()}
+ if(d.pad.s!==d.s||d.pad.e!==d.e)reproc(true)
 }
 function cancelTrim(){if(drag){endTrim(true);drawW()}}
 addEventListener('blur',cancelTrim);
@@ -4372,7 +4367,7 @@ wv.addEventListener('contextmenu',e=>e.preventDefault());
 wv.addEventListener('pointerdown',e=>{
  if(scrOn||e.button!==0)return;
  const p=pads[cur];if(!p)return;e.preventDefault();
- if(e.isPrimary&&drag)endTrim(true);
+ zoomDone();if(e.isPrimary&&drag)endTrim(true);
  try{wv.setPointerCapture(e.pointerId)}catch(_){}
  const x=X(e);
  if(ptrs.size===1){
@@ -4391,8 +4386,10 @@ wv.addEventListener('pointerdown',e=>{
   if(drag!==d||scrOn||p!==pads[cur]||!wv.clientWidth||document.hidden||ptrs.size!==1)return;
   if(d.m==='pan'){d.m=markSel;setMark(d.m,xToT(d.x0))}
   d.fine=true;d.anchor=p[d.m];d.x0=ptrs.get(e.pointerId);
-  d.secondsPerPixel=d.span/wv.clientWidth/trimFactor;
-  drawW();drawLens(d)
+  const w=wv.clientWidth,x=d.x0,gap=Math.min(100,w*.3);
+  d.secondsPerPixel=Math.max(d.span/w/trimFactor,.25/p.sr);d.home=view;d.fromX=tToX(p[d.m]);
+  d.cutX=Math.abs(x-w/2)>=gap?w/2:x<w/2?x+gap:x-gap;
+  times();zoomTo(d,true)
  },420);
  drawW()
 });
@@ -4404,7 +4401,7 @@ wv.addEventListener('pointermove',e=>{
   setView(d.tm-(x1+x2)*.5/wv.clientWidth*span,span)
  }else if(d.fine){
   const t=d.anchor+(x-d.x0)*d.secondsPerPixel;
-  setMark(d.m,Math.round(t*d.pad.sr)/d.pad.sr);drawLens(d)
+  setMark(d.m,Math.round(t*d.pad.sr)/d.pad.sr);if(!zoomRun){fineView(d,d.pad[d.m],1)}
  }else{
   const dx=x-d.x0;
   if(!d.moved&&Math.hypot(dx,e.clientY-d.y0)<=6)return;
@@ -4442,7 +4439,7 @@ function drawW(){if(scrOn){drawScrW();return}
  g.font=P.font;
  if(!p){g.fillStyle=ink;g.textAlign='center';g.fillText('HOLD PAD TO RECORD',w/2,h/2+6,w-8);return}
  const sp=view.b-view.a,xs=tToX(p.s),xe=tToX(p.e);
- const lanes=trimLayout(w,h,xs,xe,view.a>0||view.b<dur()-.0001);
+ const rest=(drag?.fine&&drag.home)||zoomRun?.d.home||view,lanes=trimLayout(w,h,xs,xe,rest.a>0||rest.b<dur()-.0001);
  const {top,bottom}=lanes,mid=(top+bottom)/2,amp=Math.max(1,(bottom-top)/2-2)/Math.max(.000001,p.gpk);
  g.fillStyle=DK?'rgba(0,0,0,.55)':P.a(.15);
  g.fillRect(0,top,Math.max(0,xs),bottom-top);g.fillRect(xe,top,w-xe,bottom-top);
@@ -4481,8 +4478,8 @@ function drawW(){if(scrOn){drawScrW();return}
  if(lanes.shownE)flag(xe,lanes.e,'E',markSel==='e');
  if(lanes.scale){
   g.fillStyle=ink;g.font=P.font;g.textBaseline='middle';g.textAlign='left';
-  g.fillText(view.a.toFixed(2)+'s',1,h-8,w/2-4);
-  g.textAlign='right';g.fillText(view.b.toFixed(2)+'s',w-1,h-8,w/2-4);
+  g.fillText(Math.max(0,view.a).toFixed(2)+'s',1,h-8,w/2-4);
+  g.textAlign='right';g.fillText(Math.min(dur(),view.b).toFixed(2)+'s',w-1,h-8,w/2-4);
  }
 }
 const roW=new ResizeObserver(drawW);roW.observe(wv);
@@ -6975,7 +6972,7 @@ localVoice($('brVoice'),$('brQ'),brTell,()=>{brTell('Voice search');$('brQ').oni
  ['#ktMy','Import folders and ZIPs here.'],
  ['#brQ','Try “deep kick” or “loops around 90 BPM”.'],
  ['#sqG .sc b.on','Hold a step and slide up or down for velocity.'],
- ['#wv','Hold to magnify. Slide to fine-tune the cut.'],
+ ['#wv','Hold to zoom in. Slide to fine-tune the cut.'],
  ['#mxBy','Use BYPASS FX to compare your changes.'],
  ['#exFmt','WAV LOOP keeps the loop length exact.'],
  ['#look','Double-tap the logo to change appearance.']
