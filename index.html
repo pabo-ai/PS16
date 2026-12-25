@@ -372,7 +372,7 @@ body.mix .pad{cursor:ns-resize}
 /* ===== BLACK STUDIO LOOK (tap the title to switch) ===== */
 html.dk{color-scheme:dark;--ch:#141517;--ch2:#0e0f10;--dk:#000;--ink:#e6e8eb;--lcd:#07080a;--li:#eef1f4;--red:#ff453a;--gc:#ff3b30;--ui:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif}
 html.dk body{background:#08090a;color:#e6e8eb;font-family:var(--ui)}
-html.dk #app,html.dk #ed,html.dk #kt,html.dk #sq,html.dk #qz,html.dk #mt,html.dk #sl,html.dk #st,html.dk #mc,html.dk #br,html.dk #nb{background:radial-gradient(120% 60% at 50% 0%,rgba(255,255,255,.045),transparent 60%),linear-gradient(#17181a,#101113 55%,#0b0c0d)!important;color:#e6e8eb}
+html.dk #app,html.dk #ed,html.dk #kt,html.dk #sq,html.dk #qz,html.dk #mt,html.dk #sl,html.dk #st,html.dk #mc,html.dk #br,html.dk #nb{background:linear-gradient(#17181a,rgba(23,24,26,0) 110px),radial-gradient(120% 60% at 50% 0%,rgba(255,255,255,.045),transparent 60%),linear-gradient(#17181a,#101113 55%,#0b0c0d)!important;color:#e6e8eb}
 html.dk #app{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -2px 0 rgba(0,0,0,.6)}
 @media(min-width:600px) and (min-height:700px){html.dk #app{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px rgba(0,0,0,.8),0 0 0 1px #2a2b2e}}
 @media(max-width:599px),(max-height:699px){html.dk,html.dk body{background:#0b0c0d}}
@@ -1687,8 +1687,12 @@ html.dk #grps .sel .pageStack{color:#101112}
    10px deep to be read, but only the top 2px are painted, clear of the buttons. */
 #edgeTop{position:fixed;top:0;left:0;right:0;box-sizing:content-box;height:2px;padding-bottom:10px;background-clip:content-box;z-index:7;opacity:.11;pointer-events:none;background-color:#d4cfc3}
 html.dk #edgeTop{background-color:#17181a}
+/* Every screen starts in the status bar's colour and eases into its own glow, so no
+   line shows where the bar ends. */
+html:not(.dk) :is(#ed,#kt,#sq,#qz,#mt,#sl,#st,#mc,#br,#nb){background:linear-gradient(#d4cfc3,rgba(212,207,195,0) 110px),radial-gradient(130% 70% at 15% 0%,rgba(255,255,255,.38),transparent 60%),linear-gradient(#d4cfc3,#c0baad 55%,#b0aa9d)}
 @media(min-width:600px) and (min-height:700px){
  html:not(.dk),html:not(.dk) body{background:#d4cfc3}
+ html.dk body{background:linear-gradient(#17181a,#08090a 110px) no-repeat #08090a}
  html:not(.dk) #app{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.18),0 10px 30px rgba(60,54,42,.28),0 0 0 1px rgba(60,54,42,.22)}
 }
 </style>
