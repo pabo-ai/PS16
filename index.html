@@ -2289,7 +2289,7 @@ function checkClock(retry){
   if(ctx.state==='running'&&ctx.currentTime>start){
    waitingForTap=false;$('audioStatus').textContent='Audio running';return
   }
-  if(retry&&ctx.state==='running'&&!cycling){restartSound();return}
+  if(retry&&!cycling){restartSound();return}
   waitingForTap=true;$('audioStatus').textContent='Tap RESTORE AUDIO to retry';
   if(bootReady)msg('TAP TO RESUME AUDIO',true)
  },350);
@@ -2311,18 +2311,25 @@ function restartSound(){
  };
  try{ctx.suspend().then(finish,finish);setTimeout(finish,250)}catch(_){finish()}
 }
+// True while our own background suspend() has not settled yet. The state still
+// reads "running" then, although the engine is about to stop.
+let suspending=false;
 function foreground(){
  if(document.hidden||ctx.state==='closed')return;
  waitingForTap=true;lastWake=-Infinity;audioSess();
- if(ctx.state!=='running')resumeEngine();
+ if(ctx.state!=='running'||suspending)resumeEngine();
  checkClock(true);
 }
 function unlock(e){
- if(document.hidden||ctx.state==='closed'||cycling)return;
+ if(document.hidden||ctx.state==='closed')return;
+ if(cycling){resumeEngine();return}
  const now=performance.now();
  if(!waitingForTap&&ctx.state==='running')return;
- if(now-lastWake<75)return;
- lastWake=now;waitingForTap=false;audioSess();
+ // WebKit accepts resume() from the end of a touch, not from its start. Never
+ // let the throttle drop those events, or quick taps cannot wake the engine.
+ const trusted=e&&(e.type==='pointerup'||e.type==='touchend'||e.type==='click');
+ if(!trusted&&now-lastWake<75)return;
+ lastWake=now;if(trusted||e?.type==='keydown')waitingForTap=false;audioSess();
  if(ctx.state!=='running')resumeEngine();
  // Prime the device output once after an interruption.
  try{const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,128,SR);s.connect(ctx.destination);s.onended=()=>s.disconnect();s.start()}catch(_){}
@@ -2336,7 +2343,10 @@ document.addEventListener('visibilitychange',()=>{
   if(scrOn)releaseDeckHands();endCutSound();
   stop();
   // Explicit background suspension lets iOS release the output route.
-  if(!mcStream&&!deckTake&&ctx.state==='running')ctx.suspend().catch(()=>{});
+  if(!mcStream&&!deckTake&&ctx.state==='running'){
+   suspending=true;const settled=()=>{suspending=false};
+   try{ctx.suspend().then(settled,settled)}catch(_){settled()}
+  }
  }else foreground()
 });
 addEventListener('pageshow',e=>{if(e.persisted)foreground()});
@@ -2345,7 +2355,7 @@ ctx.addEventListener('statechange',()=>{
  if(document.hidden||cycling)return;
  if(ctx.state==='interrupted'||ctx.state==='suspended'){waitingForTap=true;lastWake=-Infinity}
 });
-['pointerdown','pointerup','touchend','keydown'].forEach(t=>document.addEventListener(t,unlock,{capture:true,passive:true}));
+['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,unlock,{capture:true,passive:true}));
 
 /* ---------- storage (per-device convenience) ---------- */
 let idb=null;
