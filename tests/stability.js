@@ -56,6 +56,19 @@ async function deck(a){await a.tap('#bPads');await a.page.waitForFunction(()=>__
   ok('an interrupted hold restores view and cut',same(c)&&c.s===b.s&&c.e===b.e);
   await a.touch('touchStart',[at(box.w/2)]);await wait(520);await a.touch('touchStart',[at(box.w/2),at(box.w/2+60)]);await a.touch('touchMove',[at(box.w/2-40),at(box.w/2+100)]);await wait(60);await a.touch('touchEnd',[]);await wait(250);
   const q=await st();ok('pinch still works after a hold',q.b-q.a<o.b-o.a&&q.s===b.s&&q.e===b.e);
+  // Two fingers like on a photo: any angle, anywhere on the display, one finger may go on scrolling.
+  const lcd=await ev(`(()=>{const r=document.querySelector('#app>.lcd').getBoundingClientRect();return {t:r.top+8,b:r.bottom-8}})()`),two=(x1,y1,x2,y2)=>[{x:box.l+x1,y:y1,id:1},{x:box.l+x2,y:y2,id:2}];
+  const pinch=async(name,from,to)=>{from=two(...from);await a.touch('touchStart',from.slice(0,1));await wait(30);await a.touch('touchStart',from);const t=two(...to),p=await st(),tm=await ev(`xToT(${(from[0].x+from[1].x)/2-box.l})`);let last=p.b-p.a,jump=0;
+   for(let k=1;k<=10;k++){await a.touch('touchMove',from.map((f,i)=>({id:f.id,x:f.x+(t[i].x-f.x)*k/10,y:f.y+(t[i].y-f.y)*k/10})));await wait(16);const n=await st();jump=Math.max(jump,Math.abs(Math.log((n.b-n.a)/last)));last=n.b-n.a}
+   const n=await st(),g=p=>Math.max(24,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)),want=Math.min(o.b-o.a,(p.b-p.a)*g(from)/g(t)),tm2=await ev(`xToT(${(t[0].x+t[1].x)/2-box.l})`);
+   ok('pinch '+name,Math.abs((n.b-n.a)/want-1)<.03&&jump<.7&&n.s===b.s&&n.e===b.e,(p.b-p.a)/(n.b-n.a));return{t,tm,tm2,n}};
+  await ev('view={a:0,b:dur()};drawW()');const c0=box.w/2,y=box.y;
+  const r=await pinch('spread zooms in',[c0-30,y,c0+30,y],[c0-120,y,c0+120,y]);ok('pinch keeps the point between the fingers',Math.abs(r.tm-r.tm2)<.002,r.tm+' '+r.tm2);
+  await ev(`wv.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:[...ptrs.keys()][1],pointerType:'touch'}));0`);await wait(40);const h=await st();await a.touch('touchMove',[{...r.t[0],x:r.t[0].x+50},r.t[1]]);await wait(40);const h2=await st();
+  ok('the finger left on the display scrolls',Math.abs(h2.a-h.a)>.01&&Math.abs((h2.b-h2.a)-(h.b-h.a))<1e-6&&h2.s===b.s,h.a+' '+h2.a);await a.touch('touchEnd',[]);await wait(250);const h3=await st();ok('letting go leaves zoom and cuts alone',h3.a===h2.a&&h3.b===h2.b&&h3.s===b.s&&h3.e===b.e);
+  await pinch('together zooms out',[c0-120,y,c0+120,y],[c0-40,y,c0+40,y]);await a.touch('touchEnd',[]);await wait(60);
+  await ev('view={a:0,b:dur()};drawW()');await pinch('at an angle, starting on the text',[c0-20,lcd.b,c0+20,lcd.t],[c0-60,lcd.b+60,c0+60,lcd.t-40]);await a.touch('touchEnd',[]);await wait(60);
+  await ev('view={a:0,b:dur()};drawW()');await a.touch('touchStart',[{x:box.l+60,y:lcd.t}]);await wait(600);await a.touch('touchEnd',[]);await wait(250);const e=await st();ok('a touch on the text moves nothing',same(e)&&e.s===b.s&&e.e===b.e);
  });
  await ev('closeEd();stop();undo.length=redo.length=0');
  // ---- Beat
