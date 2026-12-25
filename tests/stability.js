@@ -69,7 +69,7 @@ async function deck(a){await a.tap('#bPads');await a.page.waitForFunction(()=>__
  const usable=async name=>{await wait(350);const r=[];if(await ev('scrOn||ein'))r.push('still in deck');else{
   const n=await plays();await tap('#pads .pad:nth-child(1)');await wait(50);if(await plays()<=n)r.push('pad');await ev('stop()');await wait(100);
   await tap('#bPlay');await wait(120);if(!await ev('playing'))r.push('play');await tap('#bPlay');await wait(120);if(await ev('playing'))r.push('stop');
-  await tap('#bMix');await wait(60);if(!await ev('mixOn'))r.push('mix');await tap('#mxQuickDone');await wait(60);
+  await tap('#bMix');await wait(60);if(!await ev('mixOn'))r.push('mix');await tap('#bBack');await wait(60);
   await tap('#bStep');await wait(80);if(await ev(`$('sq').hidden`))r.push('beat');await tap('#sqX');await wait(60)}ok('controls work after Scratch: '+name,!r.length,r.join(', '))};
  for(const [name,sel] of [['plain',null],['finger on vinyl','#vin'],['finger on fader','#sFader'],['finger on CUT','#sCut']])await attempt(name,async()=>{
   await deck(a);if(sel){const f={...await a.centre(sel),id:1},d={...await a.centre('#sDone'),id:2};await a.touch('touchStart',[f]);await wait(60);await a.touch('touchStart',[f,d]);await wait(40);await a.touch('touchEnd',[f]);await wait(60);await a.touch('touchEnd',[])}else await tap('#sDone');await usable(name)});

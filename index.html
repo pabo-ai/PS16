@@ -154,7 +154,7 @@ body.ei #ip{display:grid}
  .pkC{display:contents}
  body.pkTall #pkTop{height:auto;flex:1 1 auto;gap:10px;min-height:0}
  body.pkTall .pkC{display:grid;gap:10px;align-content:center;grid-auto-rows:minmax(0,84px)}
- body.pkTall #pkC1{grid-template-columns:120px}body.pkTall #pkC2{grid-template-columns:repeat(2,120px)}
+ body.pkTall #pkC1{grid-template-columns:repeat(2,120px)}body.pkTall :is(#pkX,#pkSus){grid-column:span 2}body.pkTall #pkC2{grid-template-columns:repeat(2,120px)}
  body.pkTall #pkTop .tb{height:auto;font-size:17px}
  body.pkTall #pkLcd{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;align-items:center;justify-items:start;padding:12px 18px;border-width:7px;font-size:clamp(22px,3.2vh,34px)}
  body.pkTall #pkNote{justify-self:center;font-size:clamp(60px,15vh,150px)}
@@ -465,7 +465,7 @@ html.dk #bpV small,html.dk #lnV small{font-size:22px;color:#c7cbd1}html.dk #bpTa
 /* Keep pads in place when switching the source panel to the waveform tools. */
 #ip.noSample{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:68px 45px;gap:5px 7px}
 #ip.noSample > *{display:none}
-#ip.noSample > :is(#iMic,#iLoad,#iLibrary,#iDone,#iMore){
+#ip.noSample > :is(#iMic,#iLoad,#iLibrary,#tapB,#iMore){
  display:flex;align-items:center;justify-content:center;height:100%;
  grid-column:auto;font-size:clamp(11px,3.5vw,15px);letter-spacing:.015em
 }
@@ -475,7 +475,7 @@ html.dk #bpV small,html.dk #lnV small{font-size:22px;color:#c7cbd1}html.dk #bpTa
 #ip.noSample #iLoad::after{display:block;position:static;box-shadow:none;width:auto;height:auto;background:none;content:"AUDIO / VIDEO";font-size:9px;opacity:.8}
 #ip.noSample #iLibrary{grid-row:1;grid-column:3}
 #ip.noSample #iMore{grid-column:1}
-#ip.noSample #iDone{grid-column:2/4}
+#ip.noSample #tapB{grid-column:2/4}
 #ip [hidden],#slSensRow[hidden],#exShare[hidden]{display:none!important}
 #app .tp #bRec{font-size:clamp(9px,2.6vw,11px);line-height:1.1;letter-spacing:0}
 #app .tp #bRec::after{top:4px;right:4px;width:5px;height:5px}
@@ -492,7 +492,7 @@ html.dk #pads .capturing::before{color:#ff675f}
 .build{font-size:12px;opacity:.7;letter-spacing:.03em;vertical-align:middle}
 @media (orientation:landscape) and (max-height:540px){
  #ip.noSample{grid-template-rows:50px 38px}
- #ip.noSample > :is(#iMic,#iLoad,#iLibrary,#iDone,#iMore){font-size:12px}
+ #ip.noSample > :is(#iMic,#iLoad,#iLibrary,#tapB,#iMore){font-size:12px}
 }
 #sqGrp{font:inherit;border:none;background:transparent;color:inherit;padding:4px 1px;min-width:39px}
 #sqGrp option{background:var(--ch);color:var(--ink)}
@@ -758,7 +758,7 @@ html.dk #sq.wide:not([hidden]){--case:#14161a;--panel:#22262d;--btn:#30353d;--ed
 #sq.wide #sqNav #sqBank option{color:#fff;background:#2b3138}
 #mxQuick{display:none}
 body.mix #app .tp > button:not(.r2){display:none}
-body.mix #mxQuick{grid-column:1/-1;display:grid;grid-template-columns:1.3fr repeat(5,minmax(0,1fr));gap:4px}
+body.mix #mxQuick{grid-column:1/-1;display:grid;grid-template-columns:1.3fr repeat(4,minmax(0,1fr));gap:4px}
 #app #mxQuick .tb{padding:0 2px;font-size:clamp(10px,2.7vw,12px)}
 #app #mxQuick #mxFx{background:var(--gc,#d9352b);color:#fff;background:color-mix(in srgb,var(--gc,#d9352b) 60%,white);color:#17181b;text-shadow:none}
 #mx:not([hidden]){position:fixed;inset:0;z-index:8;overflow:auto;padding:max(9px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;background:#090b0edb;color-scheme:dark}
@@ -1538,7 +1538,7 @@ html.dk #grps .sel .pageStack{color:#101112}
  html:not(.upright) body.ei:not(.scr) #app#app #ip.noSample #iMic{grid-area:6/1/8/3}
  html:not(.upright) body.ei:not(.scr) #app#app #ip.noSample #iLibrary{grid-area:8/1/10/3}
  html:not(.upright) body.ei:not(.scr) #app#app #ip.noSample #iMore{grid-area:7/4/9/6}
- html:not(.upright) body.ei:not(.scr) #app#app #ip.noSample #iDone{grid-area:9/4/11/6}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #tapB{grid-area:6/5/7/6}
  html:not(.upright) body.ei:not(.scr) #app#app #iS{grid-area:4/1/5/2}
  html:not(.upright) body.ei:not(.scr) #app#app #iE{grid-area:4/2/5/3}
  html:not(.upright) body.ei:not(.scr) #app#app #iL{grid-area:5/1/6/2}
@@ -1609,9 +1609,14 @@ html.dk #grps .sel .pageStack{color:#101112}
 #sSoundQuick[hidden],#iT[hidden]{display:none!important}
 @media(orientation:landscape){body.scr #app #deckOptions:not([hidden]){grid-template-rows:none;grid-auto-rows:minmax(36px,auto)}}
 /* The way back: always the first key, brighter than the rest, named after where it leads. */
-body:not(.scr) #sDone{display:none}
-body.scr #app#app .brand #sDone{color:#24231f;background:linear-gradient(#f4f1ea,#d3cec2);text-shadow:none;white-space:nowrap}
-#sDone::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.35em;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-.06em) rotate(45deg);pointer-events:none}
+body:not(.scr) #sDone,body:not(.ei) #iDone,body.scr #iDone,#bBack{display:none}
+body:is(.mix,.keys):not(.ei,.scr) #bBack{display:block}
+#app#app#app .goBack,#pk#pk .goBack{color:#24231f;background:linear-gradient(#f4f1ea,#d3cec2);text-shadow:none;white-space:nowrap}
+#app .brand :is(#iDone,#bBack){flex:0 0 auto;min-width:clamp(64px,18vw,73px)}
+#mx#mx #mxClose{min-width:62px}
+.goBack::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.35em;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-.06em) rotate(45deg);pointer-events:none}
+#app#app :is(#ip,.ptB2) #tapB{min-width:0}
+#app#app#app#app .ptB2 #tapB{grid-area:auto;margin:0}
 /* Pad volume sits at the far end of the deck from the crossfader, so a finger that
    slips off the fader cannot reach it. */
 #sPadLevel{display:none;grid-template-columns:auto minmax(0,1fr) 38px;align-items:center;gap:0 8px;min-width:0;box-sizing:border-box;padding:0 10px;border-radius:9px;background:#16181a;box-shadow:inset 0 1px 7px #0006;touch-action:none;color:#e3e5e7;font:700 10px/1 system-ui,sans-serif}
@@ -1711,7 +1716,7 @@ body.scr #app .brand #sDeckName{display:none}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app{--mid:min(calc(var(--usable) - 2*var(--vpad) - var(--pg) - 2*var(--vt)),var(--pads));grid-template-rows:var(--kt,0px) repeat(8,minmax(0,1fr)) var(--kb,0px);grid-template-columns:repeat(2,minmax(0,1fr)) var(--mid) repeat(2,minmax(0,1fr))!important;gap:0 calc(var(--pg) + 2*var(--vt))}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app:has(#pads:not(.p16)){--mid:var(--pads)}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #padStage{grid-row:1/-1;margin-inline:calc(-1*var(--vt))}
- html:not(.upright) body:not(.scr):not(.ei) #app#app#app :is(.brand,.tp)>.tb, html:not(.upright) body:not(.scr):not(.ei) #app#app#app .bx>.tb, html:not(.upright) body:not(.scr):not(.ei) #app#app#app #settingsWide{height:auto;min-height:0;align-self:stretch;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app :is(.brand,.tp)>.tb, html:not(.upright) body:not(.scr):not(.ei) #app#app#app .bx>.tb, html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuick>.tb, html:not(.upright) body:not(.scr):not(.ei) #app#app#app #settingsWide{height:auto;min-height:0;align-self:stretch;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #look{grid-area:2/1/3/3;width:100%;height:auto;min-height:0;align-self:stretch;margin-block:calc(var(--pg)/2 + var(--vt));padding:0 2px;flex-direction:row;justify-content:flex-start;gap:clamp(5px,.75vw,11px);white-space:nowrap;overflow:visible}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #look b{font-size:clamp(16px,2.3vw,30px)}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #look span{font-size:clamp(9px,1.36vw,18px);letter-spacing:.1em}
@@ -1721,7 +1726,6 @@ body.scr #app .brand #sDeckName{display:none}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #grps{height:calc(100% + 6px);margin:-2px -3px -4px;padding:2px 3px 4px;scroll-padding-inline:3px;gap:calc(var(--pg) + var(--vt) + var(--vb)) 5px}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #grpPg{bottom:calc(-1.5px - var(--vb) + var(--vt)/2 - var(--pg)/2 + var(--vt)/2 - var(--vt))}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #rateQ{grid-area:5/4/6/6;height:auto;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
- html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuick{grid-area:6/1/9/3;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb));gap:calc(var(--pg) + var(--vt) + var(--vb)) calc(var(--pg) + 2*var(--vt))}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bRec{grid-area:6/1}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bPlay{grid-area:6/2}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bClick{grid-area:7/1}
@@ -1742,6 +1746,15 @@ body.scr #app .brand #sDeckName{display:none}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bEdit{grid-area:8/5}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bClr{grid-area:9/4}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #settingsWide{grid-area:9/5}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuick{display:contents}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #bBack{grid-area:3/1/4/3}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app >.lcd{grid-area:4/1/7/3}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxFx{grid-area:7/1}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuickMute{grid-area:7/2}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxPadMute{grid-area:8/1}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuickSolo{grid-area:8/2}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuickPlay{grid-area:6/5}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #bQ{grid-area:7/4/8/6}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kOd{grid-area:7/5}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kOu{grid-area:8/5}
  html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kUn{grid-area:9/4}
@@ -1759,22 +1772,22 @@ body.scr #app .brand #sDeckName{display:none}
  html:not(.upright) body.ei:not(.scr) #app#app#app #look{grid-area:2/1/3/3;width:100%;height:auto;min-height:0;align-self:stretch;padding:0 2px;flex-direction:row;justify-content:flex-start;gap:clamp(5px,.75vw,11px);white-space:nowrap;overflow:visible;margin-block:calc(var(--pg)/2 + var(--vt))}
  html:not(.upright) body.ei:not(.scr) #app#app#app #look b{font-size:clamp(16px,2.3vw,30px)}
  html:not(.upright) body.ei:not(.scr) #app#app#app #look span{font-size:clamp(9px,1.36vw,18px);letter-spacing:.1em}
- html:not(.upright) body.ei:not(.scr) #app#app#app>.lcd{grid-area:3/1/6/3;height:auto;align-self:stretch;margin-block:calc(var(--pg)/2 + var(--vt))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app>.lcd{grid-area:4/1/7/3;height:auto;align-self:stretch;margin-block:calc(var(--pg)/2 + var(--vt))}
  html:not(.upright) body.ei:not(.scr) #app#app#app #grpW{grid-area:2/4/5/6;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
  html:not(.upright) body.ei:not(.scr) #app#app#app #rateQ{grid-area:5/4/7/6;height:auto;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
- html:not(.upright) body.ei:not(.scr) #app#app#app :is(#ptP,#lvP){grid-area:6/1/12/3;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iS{grid-area:6/1/7/2}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iE{grid-area:6/2/7/3}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iL{grid-area:7/1/8/2}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iR{grid-area:7/2/8/3}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iOut{grid-area:8/1/9/2}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iIn{grid-area:8/2/9/3}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iFit{grid-area:9/1/10/2}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iAuto{grid-area:9/2/10/3}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iPrev{grid-area:10/1/11/2}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iScr{grid-area:10/2/11/3}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iRev{grid-area:11/1/12/2}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iSlice{grid-area:11/2/12/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app :is(#ptP,#lvP){grid-area:7/1/12/3;margin-block:calc(var(--pg)/2 + var(--vt)) calc(var(--pg)/2 + var(--vb))}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iS{grid-area:7/1}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iE{grid-area:7/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iL{grid-area:8/1}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iR{grid-area:8/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iOut{grid-area:9/1}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iIn{grid-area:9/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iFit{grid-area:10/1}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iAuto{grid-area:10/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iPrev{grid-area:11/1}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iScr{grid-area:11/2}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iRev{grid-area:11/4}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iSlice{grid-area:11/5}
  html:not(.upright) body.ei:not(.scr) #app#app#app #bStep{grid-area:5/4/6/5}
  html:not(.upright) body.ei:not(.scr) #app#app#app #bMixE{grid-area:5/5/6/6}
  html:not(.upright) body.ei:not(.scr) #app#app#app #bKit{grid-area:6/4/7/5}
@@ -1787,12 +1800,12 @@ body.scr #app .brand #sDeckName{display:none}
  html:not(.upright) body.ei:not(.scr) #app#app#app #iStem{grid-area:9/5/10/6}
  html:not(.upright) body.ei:not(.scr) #app#app#app #iNorm{grid-area:10/4/11/5}
  html:not(.upright) body.ei:not(.scr) #app#app#app #iPitch{grid-area:10/5/11/6}
- html:not(.upright) body.ei:not(.scr) #app#app#app #iDone{grid-area:11/4/12/6}
- html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iLoad{grid-area:6/1/8/3}
- html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iMic{grid-area:8/1/10/3}
- html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iLibrary{grid-area:10/1/12/3}
- html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iMore{grid-area:8/4/10/6}
- html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iDone{grid-area:10/4/12/6}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #iDone{grid-area:3/1/4/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app:has(#ip.noSample)>.lcd{grid-area:4/1/8/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iLoad{grid-area:8/1/10/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iMic{grid-area:10/1/12/3}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iLibrary{grid-area:8/4/10/6}
+ html:not(.upright) body.ei:not(.scr) #app#app#app #ip.noSample #iMore{grid-area:10/4/12/6}
 }
 @media(orientation:landscape) and (max-height:550px){
  html:not(.upright) body.ei:not(.scr) #app#app#app{grid-template-rows:auto auto minmax(48px,1fr) auto auto;grid-template-columns:minmax(0,1fr) min(calc(var(--usable) - 2*var(--vpad) - var(--pg)),48%)}
@@ -1936,7 +1949,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 <body>
 <div id="edgeTop" aria-hidden="true"></div>
 <div id="app">
- <div class="brand"><button class="tb light nl" id="sDone" aria-label="Back to pads">PADS</button><span id="sDeckName">PS–16</span><label id="sPadLevel"><span>PAD VOL</span><input id="sLevel" aria-label="Scratch pad volume" type="range" min="0" max="100" step="1" value="100"><output id="sLevelVal">100%</output></label><button class="tb nl" id="sTake">● REC TAKE</button><button class="tb" id="tapB" aria-label="Tap tempo">TAP</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">BEAT</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb nl" id="bPads">SCRATCH</button><button class="tb" id="bMixE">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
+ <div class="brand"><button class="tb goBack light nl" id="sDone" aria-label="Back to pads">PADS</button><button class="tb goBack light nl" id="iDone" aria-label="Back to pads">PADS</button><button class="tb goBack light nl" id="bBack" aria-label="Back to pads">PADS</button><span id="sDeckName">PS–16</span><label id="sPadLevel"><span>PAD VOL</span><input id="sLevel" aria-label="Scratch pad volume" type="range" min="0" max="100" step="1" value="100"><output id="sLevelVal">100%</output></label><button class="tb nl" id="sTake">● REC TAKE</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">BEAT</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb nl" id="bPads">SCRATCH</button><button class="tb" id="bMixE">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
  <div class="lcd" aria-live="polite">
   <div class="r"><span id="lPos">BAR 1.1.1</span><span id="lBpm" role="button" tabindex="0" aria-label="Tempo. Tap to change">090 BPM</span></div>
   <canvas id="tl" aria-label="Sequence timeline"></canvas>
@@ -1947,7 +1960,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
   <div class="r eo"><span id="iMsg">TAP PAD = EDIT IT</span></div>
  </div>
  <div class="tp">
-  <div id="mxQuick"><button id="mxFx" class="tb nl" aria-label="Group EQ, pan and compressor">EQ / COMP</button><button id="mxQuickMute" class="tb nl">GRP MUTE</button><button id="mxPadMute" class="tb nl" aria-pressed="false">PAD MUTE</button><button id="mxQuickSolo" class="tb nl" title="Solo for monitoring only">SOLO</button><button id="mxQuickPlay" class="tb nl">PLAY</button><button id="mxQuickDone" class="tb light nl">DONE</button></div>
+  <div id="mxQuick"><button id="mxFx" class="tb nl" aria-label="Group EQ, pan and compressor">EQ / COMP</button><button id="mxQuickMute" class="tb nl">GRP MUTE</button><button id="mxPadMute" class="tb nl" aria-pressed="false">PAD MUTE</button><button id="mxQuickSolo" class="tb nl" title="Solo for monitoring only">SOLO</button><button id="mxQuickPlay" class="tb nl">PLAY</button></div>
   <button class="tb rec" id="bRec" aria-label="Record beat">REC BEAT</button>
   <button class="tb" id="bPlay">PLAY</button>
   <button class="tb" id="bClick">METRO</button>
@@ -1970,17 +1983,17 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
  <div id="ip">
   <button class="tb nl" id="iS">START</button><button class="tb nl" id="iE">END</button><button class="tb nl nudge left" id="iL" aria-label="Nudge left"></button><button class="tb nl nudge right" id="iR" aria-label="Nudge right"></button><button class="tb light nl" id="iPrev">PLAY</button><button class="tb nl" id="iScr">SCRATCH</button>
   <button class="tb nl" id="iOut">ZOOM −</button><button class="tb nl" id="iIn">ZOOM +</button><button class="tb nl" id="iFit">ZOOM ALL</button><button class="tb nl" id="iStem">STEMS</button><button class="tb nl" id="iSlice">SLICE</button><button class="tb nl" id="iAuto">AUTO START</button>
-  <label class="tb nl lbl r3" id="iLoad"><span>LOAD</span><input type="file" id="iFile" accept="video/*,audio/*,.wav,.wave,.aif,.aiff,.mp3,.m4a,.aac,.flac,.caf,.ogg,.mp4,.mov"></label><button class="tb nl r3" id="iMic">RECORD</button><button class="tb nl r3" id="iLibrary" hidden>MY SOUNDS</button><button class="tb nl r3" id="iMore">MORE</button><button class="tb nl r3" id="iRev">REVERSE</button><button class="tb nl r3" id="iNorm" aria-label="Normalize and gain">GAIN</button><button class="tb nl r3" id="iPitch">PITCH</button><button class="tb light nl r3" id="iDone">DONE</button>
+  <label class="tb nl lbl r3" id="iLoad"><span>LOAD</span><input type="file" id="iFile" accept="video/*,audio/*,.wav,.wave,.aif,.aiff,.mp3,.m4a,.aac,.flac,.caf,.ogg,.mp4,.mov"></label><button class="tb nl r3" id="iMic">RECORD</button><button class="tb nl r3" id="iLibrary" hidden>MY SOUNDS</button><button class="tb nl r3" id="iMore">MORE</button><button class="tb nl r3" id="iRev">REVERSE</button><button class="tb nl r3" id="iNorm" aria-label="Normalize and gain">GAIN</button><button class="tb nl r3" id="iPitch">PITCH</button><button class="tb r3" id="tapB" aria-label="Tap tempo">TAP</button>
  </div>
  <div id="lvP" aria-label="Normalize and gain">
   <input type="range" id="lvR" min="-12" max="24" step="0.5" value="0" aria-label="Gain in dB">
   <div class="ptB" id="lvB"><button class="tb nl" data-g="-3">−3 DB</button><button class="tb nl" data-g="-1">−1</button><button class="tb nl" data-g="0">0 DB</button><button class="tb nl" data-g="1">+1</button><button class="tb nl" data-g="3">+3</button><button class="tb nl" data-g="6">+6</button><button class="tb nl" data-g="12">+12</button></div>
-  <div class="ptB2" style="grid-template-columns:1.3fr 1fr 1fr"><button class="tb nl" id="lvN">NORMALIZE 0 DB</button><button class="tb light nl" id="lvPlay">PLAY</button><button class="tb light nl" id="lvDone">DONE</button></div>
+  <div class="ptB2" style="grid-template-columns:1.3fr 1fr 1fr"><button class="tb nl" id="lvN">NORMALIZE 0 DB</button><button class="tb light nl" id="lvPlay">PLAY</button></div>
  </div>
  <div id="ptP" aria-label="Pitch">
   <input type="range" id="ptR" min="-24" max="24" step="0.01" value="0" aria-label="Pitch in semitones">
   <div class="ptB"><button class="tb nl" data-d="-12">−12</button><button class="tb nl" data-d="-1">−1</button><button class="tb nl" data-d="-0.1">−FINE</button><button class="tb nl" data-d="0">RESET</button><button class="tb nl" data-d="0.1">+FINE</button><button class="tb nl" data-d="1">+1</button><button class="tb nl" data-d="12">+12</button></div>
-  <div class="ptB2"><button class="tb light nl" id="ptPlay">PLAY</button><button class="tb nl" id="ptRestore" hidden>ORIGINAL</button><button class="tb light nl" id="ptDone">DONE</button></div>
+  <div class="ptB2"><button class="tb light nl" id="ptPlay">PLAY</button><button class="tb nl" id="ptRestore" hidden>ORIGINAL</button></div>
  </div>
  <div id="scrP" aria-label="Scratch">
   <div id="scrBar">
@@ -2037,16 +2050,16 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 </dialog>
 <section id="pk" aria-label="Piano keyboard">
  <div id="pkTop">
-  <div class="pkC" id="pkC1"><button class="tb rec" id="pkRec">REC</button><button class="tb" id="pkPlay">PLAY</button></div>
+  <div class="pkC" id="pkC1"><button class="tb goBack light nl" id="pkX" aria-label="Back to pads">PADS</button><button class="tb rec" id="pkRec">REC</button><button class="tb" id="pkPlay">PLAY</button></div>
   <div id="pkLcd"><span id="pkSnd">A01</span><b id="pkNote">—</b><span id="pkInfo"></span></div>
-  <div class="pkC" id="pkC2"><button class="tb nl" id="pkL" aria-label="Octave down">OCT −</button><button class="tb nl" id="pkR" aria-label="Octave up">OCT +</button><button class="tb nl" id="pkSus">SUSTAIN</button><button class="tb light nl" id="pkX">PADS</button></div>
+  <div class="pkC" id="pkC2"><button class="tb nl" id="pkL" aria-label="Octave down">OCT −</button><button class="tb nl" id="pkR" aria-label="Octave up">OCT +</button><button class="tb nl" id="pkSus">SUSTAIN</button></div>
  </div>
  <canvas id="pkMap" aria-label="Keyboard range. Drag to move the keyboard"></canvas>
  <div id="pkKeys"><div id="pkIn"></div></div>
 </section>
 <section id="mx" hidden aria-label="Group mix">
  <div class="mxPanel">
-  <header><strong>MIX</strong><select id="mxGroup" aria-label="Mix group"></select><button id="mxPlay">PLAY</button><button id="mxClose">DONE</button></header>
+  <header><button id="mxClose" class="goBack" aria-label="Back to pad mix">MIX</button><strong>EQ</strong><select id="mxGroup" aria-label="Mix group"></select><button id="mxPlay">PLAY</button></header>
   <div class="mxGrid">
    <div class="mxStrip">
     <h3>CHANNEL</h3>
@@ -3460,7 +3473,8 @@ $('mxQuickSolo').onclick=$('mxSolo').onclick=()=>{
  if(mixSolo===grp&&isMuted(grp))toggleMute(grp);
  grpG.forEach(bus=>syncGroup(bus));mixSwitches();
 };
-$('mxQuickDone').onclick=$('bMixE').onclick=()=>$('bMix').click();
+$('bMixE').onclick=()=>$('bMix').click();
+$('bBack').onclick=()=>{if(mixOn)$('bMix').click();else{keys=false;ui()}};
 
 const gVol=g=>(Array.isArray(seq.gvol)&&seq.gvol[g]!=null?seq.gvol[g]:100)/100;
 function setGVol(g,v){if(!Array.isArray(seq.gvol))seq.gvol=Array(NG).fill(100);seq.gvol[g]=Math.max(0,Math.min(100,Math.round(v)));
@@ -4082,13 +4096,21 @@ function openEd(i){loadEd(i);toSheet()}
 function openIn(i){if(mixOn){mixOn=false;ui()}loadEd(i);ein=true;document.body.classList.add('ei');fitPads();toLcd();requestAnimationFrame(fitPads);setTimeout(fitPads,350);if(!pads[i])$('msg').textContent='IMPORT AUDIO OR VIDEO'}
 function closeEd(){
  safely(cancelDeckLoad);safely(()=>endTrim(true));if(scrOn||scrMode)safely(scrExit);
- ein=false;directDeck=false;document.body.classList.remove('pt','lv','ei','scr','sizing');$('ed').hidden=true;
+ ein=false;directDeck=false;edPanel();document.body.classList.remove('ei','scr','sizing');$('ed').hidden=true;
  safely(()=>{if(mrec?.state==='recording')mrec.stop()});
  safely(()=>$('ed').querySelector('.tm').before(wv));safely(updPads);safely(ui);transportLast=null;safely(transportLabels)
 }
 $('edDone').onclick=()=>{if(ein){$('ed').hidden=true;toLcd();syncKnobs();updPads()}else closeEd()};
 $('iLibrary').onclick=$('edLibrary').onclick=()=>{selPad(cur);openBrowser()};
-$('iDone').onclick=closeEd;$('iMore').onclick=toSheet;
+// GAIN and PITCH open inside the editor. The back key names where it leads and
+// TAP stays within reach, taking the last place in whichever panel is showing.
+function edPanel(name){
+ const c=document.body.classList;c.toggle('pt',name==='pt');c.toggle('lv',name==='lv');
+ const b=$('iDone'),t=$('tapB'),home=name?$(name==='pt'?'ptP':'lvP').querySelector('.ptB2'):$('ip');
+ b.textContent=name?'SAMPLE':'PADS';b.setAttribute('aria-label',name?'Back to the sample editor':'Back to pads');
+ if(t.parentNode!==home)home.append(t)
+}
+$('iDone').onclick=()=>{const c=document.body.classList;if(!c.contains('pt')&&!c.contains('lv'))return closeEd();edPanel();$('iMsg').textContent='TAP PAD = EDIT IT';times()};$('iMore').onclick=toSheet;
 [['iS','mS'],['iE','mE'],['iL','nL'],['iR','nR'],['iOut','zOut'],['iIn','zIn'],['iFit','zFit'],['iPrev','prev']].forEach(([a,b])=>$(a).onclick=()=>$(b).click());
 const autoS=()=>{const p=pads[cur];if(!p)return;setMark('s',onset(p,p.s,p.e));setSel('s');drawW();reproc(true);$('msg').textContent='START SNAPPED TO TRANSIENT'};
 $('iAuto').onclick=autoS;$('aS').onclick=autoS;
@@ -4099,8 +4121,7 @@ function lvShow(){const p=pads[cur],g=p?p.gain||0:0;$('lvR').value=g;$('lvN').cl
  $('iTm').textContent=p&&p.norm!==false?'NORM 0 DB':'NORM OFF'}
 function lvSet(v,aud){const p=pads[cur];if(!p)return;p.gain=Math.max(-12,Math.min(24,Math.round(v*2)/2));$('lvR').value=p.gain;$('iMsg').textContent='GAIN '+(p.gain>0?'+':p.gain<0?'−':'')+Math.abs(p.gain).toFixed(1)+' DB';
  clearTimeout(lvT);const i=cur,epoch=stopEpoch;lvT=setTimeout(async()=>{await proc(p);savePad(i);if(cur===i)lvShow();if(aud&&!playing&&epoch===stopEpoch&&cur===i&&document.body.classList.contains('lv'))preview()},aud?60:160)}
-$('iNorm').onclick=()=>{if(!pads[cur]){$('iMsg').textContent='LOAD A SOUND FIRST';return}document.body.classList.remove('pt');document.body.classList.add('lv');lvShow()};
-$('lvDone').onclick=()=>{document.body.classList.remove('lv');$('iMsg').textContent='TAP PAD = EDIT IT';times()};
+$('iNorm').onclick=()=>{if(!pads[cur]){$('iMsg').textContent='LOAD A SOUND FIRST';return}edPanel('lv');lvShow()};
 $('lvPlay').onclick=()=>{unlock();preview()};
 $('lvR').oninput=e=>lvSet(+e.target.value,false);$('lvR').onchange=e=>lvSet(+e.target.value,true);
 $('lvB').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;unlock();const d=+b.dataset.g,p=pads[cur];if(!p)return;lvSet(d===0?0:(p.gain||0)+d,true)};
@@ -4115,7 +4136,7 @@ function syncKnobs(){const p=pads[cur];
  $('iLoad').firstElementChild.textContent=empty?'IMPORT':'LOAD';
  $('iFile').setAttribute('aria-label',empty?'Import audio or video':'Load audio or video');
  $('iMic').classList.toggle('rec',empty);
- if(empty)document.body.classList.remove('pt','lv');
+ if(empty)edPanel();
  if(changed&&ein)requestAnimationFrame(()=>{fitPads();drawW()});
  const en=p?Math.round(p.enh*100):0,tu=p?p.tune:0,vo=p?Math.round(p.vol*100):85;
  $('enh').value=en;$('enhV').textContent=en;$('tune').value=tu;$('tuneV').textContent=(tu>0?'+':'')+tu;$('vol').value=vo;$('volV').textContent=vo;
@@ -4149,11 +4170,10 @@ function ptShow(){const p=pads[cur],t=p?p.tune||0:0,sp=Math.pow(2,t/12)*100;$('p
  $('iMsg').textContent=(p?.detected!=null?brName(p.detected)+' · ':'')+'PITCH '+(t>0?'+':t<0?'−':'')+Math.abs(t).toFixed(2)+' ST';$('iTm').textContent='SPEED '+Math.round(sp)+'%'}
 function ptSet(v,aud){const p=pads[cur];if(!p)return;p.tune=Math.max(-24,Math.min(24,Math.round(v*100)/100));savePad(cur);ptShow();syncKnobs();
  if(aud){clearTimeout(ptT);const epoch=stopEpoch,i=cur;ptT=setTimeout(()=>{if(!playing&&epoch===stopEpoch&&cur===i&&document.body.classList.contains('pt'))preview()},140)}}
-$('iPitch').onclick=()=>{if(!pads[cur]){$('iMsg').textContent='LOAD A SOUND FIRST';return}document.body.classList.remove('lv');document.body.classList.add('pt');ptShow();
+$('iPitch').onclick=()=>{if(!pads[cur]){$('iMsg').textContent='LOAD A SOUND FIRST';return}edPanel('pt');ptShow();
  const p=pads[cur];if(p?.proc&&p.detected===undefined)brAnalyse(p.proc).then(a=>{
  if(pads[cur]!==p)return;p.detected=a.key??null;savePad(cur);if(document.body.classList.contains('pt'))ptShow()
  }).catch(()=>{})};
-$('ptDone').onclick=()=>{document.body.classList.remove('pt');$('iMsg').textContent='TAP PAD = EDIT IT';times()};
 $('ptPlay').onclick=()=>{unlock();preview()};
 $('ptR').oninput=e=>ptSet(+e.target.value,false);$('ptR').onchange=()=>{if(!playing)preview()};
 document.querySelector('#ptP .ptB').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;unlock();const d=+b.dataset.d,p=pads[cur];if(!p)return;ptSet(d===0?0:(p.tune||0)+d,true)};
@@ -5766,7 +5786,7 @@ function deckOptions(open){
 
  if(open){if(sizing)adjustSize(false);releaseDeckHands()}
  $('deckOptions').hidden=!open;$('sDeck').setAttribute('aria-expanded',String(open));
- $('sDeck').classList.toggle('on',open);$('sDeck').textContent=open?'BACK':'DECK';
+ $('sDeck').classList.toggle('on',open);$('sDeck').textContent=open?'CLOSE':'DECK';
 }
 function scrT(e){
  let t=e.timeStamp/1000;
@@ -7063,7 +7083,7 @@ localVoice($('brVoice'),$('brQ'),brTell,()=>{brTell('Voice search');$('brQ').oni
  ['Sample import',['#bKit','Open Kits.','tap','click'],['#ktMy','Choose Import Sounds.','tap','click'],['#brImp','Choose files or a ZIP.'],['#brRemote','Audition first to save space.']],
  ['Beat',['#bStep','Open Beat.','tap','click'],['#sqG .sc b:not(.on)','Tap an empty step.','tap','step'],['#sqG .sc b.on','Hold and drag up or down for velocity.','hold'],['#sqPlay','Press Play to hear your beat.']],
  ['Scratch',['#bPads','Open Scratch on the selected pad.','tap','deck'],['#vin','Drag the vinyl back and forth.','swipe'],['#sFader','Slide left to cut, right to open.','swipe'],['#sTake','Tap REC to start and again to finish.']],
- ['Sample editing',['#bEdit','Open Sample.','tap','edit'],['#wv','Hold the waveform, then move slowly.','hold'],['#iRev','Tap Reverse to flip playback.','tap','click'],['#iDone','Done returns to the pads.']],
+ ['Sample editing',['#bEdit','Open Sample.','tap','edit'],['#wv','Hold the waveform, then move slowly.','hold'],['#iRev','Tap Reverse to flip playback.','tap','click'],['#iDone','PADS takes you back to the pads.']],
  ['Effects',['#bMix','Open Mix.','tap','click'],['#mxFx','Open EQ / COMP.','tap','click'],['#mxPan','Move the group left or right.','swipe'],['#mxComp','Drag to adjust compression.','swipe']],
  ['Recording',['#bRec','Tap REC BEAT.'],['#pads .pad','Play a pad in time.'],['#bRec','Tap REC BEAT again to disarm.'],['#bPlay','Use the transport to stop or listen.']],
  ['Export',['#bClr','Open Project.','tap','click'],['#exFmt button','WAV Loop gives you a clean loop.'],['#exL button','Choose the number of repeats.'],['#exGo','Export, then Save / Share.']]
