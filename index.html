@@ -1966,7 +1966,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
  <div class="in">
   <div id="sqOptions">
    <div class="rack" id="sqToolTitle"><strong>Beat tools</strong><button id="sqMetro">CLICK</button><button id="toolPages" hidden></button><button id="wideMap">MAP</button><button id="sqDone">DONE</button></div>
-   <div id="sqStylePicker"><div class="sty" id="sqSty"></div><div id="sqVariant"><button class="tb nl" id="sqVariantPrev" aria-label="Previous beat variation">‹</button><output id="sqVariantLabel">1 / 8</output><button class="tb nl" id="sqVariantNext" aria-label="Next beat variation">›</button></div><button class="tb nl" id="sqSmartBass">SMART BASSLINE</button></div>
+   <div id="sqStylePicker"><div class="sty" id="sqSty"></div><div id="sqVariant"><button class="tb nl" id="sqVariantPrev" aria-label="Previous beat variation">‹</button><output id="sqVariantLabel">1 / 8</output><button class="tb nl" id="sqVariantNext" aria-label="Next beat variation">›</button></div><button class="tb nl" id="sqSmartBass" hidden style="display:none">SMART BASSLINE</button></div>
    <div id="sqNote" class="note" hidden><span id="sqWhy"></span><button class="tb nl" id="sqUse"></button></div>
    <div class="sqrow"><button class="tb nl" id="sqDn" aria-label="BPM down">−</button><button class="sqv" id="sqBpm" aria-label="Tempo and swing">90</button><button class="tb nl" id="sqUp" aria-label="BPM up">+</button><button class="tb nl" id="sqBars">2 BARS</button><label for="sqZoom">ZOOM</label><input type="range" id="sqZoom" min="0" max="100" step="0.1" aria-label="Zoom beat timeline"></div>
    <div class="row"><button class="tb nl" id="sqMove" aria-pressed="false">MOVE STEP</button><button class="tb nl" id="sqQ">QUANTIZE</button><button class="tb nl" id="sqRoles">RESET ROLES</button><button class="tb nl" id="sqClr">CLEAR GROUP</button></div>
@@ -2138,7 +2138,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 </div></div>
 <section id="nb" hidden aria-label="Project">
  <div class="in">
-  <div class="eh"><h2>Project <small class="build">v71 · LIBRARY</small></h2><button class="tb light nl" id="nbX">CLOSE</button></div>
+  <div class="eh"><h2>Project <small class="build">v72 · STABILITY</small></h2><button class="tb light nl" id="nbX">CLOSE</button></div>
   <button id="settingsBtn" class="tb nl">SETTINGS</button><div class="ab pjCur"><span>NOW EDITING</span><b id="pjName">UNSAVED BEAT</b></div>
   <div class="pjRow" id="pjBtns"><button class="tb rec nl" id="pjSave">SAVE</button><button class="tb nl" id="pjSaveAs">SAVE AS NEW</button></div>
   <h3 class="pjH">EXPORT AUDIO</h3>
@@ -7583,8 +7583,10 @@ async function sbScan(){
    sbBuild()
  }catch(err){if(ticket===sbTicket){sbTell('Could not analyse samples: '+err.message);sbRender()}}
 }
+// Paused while stability has priority. The code stays so projects and saved notes are untouched.
+const SMART_BASSLINE=false;
 function sbOpen(){
- if(sbDialog.open)return;
+ if(!SMART_BASSLINE||sbDialog.open)return;
  finishBeatEdit();const seqPads=sbMelodyTracks(),old=pads[sel]?.proc&&!guessRole(pads[sel].name)?sel:sbState?.bass;sbState=null;
  $('sbAdvanced').open=false;$('sbEdit').open=false;
  sbOptions('sbMelody',[['auto','Auto · melodic tracks'],['drums','Drums only'],...seqPads.map(i=>[i,sbPadName(i)])],'auto');
