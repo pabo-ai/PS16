@@ -1679,6 +1679,17 @@ html.dk #grps .sel .pageStack{color:#101112}
 #smartBass #sbExisting{width:100%}
 #smartBass .sbEditor{justify-content:space-between}
 
+
+/* Screen edges follow the look. iOS 26 ignores theme-color: it colours the status
+   bar from a full-width fixed element at the top edge, and keeps an old colour while
+   only full-screen panels are there. #edgeTop gives it a plain colour to read. iOS
+   ignores the strip's opacity, so it can stay invisible on the page. */
+#edgeTop{position:fixed;top:0;left:0;right:0;height:12px;z-index:7;opacity:.11;pointer-events:none;background-color:#d4cfc3}
+html.dk #edgeTop{background-color:#17181a}
+@media(min-width:600px) and (min-height:700px){
+ html:not(.dk),html:not(.dk) body{background:#d4cfc3}
+ html:not(.dk) #app{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.18),0 10px 30px rgba(60,54,42,.28),0 0 0 1px rgba(60,54,42,.22)}
+}
 </style>
 <style>html,body{margin:0}</style>
 <style>#kt #ktL .kit,#kt #ktMine .kit{
@@ -1789,6 +1800,7 @@ html:not(.dk) #sq.wide #sqG .sc b.on.lo{background:#dc8976}
 #ptRestore[hidden]{display:none!important}
 </style></head>
 <body>
+<div id="edgeTop" aria-hidden="true"></div>
 <div id="app">
  <div class="brand"><button class="tb" id="sPlay" aria-label="Play or stop the beat">PLAY</button><span id="sDeckName">PS–16</span><button class="tb nl" id="sTake">● REC TAKE</button><button class="tb" id="tapB" aria-label="Tap tempo">TAP</button><div id="rateQ" role="group" aria-label="Note repeat rate"><button class="tb nl" data-r="1">1/8</button><button class="tb nl" data-r="2">1/16</button><button class="tb nl" data-r="3">1/32</button></div><div class="bx"><button class="tb light nl" id="bStep">BEAT</button><button class="tb" id="bRpt">NOTE RPT</button><button class="tb nl" id="bRate">1/16</button><button class="tb" id="bMix">MIX</button><button class="tb light nl" id="bKit">KITS</button></div></div>
  <div class="lcd" aria-live="polite">
