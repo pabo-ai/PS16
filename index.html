@@ -2673,8 +2673,18 @@ const KITS={
 function clearGroupShots(base){
  for(let i=base;i<base+N;i++)if(voices[i]?.manualAt!=null)rel(voices[i])
 }
-function loadKit(id,first){
- const k=KITS[id],list=k.make(),base=G(0);if(!first)pushPadUndo(Array.from({length:N},(_,i)=>base+i));clearGroupShots(base);
+// A kit belongs to the group that was open when it was chosen, however long it takes to
+// arrive. A newer kit for the same group, a new beat or a restored one makes it void.
+let kitEpoch=0;const kitJobs=new Map();
+function kitJob(){const base=G(0),epoch=kitEpoch,id={};kitJobs.set(base,id);return{base,group:grp,ok:()=>epoch===kitEpoch&&kitJobs.get(base)===id}}
+// Swap all sixteen pads in one step, so nothing can come between them.
+function kitInstall(base,list,first){
+ if(!first)pushPadUndo(Array.from({length:N},(_,i)=>base+i));clearGroupShots(base);
+ for(let i=0;i<N;i++){pads[base+i]=list[i]||null;savePad(base+i)}
+ if(ein&&!scrOn&&!scrLoading&&cur>=base&&cur<base+N)loadEd(cur)
+}
+function loadKit(id,first,base=G(0)){
+ const k=KITS[id],list=k.make();if(!first)pushPadUndo(Array.from({length:N},(_,i)=>base+i));clearGroupShots(base);
  for(let i=0;i<N;i++){const s=list[i],gi=base+i;pads[gi]=s?mkPad(s[0],SR,s[1],true):null;if(s&&s[2])pads[gi].vol=s[2];savePad(gi)}
 
  const outside=e=>e.p<base||e.p>=base+N,others=seq.events.some(outside);seq.events=seq.events.filter(outside);
@@ -3507,20 +3517,20 @@ $('bKit').onclick=()=>{openKits()};
 $('ktX').onclick=()=>{$('kt').hidden=true};
 let PACKS=null;
 async function getPacks(){if(PACKS)return PACKS;const r=await fetch('packs/packs.json',{cache:'no-cache'});if(!r.ok)throw new Error('packs');PACKS=await r.json();return PACKS}
-async function loadPack(pk,first){
- let done=0;const n=pk.pads.length;msg('LOADING 0/'+n,true);
+async function loadPack(pk,first,job=kitJob()){
+ let done=0;const n=pk.pads.length,base=job.base,tell=()=>{if(job.ok())msg('LOADING '+done+'/'+n,true)};tell();
  const bufs=await Promise.all(pk.pads.map(async pd=>{const r=await fetch('packs/'+pd.f);if(!r.ok)throw new Error(pd.f);const ab=await r.arrayBuffer();
-  const b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(ab,res,rej);if(q&&q.then)q.then(res,rej)});done++;msg('LOADING '+done+'/'+n,true);return b}));
- const base=G(0);if(!first)pushPadUndo(Array.from({length:N},(_,i)=>base+i));clearGroupShots(base);
- for(let i=0;i<N;i++){const pd=pk.pads[i];if(!pd){pads[base+i]=null;continue}
+  const b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(ab,res,rej);if(q&&q.then)q.then(res,rej)});done++;tell();return b}));
+ const list=[];
+ for(let i=0;i<N;i++){const pd=pk.pads[i];if(!pd)continue;
   const b=bufs[i],d=new Float32Array(b.length),ch=b.numberOfChannels;for(let c=0;c<ch;c++){const x=b.getChannelData(c);for(let k=0;k<b.length;k++)d[k]+=x[k]/ch}
-  const p=mkPad(pd.n,b.sampleRate,d,true);p.vol=pd.v;p.mode=pk.newSchool?(pd.m||'one'):'hold';pads[base+i]=p}
- for(let i=0;i<N;i++)if(pads[base+i])await proc(pads[base+i]);
-
+  const p=list[i]=mkPad(pd.n,b.sampleRate,d,true);p.vol=pd.v;p.mode=pk.newSchool?(pd.m||'one'):'hold';await proc(p)}
+ if(!job.ok())return false;
+ kitInstall(base,list,first);
  const outside=e=>e.p<base||e.p>=base+N,others=seq.events.some(outside);seq.events=seq.events.filter(outside);
  if(!others){seq.events.push(...pk.pattern.map(e=>Object.assign({},e,{p:base+e.p})));if(!pk.keepTempo){seq.bpm=pk.bpm;seq.bars=pk.bars||2;seq.swing=pk.swing||0}}
  if(!first)try{seq.p16=(storage36||window.localStorage).getItem('psPadCount')!=='8'}catch(_){}
- for(let i=0;i<N;i++)savePad(base+i);saveSeq();demoMsg=!others;kitName=pk.name;
+ saveSeq();demoMsg=!others;kitName=pk.name;return true
 }
 // Audition is isolated from the project transport, pads and undo history.
 (()=>{
@@ -3619,9 +3629,9 @@ async function renderKits(){
  catch(e){$('ktL').innerHTML=Object.entries(KITS).map(([id,k])=>`<button class="kit" data-k="${id}"><b>${k.name}</b><span>${k.bpm} BPM · LITE</span><small>${k.desc}</small></button>`).join('')}
 }
 renderKits();
-$('ktL').onclick=async e=>{const b=e.target.closest('.kit');if(!b)return;unlock();if(playing)stop();$('kt').hidden=true;msg('LOADING KIT…',true);await new Promise(r=>setTimeout(r,40));
- if(b.dataset.pk!=null){const pk=PACKS[+b.dataset.pk];try{await loadPack(pk)}catch(err){msg('KIT LOAD FAILED');return}updPads();ui();drawTL();msg(pk.name+' → GROUP '+GL[grp]);return}
- loadKit(b.dataset.k);for(const p of pads)if(p)await proc(p);updPads();ui();msg(KITS[b.dataset.k].name+' · PRESS PLAY')};
+$('ktL').onclick=async e=>{const b=e.target.closest('.kit');if(!b)return;unlock();if(playing)stop();$('kt').hidden=true;const job=kitJob();msg('LOADING KIT…',true);await new Promise(r=>setTimeout(r,40));
+ if(b.dataset.pk!=null){const pk=PACKS[+b.dataset.pk];try{if(!await loadPack(pk,false,job))return}catch(err){if(job.ok())msg('KIT LOAD FAILED');return}updPads();ui();drawTL();msg(pk.name+' → GROUP '+GL[job.group]);return}
+ if(!job.ok())return;loadKit(b.dataset.k,false,job.base);for(const p of pads)if(p)await proc(p);updPads();ui();msg(KITS[b.dataset.k].name+' · PRESS PLAY')};
 // Tap to lock, hold for a moment. A hold also opens the rates without changing the lock.
 const rptUp=()=>{if(!rptHeld)return;rptHeld=false;
  if(Date.now()-rptDownAt<250){seq.rpt=!seq.rpt;saveSeq();msg(seq.rpt?'RPT LOCK '+RATES[seq.rate??2][0]:'NOTE REPEAT OFF');rqUntil=seq.rpt?Date.now()+3000:0;if(!seq.rpt)rp.forEach((r,i)=>{if(r)stopRpt(i)})}
@@ -3737,6 +3747,7 @@ const SEQK=['ks','kr','projectKey','extra','pg','bpm','bars','swing','p16','mute
 function projSnap(){const o={t:Date.now(),seq:{events:evCopy()},pads:pads.map(padSer)};SEQK.forEach(k=>o.seq[k]=k==='grp'?grp:JSON.parse(JSON.stringify(seq[k]??null)));return o}
 async function snapBeat(){await putA('prevbeat',projSnap())}
 async function applySnap(pb){
+ kitEpoch++;
  seq.projectKey=null;seq.extra=[];seq.pg=[];slUndo=null;delA('slundo');
  for(let i=0;i<Math.max(pads.length,pb.pads.length);i++){const x=pb.pads[i];cancelVoice(voices[i]);pads[i]=x&&x.data?Object.assign({},x):null;if(pads[i]){mkPeaks(pads[i]);await proc(pads[i])}savePad(i)}
  pads.length=Math.max(TOT,pb.pads.length);seq.events=pb.seq.events||[];seq.fx=[];seq.gvol=[];seq.mutes=[];SEQK.forEach(k=>{if(k!=='grp'&&pb.seq[k]!=null)seq[k]=pb.seq[k]});resetBuses();setGrpRaw(pb.seq.grp|0);selPad(G(0));
@@ -3744,12 +3755,12 @@ async function applySnap(pb){
 async function nbOpen(){if(mixSolo!==-1)resetBuses();mixSwitches();resetExport();projShow();projIdx().then(projRender);$('nbG').textContent=GL[grp];$('nbG2').textContent=GL[grp];const pb=await get('prevbeat');$('nbRes').hidden=!pb;if(pb){const d=new Date(pb.t);$('nbResT').textContent='Saved '+d.toLocaleDateString()+' '+d.toTimeString().slice(0,5)+' · '+(pb.seq.bpm||90)+' BPM · '+pb.seq.events.length+' notes'}$('nb').hidden=false}
 $('bClr').onclick=()=>{unlock();nbOpen()};$('nbX').onclick=()=>{$('nb').hidden=true;resetExport()};
 $('nbGrp').onclick=()=>{pushUndo();seq.events=seq.events.filter(e=>(ownerOf(e.p))!==grp);demoMsg=false;saveSeq();drawTL();$('nb').hidden=true;msg('GROUP '+GL[grp]+' CLEARED')};
-$('nbGS').onclick=async()=>{const g=grp;if(playing)stop();await snapBeat().catch(()=>{});pushUndo();
+$('nbGS').onclick=async()=>{const g=grp;if(playing)stop();await snapBeat().catch(()=>{});kitEpoch++;pushUndo();
  for(const base of pageBases(g))for(let i=0;i<N;i++){const gi=base+i;cancelVoice(voices[gi]);pads[gi]=null;savePad(gi)}
  seq.events=seq.events.filter(e=>ownerOf(e.p)!==g);seq.extra=seq.extra.map(x=>x===g?-1:x);undo.length=redo.length=0;seq.pg[g]=0;selPad(G(0));demoMsg=false;saveSeq();updPads();ui();drawTL();$('nb').hidden=true;msg('GROUP '+GL[g]+' EMPTY · RESTORE IN CLEAR MENU',true)};
 $('nbAll').onclick=async()=>{await snapBeat();pushUndo();seq.events=[];demoMsg=false;saveSeq();drawTL();ui();$('nb').hidden=true;msg('ALL PATTERNS CLEARED')};
 $('nbNew').onclick=async()=>{if(playing)stop();$('nbNew').disabled=true;msg('NEW BEAT…',true);
- try{await snapBeat();pushUndo();for(let i=0;i<pads.length;i++){pads[i]=null;savePad(i)}pads.length=TOT;seq.projectKey=null;seq.extra=[];seq.pg=[];slUndo=null;delA("slundo");seq.events=[];seq.mutes=Array(NG).fill(false);seq.gvol=Array(NG).fill(100);seq.fx=[];resetBuses();
+ try{await snapBeat();kitEpoch++;pushUndo();for(let i=0;i<pads.length;i++){pads[i]=null;savePad(i)}pads.length=TOT;seq.projectKey=null;seq.extra=[];seq.pg=[];slUndo=null;delA("slundo");seq.events=[];seq.mutes=Array(NG).fill(false);seq.gvol=Array(NG).fill(100);seq.fx=[];resetBuses();
   setGrpRaw(0);try{const P=await getPacks();await loadPack(P.find(k=>k.id==='classic')||P[0],true)}catch(e){loadKit('boom',true)}
   seq.events=[];seq.bpm=90;seq.bars=2;seq.swing=0;seq.projId=null;seq.projName='';demoMsg=false;saveSeq();updPads();ui();selPad(G(0));$('nb').hidden=true;msg('NEW BEAT · READY',true)}
  finally{$('nbNew').disabled=false}};
@@ -7260,19 +7271,21 @@ async function mkSave(g,name){if(!mkReady)await mkLoadIdx();const base=pageBase(
  const id='mk'+Date.now().toString(36),body={pads:ps,pattern:pat,bpm:seq.bpm,swing:seq.swing||0,bars:seq.bars};
  if(!(await putA('mykit:'+id,body))){msg('PHONE STORAGE FULL');return}
  myKits.unshift({id,name,bpm:seq.bpm,n:ps.filter(Boolean).length,names:ps.filter(Boolean).map(p=>p.name).slice(0,16),t:Date.now()});await putA('mykits',myKits);mkRender();msg('SAVED KIT '+name.toUpperCase()+' ✓',true)}
-async function mkLoad(id){const k=myKits.find(x=>x.id===id),body=await get('mykit:'+id);if(!k||!body){msg('KIT NOT FOUND');return}
- const base=G(0);pushPadUndo(Array.from({length:N},(_,i)=>base+i));clearGroupShots(base);
- for(let i=0;i<N;i++){const x=body.pads[i];pads[base+i]=x&&x.data?Object.assign({},x):null;if(pads[base+i]){mkPeaks(pads[base+i]);await proc(pads[base+i])}savePad(base+i)}
+async function mkLoad(id,job=kitJob()){const k=myKits.find(x=>x.id===id),body=await get('mykit:'+id);if(!k||!body){msg('KIT NOT FOUND');return false}
+ const base=job.base,list=[];
+ for(let i=0;i<N;i++){const x=body.pads[i];if(!x?.data)continue;const p=list[i]=Object.assign({},x);mkPeaks(p);await proc(p)}
+ if(!job.ok())return false;
+ kitInstall(base,list);
  const outside=e=>e.p<base||e.p>=base+N,others=seq.events.some(outside);seq.events=seq.events.filter(outside);
  seq.events.push(...(body.pattern||[]).map(e=>Object.assign({},e,{p:base+e.p})));
  if(!others){seq.bpm=body.bpm||seq.bpm;seq.swing=body.swing||0;if(body.bars)seq.bars=body.bars}
- demoMsg=false;kitName=k.name;saveSeq()}
+ demoMsg=false;kitName=k.name;saveSeq();return true}
 $('ktMine').onclick=async e=>{const w=e.target.closest('.mk');if(!w)return;const id=w.dataset.id,k=myKits.find(x=>x.id===id);if(!k)return;
  if(e.target.closest('.mkR')){rnEdit(w.querySelector('.row2'),k.name,async v=>{k.name=v;await putA('mykits',myKits);mkRender()},mkRender);return}
  if(e.target.closest('.mkD')){const b=e.target.closest('.mkD');if(b.textContent!=='TAP AGAIN'){b.textContent='TAP AGAIN';setTimeout(()=>{if(b.isConnected)b.textContent='DELETE'},2500);return}
   await delA('mykit:'+id);myKits=myKits.filter(x=>x!==k);await putA('mykits',myKits);mkRender();msg('KIT DELETED');return}
- if(e.target.closest('.mkL')){unlock();if(playing)stop();$('kt').hidden=true;msg('LOADING KIT…',true);await new Promise(r=>setTimeout(r,40));
-  try{await mkLoad(id)}catch(err){msg('KIT LOAD FAILED');return}updPads();ui();drawTL();msg(k.name.toUpperCase()+' → GROUP '+GL[grp])}};
+ if(e.target.closest('.mkL')){unlock();if(playing)stop();$('kt').hidden=true;const job=kitJob();msg('LOADING KIT…',true);await new Promise(r=>setTimeout(r,40));
+  try{if(!await mkLoad(id,job))return}catch(err){if(job.ok())msg('KIT LOAD FAILED');return}updPads();ui();drawTL();msg(k.name.toUpperCase()+' → GROUP '+GL[job.group])}};
 /* ---------- stems (AI source separation, MDX-Net, runs on device) ---------- */
 const STEMS=[['drums','DRUMS',4096,1.05,'kick snare hats'],['bass','BASS',16384,1.04,'bass line'],['vocals','VOCALS',8192,1.06,'voice'],['other','MELODY',8192,1.04,'horns keys strings']];
 const stOff=new Set(),stBuf={};let stBusy=false,ortP=null;
