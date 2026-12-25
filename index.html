@@ -1694,6 +1694,44 @@ body.scr #app .brand #sDeckName{display:none}
 #smartBass .sbEditor{justify-content:space-between}
 
 
+/* Landscape main screen: one pad is exactly two rows of keys. fitPads() measures the pads
+   and sets --kt, --kb and --kg (space above, space below, gap), so the keys, the display
+   and the groups share the pads' top and bottom edges. The logo heads the left column. */
+@media(orientation:landscape){
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app{grid-template-rows:var(--kt,0px) repeat(8,minmax(0,1fr)) var(--kb,0px);row-gap:0}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #padStage{grid-row:1/-1}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app :is(.brand,.tp)>.tb, html:not(.upright) body:not(.scr):not(.ei) #app#app#app .bx>.tb, html:not(.upright) body:not(.scr):not(.ei) #app#app#app #settingsWide{height:auto;min-height:0;align-self:stretch;margin-block:calc(var(--kg,5px)/2)}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #look{grid-area:2/1/3/3;width:100%;height:auto;min-height:0;align-self:stretch;margin-block:calc(var(--kg,5px)/2);padding:0 2px;flex-direction:row;justify-content:flex-start;gap:clamp(5px,.75vw,11px);white-space:nowrap;overflow:visible}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #look b{font-size:clamp(16px,2.3vw,30px)}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #look span{font-size:clamp(9px,1.36vw,18px);letter-spacing:.1em}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app>.lcd{grid-area:3/1/6/3;height:auto;align-self:stretch;margin-block:calc(var(--kg,5px)/2)}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #grpW{grid-area:2/4/5/6;align-self:stretch;margin-block:calc(var(--kg,5px)/2)}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #rateQ{grid-area:5/4/6/6;height:auto;margin-block:calc(var(--kg,5px)/2)}
+ html:not(.upright) body.mix:not(.scr):not(.ei) #app#app#app #mxQuick{grid-area:6/1/9/3;margin-block:calc(var(--kg,5px)/2);gap:var(--kg,5px) var(--gap)}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bRec{grid-area:6/1}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bPlay{grid-area:6/2}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bClick{grid-area:7/1}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bShift{grid-area:7/2}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bRpt{grid-area:8/1}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bRate{grid-area:8/2}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bUndo{grid-area:9/1}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bRedo{grid-area:9/2}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kSc{grid-area:9/1}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kRt{grid-area:9/2}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bStep{grid-area:5/4}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bPads{grid-area:5/5}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bKit{grid-area:6/4}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bKeys{grid-area:6/5}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bCopy{grid-area:7/4}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bQ{grid-area:7/5}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bMix{grid-area:8/4}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bEdit{grid-area:8/5}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #bClr{grid-area:9/4}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #settingsWide{grid-area:9/5}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kOd{grid-area:7/5}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kOu{grid-area:8/5}
+ html:not(.upright) body:not(.scr):not(.ei) #app#app#app #kUn{grid-area:9/4}
+}
 /* Screen edges follow the look. iOS 26 ignores theme-color: it colours the status
    bar from a full-width fixed element at the top edge, and keeps an old colour while
    only full-screen panels are there. #edgeTop gives it a plain colour to read. iOS
@@ -2990,9 +3028,23 @@ function msg(t,keep){$('lMsg').textContent=t;clearTimeout(msgT);if(!keep)msgT=se
 function modeMsg(){
  if(quick?.recording){$('lMsg').textContent='● MIC '+pname(quick.index)+' · RELEASE TO SAVE';return}
  $('lMsg').textContent=shiftOn()&&!keys&&!edit&&!mixOn?'SHIFT · TAP PAD TO EDIT':mixOn?'TAP TO HEAR · DRAG FOR LEVEL':keys?('KEYBOARD '+NOTES[seq.kr||0]+' '+SCALES[seq.ks??2][0]+(seq.ko?' OCT'+(seq.ko>0?'+':'')+seq.ko:'')):edit?'HOLD + DRAG TO SWAP':erase?'ERASE: TAP A PAD':rec?(playing?(ctx.currentTime<recFrom?'REC NEXT BAR':'● RECORDING'):'REC ARMED'):demoMsg?(kitName||'KIT'):playing?'PLAYING':'READY'}
+// Landscape: line the key columns up with the pads. The tracks these values size sit
+// beside the pads, so writing them cannot change the pads again.
+function alignKeys(pd){
+ const app=$('app'),p=pd.children,vars={kt:0,kb:0,kg:5};
+ if(pd.classList.contains('p16')&&p.length>=16){
+  let top=1e9,bottom=0;for(const e of p){const y=e.offsetTop,b=y+e.offsetHeight;if(y<top)top=y;if(b>bottom)bottom=b}
+  const box=app.getBoundingClientRect(),cs=getComputedStyle(app),at=pd.getBoundingClientRect().top+pd.clientTop,g=parseFloat(getComputedStyle(pd).rowGap)||5;
+  const own=p[0].offsetParent===pd?0:pd.offsetTop+pd.clientTop;
+  vars.kg=g;vars.kt=Math.max(0,at+top-own-g/2-box.top-parseFloat(cs.paddingTop));
+  vars.kb=Math.max(0,box.bottom-parseFloat(cs.paddingBottom)-(at+bottom-own+g/2));
+ }
+ for(const k in vars){const v=vars[k].toFixed(1)+'px';if(app.style.getPropertyValue('--'+k)!==v)app.style.setProperty('--'+k,v)}
+}
 // Pad geometry now follows the CSS viewport budget. Keep the UI refresh hook
 // for legacy callers without writing sizes back during ResizeObserver callbacks.
 function fitPads(){const pd=$('pads'),stage=$('padStage');if(!pd||!stage||!stage.offsetWidth)return;
+ alignKeys(pd);
  if(CSS.supports('width','1cqw'))return;
  const cs=getComputedStyle(stage),w=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=stage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),g=parseFloat(getComputedStyle(pd).columnGap)||8,n=pd.classList.contains('p16')?4:2;
  const edge=Math.max(0,Math.min((w-3*g)/4,(h-(n-1)*g)/n));pd.style.setProperty('--edge-size',edge+'px')}
