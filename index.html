@@ -3870,7 +3870,9 @@ async function quickScratch(){
  const index=keys?kSrc:sel;
  if(!pads[index]?.proc){msg('SELECT A LOADED PAD',true);return}
  unlock();directDeck=true;scrSelection=[index];openIn(index);const entry=scrEnter(),ticket=scrTicket;await entry;
- if(ticket===scrTicket&&ein&&directDeck&&!scrOn){directDeck=false;closeEd();msg('COULD NOT OPEN SCRATCH',true)}
+ // STOP or a background switch may cancel loading. Go back to the pads then,
+ // instead of leaving the sample editor half open.
+ if(!scrOn&&!scrLoading&&ein&&directDeck){directDeck=false;closeEd();if(ticket===scrTicket)msg('COULD NOT OPEN SCRATCH',true)}
 }
 $('bPads').onclick=$('kPads').onclick=quickScratch;$('bPads').title='Scratch · SHIFT + SCRATCH selects multiple sounds';
 
@@ -6204,12 +6206,16 @@ $('sReturn').onclick=()=>{scrAutoReturn=!scrAutoReturn;deckControls(true)};
  }
  function release(e){
   if(!exit)return;
+  // The deck already closed another way: never swallow this unrelated release.
+  if(!scrOn){exit=null;return}
   const touch=e.type.startsWith('touch'),pt=touch?[...e.changedTouches].find(t=>t.identifier===exit.t):e;
   if(!pt||(!touch&&e.pointerId!==exit.p))return;
+  // WebKit may cancel the pointer while the same finger still ends normally.
+  if(e.type==='pointercancel'&&exit.t!=null){exit.p=null;return}
   exit=null;
   if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();
   if(e.type.endsWith('cancel'))return;
-  deckExitGhost={x:pt.clientX,y:pt.clientY,at:performance.now()};leaveDeck()
+  const ghost=deckExitGhost={x:pt.clientX,y:pt.clientY,at:performance.now()};leaveDeck();ghost.at=performance.now()
  }
  for(const event of ['pointerdown','touchstart'])document.addEventListener(event,press,{capture:true,passive:false});
  for(const event of ['pointerup','pointercancel','touchend','touchcancel'])document.addEventListener(event,release,{capture:true,passive:false});
