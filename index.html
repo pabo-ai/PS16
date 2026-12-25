@@ -4808,7 +4808,7 @@ function renderSq(){finishBeatEdit();pageControls();
   h+=`<div class="sr${p.mute?' muted':''}"><div class="sn">${label}</div><div class="sc">`;
   for(let c=from;c<to;c++){const v=on.get(i+':'+c);h+=`<b role="button" tabindex="0" aria-label="${esc(p.name)} bar ${1+Math.floor(c/16)} step ${c%16+1}" aria-pressed="${!!v}" data-i="${i}" data-c="${c}" style="--vel:${v||1}" class="${c%16===0?'barStart ':''}${Math.floor(c/4)%2?'alt':''}${v?' on':''}${v&&v<.6?' lo':''}"></b>`}
   h+='</div></div>'}
- $('sqG').innerHTML=h||'<button class="tb nl" id="sqEmpty">LOAD A KIT TO START</button>';lastPh=-1;if(moveSource)sqG.querySelector('b[data-i=+moveSource.i+][data-c=+moveSource.c+]')?.classList.add('moveSource');
+ $('sqG').innerHTML=h||'<button class="tb nl" id="sqEmpty">LOAD A KIT TO START</button>';lastPh=-1;if(moveSource)sqG.querySelector('b[data-i="'+moveSource.i+'"][data-c="'+moveSource.c+'"]')?.classList.add('moveSource');
  if(!h)$('sqEmpty').onclick=()=>{$('sqX').click();openKits()};
 }
 function clearPlayhead(){
@@ -4889,7 +4889,10 @@ function renderSty(force=false){
   p.frame=requestAnimationFrame(move)
  }
  row.onpointerdown=e=>{
-  const b=e.target.closest('[data-s]');if($('sq').hidden||!b||gesture||e.button!==0)return;
+  const b=e.target.closest('[data-s]');if($('sq').hidden||!b||e.button!==0)return;
+  // A new first finger proves that the previous contact ended unnoticed.
+  // Without this, one lost release would block every preset.
+  if(gesture){if(!e.isPrimary)return;cancelGenreGesture()}
   const p=gesture={id:e.pointerId,b,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,left:row.scrollLeft,touch:e.pointerType==='touch'};
   if(!p.touch)try{row.setPointerCapture(e.pointerId)}catch(_){}
   p.timer=setTimeout(()=>{
@@ -4926,6 +4929,7 @@ function renderSty(force=false){
   try{if(row.hasPointerCapture(p.id))row.releasePointerCapture(p.id)}catch(_){}
  };
  window.addEventListener('blur',cancelGenreGesture);
+ for(const name of ['touchend','touchcancel'])document.addEventListener(name,e=>{if(gesture?.touch&&!e.touches.length)cancelGenreGesture()});
  row.onpointerup=row.onpointercancel=finish;
  row.onlostpointercapture=e=>{if(e.target===row)finish(e)};
  row.onclick=e=>{const b=e.target.closest('[data-s]');if(b&&!e.detail&&!e.pointerType)runStyle(b.dataset.s)}
@@ -4994,7 +4998,7 @@ function renderSty(force=false){
 })();
 function runStyle(id,variant){
  if($('sq').hidden||!STY[id])return;
- $('sqNote').hidden=true;unlock();const n=Math.max(1,Math.min(8,variant??styN[grp+id]??1));sqStyle=id;
+ $('sqNote').hidden=true;unlock();clearMove();const n=Math.max(1,Math.min(8,variant??styN[grp+id]??1));sqStyle=id;
  if(generate(id,n)){sqOptions(false);styN[grp+id]=n;sqFollow=true;renderSq();drawTL();if(!playing)start();msg(STY[id].n+' #'+n)}else renderSty()};
 for(const [id,step] of [['sqVariantPrev',-1],['sqVariantNext',1]])$(id).onclick=()=>runStyle(sqStyle,((styN[grp+sqStyle]||1)-1+step+8)%8+1);
 $('sqPlay').onclick=()=>{if(transportActive())stop();else{if(!sqWide)sqFollow=true;start()}};
