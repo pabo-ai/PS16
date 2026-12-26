@@ -1232,7 +1232,7 @@ body.sizing #app #vin{outline:2px solid #f4ad45;outline-offset:-2px}
 #bp{z-index:30;overflow:auto;align-items:safe center;padding-block:calc(var(--ps-top) + 12px) calc(var(--ps-bottom) + 12px);touch-action:pan-y}
 #bp .bpIn{max-height:100%;overflow-y:auto;touch-action:pan-y}
 #swingRow{display:grid;grid-template-columns:85px 1fr;gap:10px;align-items:center;font-weight:bold}
-#swingRow input,#sqZoom{width:100%;min-width:0;touch-action:none;accent-color:#cc4132}
+#swingRow input{width:100%;min-width:0;touch-action:none;accent-color:#cc4132}
 #swingRow input{height:36px}
 #sqBpm{padding:0;cursor:pointer}
 #gridRange{text-align:center}
@@ -1615,13 +1615,12 @@ html,body{overscroll-behavior:none}
 body.ei:not(.scr) #app>.lcd{touch-action:none}
 #sq{--rail:72px;--bh:38px;--bf:12px;-webkit-overflow-scrolling:touch}
 #sq .in{align-items:center}
-#sq :is(#sqTempoRow,#sqBarsRow,#sqZoomRow,#sqActs,#sqParts,#sqModes){display:grid;gap:6px;align-items:center;min-width:0}
+#sq :is(#sqTempoRow,#sqBarsRow,#sqActs,#sqParts,#sqModes){display:grid;gap:6px;align-items:center;min-width:0}
 #sq #sqTempoRow{grid-template-columns:minmax(0,1.35fr) minmax(calc(var(--bh)*2 + 52px),1fr);gap:10px}
 #sq #sqTempoRow .sqrow{display:grid;grid-template-columns:var(--bh) minmax(0,1fr) var(--bh);gap:6px}
 #sq #sqBarsRow{grid-template-columns:minmax(0,1fr) 68px}
 #sq #sqBarsRow #sqTabs{padding:4px;margin:-4px}
 #sq#sq #sqSty{padding:4px;margin:-4px}
-#sq #sqZoomRow{grid-template-columns:auto minmax(0,1fr);font:700 var(--bf) "Archivo Narrow",Arial,sans-serif}
 #sq #sqParts{grid-template-columns:repeat(4,minmax(0,1fr))}
 #sq #sqActs{grid-template-columns:repeat(5,minmax(0,1fr))}
 #sq #sqModes{grid-template-columns:1.3fr repeat(3,minmax(0,1fr))}
@@ -1639,11 +1638,11 @@ html.dk #sq#sq#sq #sqActs .tb{letter-spacing:0;font-family:"Archivo Narrow",var(
 #sq #beatPages:not([hidden]){height:34px}
 #sq #sqHelp{margin:0;padding:0 0 0 17px;display:grid;gap:5px;font-size:13px;line-height:1.35}
 #sq #sqHelp[hidden],#sq #sqArrange[hidden]{display:none}
-#sq:not(.arr) :is(#sqPlan,#sqModes,#sqFoot),#sq.arr :is(#sqSty,#sqVariant,#sqTabs,#sqParts,#sqG,#sqActs,#sqZoomRow,#sqNote,#beatPages,#sqHelp){display:none!important}
+#sq:not(.arr) :is(#sqPlan,#sqModes,#sqFoot),#sq.arr :is(#sqSty,#sqVariant,#sqTabs,#sqParts,#sqG,#sqActs,#sqNote,#beatPages,#sqHelp){display:none!important}
 @media(min-width:560px){
  #sq#sq :is(.sqtop,.in){padding-left:var(--railL);padding-right:var(--railR)}
  #sq .in{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 14px}
- #sq .in>:not(#sqSty,#sqTempoRow,#sqBarsRow,#sqParts,#sqActs,#sqZoomRow,#sqModes){grid-column:1/-1}
+ #sq .in>:not(#sqSty,#sqTempoRow,#sqBarsRow,#sqParts,#sqModes){grid-column:1/-1}
 }
 @media(orientation:landscape) and (max-height:550px){
  #sq{--bh:34px;--bf:11.5px}
@@ -1995,7 +1994,6 @@ html.upright body.scr #app{max-width:min(620px,calc(var(--ps-vh)*.67))!important
   <div id="sqPlan" aria-label="Group arrangement"></div>
   <div id="sqFoot"><span id="sqHint" role="status"></span><button class="tb nl" id="sqResetCopy">NEW SOURCE</button></div>
   <div id="sqActs"><button class="tb nl" id="sqMove" aria-pressed="false">MOVE STEP</button><button class="tb nl" id="sqQ">QUANTIZE</button><button class="tb nl" id="sqRoles">RESET ROLES</button><button class="tb nl" id="sqClr">CLEAR GROUP</button><button class="tb nl" id="sqHelpB" aria-expanded="false" aria-controls="sqHelp">HELP</button></div>
-  <div id="sqZoomRow"><label for="sqZoom">ZOOM</label><input type="range" id="sqZoom" min="0" max="100" step="0.1" aria-label="Zoom beat timeline"></div>
   <button class="tb nl" id="sqSmartBass" hidden style="display:none">SMART BASSLINE</button>
   <ul id="sqHelp" class="hint" hidden>
    <li>Tap a style for a beat. The arrows give eight variations.</li>
@@ -4571,23 +4569,9 @@ function gridWindow(start,count){
  gridStart=Math.max(0,Math.min(total-gridCount,Math.round(start)));
  sqPage=Math.floor(gridStart/16);gridBars=seq.bars
 }
-function zoomGrid(e){
- if(paint)return;
- const total=seq.bars*16;
- const count=Math.round(total*Math.pow(4/total,+e.target.value/100));
- if(count===gridCount)return;
- const center=gridStart+gridCount/2;
- const start=gridStart===0?0:gridStart+gridCount===total?total-count:center-count/2;
- gridWindow(start,count);sqFollow=false;renderSq()
-}
-$('sqZoom').oninput=zoomGrid;
 function syncZoom(){
  const total=seq.bars*16;
  if(gridBars!==seq.bars)gridWindow(gridStart,gridBars&&gridCount===gridBars*16?total:gridCount);
- const value=100*Math.log(total/gridCount)/Math.log(total/4);
- const r=$('sqZoom');
- if(!r.matches(':active'))r.value=value;
- r.setAttribute('aria-valuetext',gridCount===total?'All bars':gridCount+' steps');
  const sq=$('sq');
  sq.style.setProperty('--cols',gridCount);
  sq.classList.toggle('dense',gridCount>32);
