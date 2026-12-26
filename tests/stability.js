@@ -71,6 +71,16 @@ async function deck(a){await a.tap('#bPads');await a.page.waitForFunction(()=>__
   await ev('view={a:0,b:dur()};drawW()');await a.touch('touchStart',[{x:box.l+60,y:lcd.t}]);await wait(600);await a.touch('touchEnd',[]);await wait(250);const e=await st();ok('a touch on the text moves nothing',same(e)&&e.s===b.s&&e.e===b.e);
  });
  await ev('closeEd();stop();undo.length=redo.length=0');
+ // ---- Recording by holding an empty pad (Chromium's test microphone beeps)
+ await attempt('hold a pad to record',async()=>{
+  await ev('setGrpRaw(7);ui()');await wait(200);const pad='#pads .pad:nth-child(6)',c=await a.centre(pad),i=await ev('G([...document.querySelectorAll("#pads .pad")].indexOf(document.querySelector("'+pad+'")))');
+  const slot=await ev(`(()=>{const k=padEls.indexOf(document.querySelector('${pad}'));return k<0?null:G(k)})()`)??i;
+  ok('the pad starts empty',await ev(`!pads[${slot}]`));await a.touch('touchStart',[c]);await wait(2600);await a.touch('touchEnd',[]);
+  await page.waitForFunction(k=>__ev('pads['+k+']&&!quick'),slot,{timeout:6000});await wait(200);
+  await a.touch('touchStart',[c]);await wait(150);const on=await ev(`!!voices[${slot}]`);await a.touch('touchEnd',[]);await wait(150);
+  ok('a held recording plays while pressed and stops on release',on&&await ev(`!voices[${slot}]||[...sounding].every(v=>v.pad!==${slot}||v.done||v.cancelled||v.rel||v.end<=ctx.currentTime+.05)`),on+' '+await ev(`pads[${slot}].mode+' '+pads[${slot}].e`));
+ });
+ await ev('stop();setGrpRaw(0);ui();undo.length=redo.length=0');
  // ---- Beat
  await attempt('beat view',async()=>{await tap('#bStep');await wait(200)});
  await attempt('stale gesture',async()=>{

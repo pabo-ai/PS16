@@ -4214,7 +4214,6 @@ async function startPadCapture(q){
     const blob=new Blob(chunks,{type:recorder.mimeType||'audio/mp4'});
     const saved=await loadAB(q.index,await blob.arrayBuffer(),'MIC '+pname(q.index),true,enhance,valid);
     if(!saved){finishPadCapture(q,'PAD ALREADY IN USE');return}
-    pads[q.index].mode='one';savePad(q.index);
     if(ein&&cur===q.index){syncKnobs();drawW()}
     flash(q.index);finishPadCapture(q,recordingTrimStatus(pads[q.index])||'RECORDED '+pname(q.index)+' ✓');
    }catch(_){finishPadCapture(q,'TRY A LONGER RECORDING')}

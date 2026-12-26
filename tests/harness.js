@@ -17,7 +17,7 @@ async function open(opts={}){
   r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);
  });
  await new Promise(d=>server.listen(0,'127.0.0.1',d));
- const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+ const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2,serviceWorkers:'block',...opts});
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
