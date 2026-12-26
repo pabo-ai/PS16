@@ -97,6 +97,22 @@ async function deck(a){await a.tap('#bPads');await a.page.waitForFunction(()=>__
    return JSON.stringify({two:sn.length,left,rest,quiet,ghosts,back})})()`));
   ok('no old drum hits stay under a new style',r.left.join()===r.rest.join(),r.left+' | '+r.rest);ok('quiet snare hits use the second snare',r.two<2||r.quiet===0&&r.ghosts>0,JSON.stringify(r));ok('UNDO brings the old drums back',r.back)});
  await ev('undo.length=redo.length=0');
+ await attempt('two fingers zoom the steps',async()=>{
+  await ev(`stop();gridWindow(0,16);sqList.scrollTop=0;renderSq();undo.length=0`);
+  const g=await ev(`(()=>{const r=$('sqScale').getBoundingClientRect(),y=i=>{const b=sqG.children[i].querySelector('.sc').getBoundingClientRect();return b.top+b.height/2};return{l:r.left,w:r.width,y1:y(3),y2:y(5)}})()`);
+  const P=(id,f,y)=>({id,x:g.l+g.w*f,y}),win=()=>ev('({a:gridStart,n:gridCount})'),snap=()=>ev('undoSnap()'),clean=await snap();
+  const pinch=async(f,t)=>{await a.touch('touchStart',[P(1,f[0],g.y1)]);await wait(40);await a.touch('touchStart',[P(1,f[0],g.y1),P(2,f[1],g.y2)]);
+   for(let k=1;k<=8;k++){const m=i=>f[i]+(t[i]-f[i])*k/8;await a.touch('touchMove',[P(1,m(0),g.y1),P(2,m(1),g.y2)]);await wait(20)}const r=await win();await a.touch('touchEnd',[]);await wait(60);return r};
+  let w=await pinch([.4,.6],[.1,.9]);ok('spreading two fingers zooms in',w.n>=4&&w.n<=6,JSON.stringify(w));ok('around the point between them',Math.abs(w.a+w.n/2-8)<=1,JSON.stringify(w));
+  w=await pinch([.1,.9],[.42,.58]);ok('pinching zooms out',w.n>14,JSON.stringify(w));
+  w=await pinch([.02,.98],[.44,.56]);ok('all the way to every bar',w.n===await ev('seq.bars*16'),JSON.stringify(w));
+  ok('zooming draws nothing and adds no UNDO',await snap()===clean&&await ev('undo.length===0&&!paint'));
+  await ev('gridWindow(0,8);renderSq()');const free=await ev(`[...sqG.children[7].querySelectorAll('b')].filter(b=>!b.classList.contains('on')).slice(0,2).map(b=>{const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}})`),n0=await ev('seq.events.length');
+  await a.touch('touchStart',[{...free[0],id:1}]);await wait(60);await a.touch('touchEnd',[]);await wait(60);ok('one finger still draws a step',await ev('seq.events.length')===n0+1);
+  await a.touch('touchStart',[{...free[1],id:1}]);await wait(30);await a.touch('touchStart',[{...free[1],id:1},{x:free[1].x+60,y:free[1].y,id:2}]);await wait(60);await a.touch('touchEnd',[]);await wait(60);ok('a second finger that stays put takes nothing back',await ev('seq.events.length')===n0+2);
+  const said=await ev(`$('sqPlay').textContent`);await ev('stop()');await wait(250);await tap('#sqPlay');await wait(300);const was=await ev('playing');w=await pinch([.4,.6],[.2,.8]);ok('works while playing',was&&await ev('playing'),said+' '+was+JSON.stringify(w));await tap('#sqPlay');await wait(80);ok('and STOP works right after',!await ev('playing'));
+  await ev('gridWindow(0,8);renderSq();stop()')});
+ await ev('undo.length=redo.length=0');
  await attempt('undo',async()=>{
   await ev(`runStyle('boom',1)`);const one=await ev('undoSnap(true)');await ev(`runStyle('dub',3)`);const two=await ev('undoSnap(true)');
   for(let k=0;k<3;k++){await tap('#sqSty [data-s=dub]');await wait(80)}

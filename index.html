@@ -2005,7 +2005,7 @@ html.upright body.scr #app{max-width:min(620px,calc(var(--ps-vh)*.67))!important
    <li>Tap a sound to hear it, double-tap to mute.</li>
    <li>Tap its role (KICK, HAT…) to change how beats use it.</li>
    <li>Tap BPM for swing.</li>
-   <li>Zoom out to see all bars. Drag the step numbers to scroll.</li>
+   <li>Pinch the steps with two fingers to zoom. Drag the step numbers to scroll.</li>
    <li>MAP shows every group. Tap a bar there to edit it.</li>
   </ul>
   <output id="sqVelocity" hidden></output>
@@ -5063,7 +5063,7 @@ sqG.addEventListener('pointerdown',e=>{
  if(paint||!cell||!pads[+cell.dataset.i])return;e.preventDefault();unlock();
  const i=+cell.dataset.i,beat=(+cell.dataset.c)/4;
  const original=seq.events.filter(ev=>ev.p===i&&ev.b>=beat-1e-6&&ev.b<beat+.25-1e-6);
- paint={mode:!original.length,id:e.pointerId,seen:new Set(),cell,y:e.clientY,i,beat,original,before:undoSnap()};
+ paint={mode:!original.length,id:e.pointerId,seen:new Set(),cell,y:e.clientY,i,beat,original,before:undoSnap(),was:seq.events.map(ev=>({...ev}))};
  const stroke=paint;applyCell(cell);sqHistory();
  paint.timer=setTimeout(()=>{
   if(paint!==stroke)return;
@@ -5116,6 +5116,51 @@ for(const name of ['pointerup','pointercancel','lostpointercapture'])document.ad
  if(scrubGrid){const id=scrubGrid.id;scrubGrid=null;release($('sqScale'),id)}
  clipFrom=null;
 };
+// Two fingers zoom the steps around the point between them, and drag the grid along.
+// The first finger may already have drawn; that is taken back once the fingers really
+// move apart or together, so quick tapping with two thumbs still draws both steps.
+(()=>{
+ const pts=new Map();let z=null,raf=0;
+ const pair=()=>{const [a,b]=pts.values();return{gap:Math.max(24,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+ const undraw=()=>{
+  if(paint){const p=paint;clearTimeout(p.timer);paint=null;if(p.was)seq.events=p.was;$('sqVelocity').hidden=true;drawTL()}
+  scrubGrid=null;clearMove()
+ };
+ const draw=()=>{
+  raf=0;if(!z?.on||pts.size<2)return;
+  const n=pair(),total=seq.bars*16,count=Math.round(Math.max(4,Math.min(total,z.count*z.gap/n.gap)));
+  const start=gridStart,cols=gridCount;
+  gridWindow(z.step-(n.x-z.left)/z.width*count,count);sqList.scrollTop=z.top+z.y-n.y;
+  if(start!==gridStart||cols!==gridCount)renderSq()
+ };
+ const done=()=>{if(raf)cancelAnimationFrame(raf);raf=0;z=null};
+ sqList.addEventListener('pointerdown',e=>{
+  if(e.isPrimary){pts.clear();done()}
+  if(sqArr||e.pointerType!=='touch'||!e.target.closest('#sqG,#sqScale')||pts.size>1)return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){
+   const n=pair(),r=$('sqScale').getBoundingClientRect();
+   z={...n,on:false,count:gridCount,left:r.left,width:r.width,top:sqList.scrollTop,step:gridStart+(n.x-r.left)/r.width*gridCount}
+  }
+ },true);
+ document.addEventListener('pointermove',e=>{
+  const p=pts.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
+  if(!z)return;
+  if(!z.on){
+   const n=pair();if(Math.abs(n.gap-z.gap)<10&&Math.hypot(n.x-z.x,n.y-z.y)<14)return;
+   z.on=true;sqFollow=false;undraw();
+   // The steps under the fingers are rebuilt on the way, so the list holds both touches.
+   for(const id of pts.keys())try{sqList.setPointerCapture(id)}catch(_){}
+   renderSq()
+  }
+  e.stopPropagation();if(!raf)raf=requestAnimationFrame(draw)
+ },true);
+ for(const t of ['pointerup','pointercancel'])document.addEventListener(t,e=>{
+  if(!pts.has(e.pointerId))return;if(raf){cancelAnimationFrame(raf);draw()}pts.delete(e.pointerId);done()
+ },true);
+ addEventListener('blur',()=>{pts.clear();done()});
+ $('sqX').addEventListener('click',()=>{pts.clear();done()})
+})();
 sqG.addEventListener('keydown',e=>{
  const cell=e.target.closest('b[data-c]');if(!cell||paint||!['Enter',' '].includes(e.key))return;
  e.preventDefault();if(e.repeat)return;if(movingStep){moveStep(cell);return}
