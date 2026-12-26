@@ -2377,7 +2377,7 @@ const put=(k,v)=>{if(!idb)return;try{idb.transaction('kv','readwrite').objectSto
 const get=k=>new Promise(r=>{if(!idb)return r(undefined);try{const q=idb.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)}catch(e){r(undefined)}});
 const padT=[];let seqT;
 function savePad(i){clearTimeout(padT[i]);padT[i]=setTimeout(()=>{const p=pads[i];put('pad'+i,p?{pitchSource:p.pitchSource,detected:p.detected,libraryKey:p.libraryKey,name:p.name,sr:p.sr,data:p.data,data2:p.data2,src:p.src,s:p.s,e:p.e,enh:p.enh,tune:p.tune,vol:p.vol,demo:p.demo,mode:p.mode,norm:p.norm,gain:p.gain,rev:p.rev,role:p.role,mute:p.mute,orig:p.orig,soff:p.soff,stOff:p.stOff,sliceStamp:p.sliceStamp}:{empty:true})},400)}
-function seqData(){return {projectKey:seq.projectKey,extra:seq.extra,pg:seq.pg,bpm:seq.bpm,bars:seq.bars,q:seq.q,click:seq.click,p16:seq.p16,rpt:seq.rpt,rate:seq.rate,swing:seq.swing,ks:seq.ks,kr:seq.kr,ko:seq.ko,qg:seq.qg,qs:seq.qs,lat:seq.lat,grp:grp,mutes:seq.mutes,gvol:seq.gvol,fx:seq.fx,mvol:seq.mvol,msnd:seq.msnd,cin:seq.cin,mfree:seq.mfree,gate1:seq.gate1,projId:seq.projId,projName:seq.projName,events:evCopy()}}
+function seqData(){return {projectKey:seq.projectKey,extra:seq.extra,pg:seq.pg,bpm:seq.bpm,bars:seq.bars,q:seq.q,click:seq.click,p16:seq.p16,rpt:seq.rpt,rate:seq.rate,swing:seq.swing,ks:seq.ks,kr:seq.kr,ko:seq.ko,qg:seq.qg,qs:seq.qs,lat:seq.lat,grp:grp,mutes:seq.mutes,gvol:seq.gvol,fx:seq.fx,mvol:seq.mvol,msnd:seq.msnd,cin:seq.cin,mfree:seq.mfree,gate1:seq.gate1,auto:seq.auto,projId:seq.projId,projName:seq.projName,events:evCopy()}}
 function saveSeq(){clearTimeout(seqT);seqT=setTimeout(()=>put('seq',seqData()),300)}
 
 /* ---------- sound design: synthesized kits ---------- */
@@ -3384,6 +3384,7 @@ async function loadPack(pk,first,job=kitJob()){
  const outside=e=>e.p<base||e.p>=base+N,others=seq.events.some(outside);seq.events=seq.events.filter(outside);
  if(!others){seq.events.push(...pk.pattern.map(e=>Object.assign({},e,{p:base+e.p})));if(!pk.keepTempo){seq.bpm=pk.bpm;seq.bars=pk.bars||2;seq.swing=pk.swing||0}}
  if(!first)try{seq.p16=(storage36||window.localStorage).getItem('psPadCount')!=='8'}catch(_){}
+ if(!others&&ownerOf(base)===grp)markPart();
  saveSeq();demoMsg=!others;kitName=pk.name;return true
 }
 // Audition is isolated from the project transport, pads and undo history.
@@ -4615,6 +4616,38 @@ function suggestDrums(st){
   setGrp(g);runStyle(st);
  };
 }
+/* DUBSTEP is nothing without its bass, so this style also plays the kit's own bass and
+   effect pads. [sound, beat, length, velocity]; without a length the sound rings out. */
+const PARTS={step:[
+ [['GROWL',0,1.5],['DUB STAB',1.5,0,.7],['WOBBLE 1/8',2,2],['BASS DROP',4,4],['LASER',7,0,.5]],
+ [['GROWL',0,2],['WOBBLE 1/12',2.5,1.5],['GROWL',4,1.5],['DUB STAB',5.5,0,.7],['WOBBLE 1/4',6,2]],
+ [['WOBBLE 1/4',0,2],['GROWL',2.5,1.5],['BASS DROP',4,4],['DUB STAB',5,0,.6]],
+ [['REESE G',0,1.5],['DUB STAB',1,0,.7],['GROWL',2,2],['REESE G',4,1.5],['LASER',5.5,0,.5],['GROWL',6,2]],
+ [['GROWL',0,1],['GROWL',1.5,.5],['WOBBLE 1/8',2,2],['GROWL',4,1],['WOBBLE 1/12',5,1],['GROWL',6,1.5],['LASER',7.5,0,.5]],
+ [['SUB G',0,1.5],['DUB STAB',.5,0,.7],['GROWL',2.5,1.5],['BASS DROP',4,4]],
+ [['WOBBLE 1/12',0,2],['LASER',2,0,.5],['GROWL',2.5,1.5],['WOBBLE 1/8',4,2],['GROWL',6.5,1.5]],
+ [['BASS DROP',0,4],['DUB STAB',1.5,0,.6],['GROWL',4,2],['WOBBLE 1/4',6,2]]]};
+/* A part that came with a kit or a style may be replaced by the next style. One the user
+   has touched may not: every two bars are compared with what the app itself wrote. */
+function partMarks(){
+ const m={};
+ for(const e of seq.events)if(ownerOf(e.p)===grp&&!roleOf(e.p)){const k=Math.floor(e.b/8);(m[k]=m[k]||[]).push([e.p&15,+(e.b-k*8).toFixed(3),e.d||0,e.v??1,e.t||0].join())}
+ return Object.values(m).map(a=>hstr(a.sort().join(';')));
+}
+const ownPart=()=>{const known=seq.auto||[];return partMarks().some(x=>!known.includes(x))};
+const markPart=()=>{seq.auto=[...new Set([...partMarks(),...(seq.auto||[])])].slice(0,40)};
+function stylePart(st,n){
+ if(!PARTS[st]||ownPart())return;
+ const at={};for(let i=0;i<16;i++){const p=pads[G(i)];if(p&&!(p.name in at)&&!roleOf(G(i)))at[p.name]=G(i)}
+ const alt={'BASS DROP':'GROWL 2'},L=PARTS[st],get=k=>at[k]??at[alt[k]];
+ if(get('GROWL')==null)return;
+ seq.events=seq.events.filter(e=>ownerOf(e.p)!==grp||roleOf(e.p));
+ // Longer beats alternate with the next line.
+ for(let c=0;c*2<seq.bars;c++)for(const [k,b,d,v] of L[(n-1+c%2)%L.length]){
+  const p=get(k),x=c*8+b;if(p==null||x>=seq.bars*4)continue;
+  const e={p,b:x};if(d)e.d=d;if(v)e.v=v;seq.events.push(e)}
+ markPart();
+}
 function generate(st,n,from=styleSnap()){
  Rn=n?mulb(hstr(st)+n*7919):Math.random;
  const k=STY[st],rp2={};ROLES.slice(1).forEach(r=>{rp2[r]=-1;for(let i=0;i<16;i++){const gi=G(i);if(pads[gi]&&roleOf(gi)===r){rp2[r]=gi;break}}});
@@ -4643,6 +4676,7 @@ function generate(st,n,from=styleSnap()){
   for(const e of hits.values()){if(e.v>.97)delete e.v;seq.events.push(e)}
  }
  if(mk>=0&&k2>=0){const ks=seq.events.filter(e=>e.p===mk).sort((a,b)=>a.b-b.b);for(let j=1;j<ks.length;j++)if(ks[j].b-ks[j-1].b<=.2501&&ks[j-1].p===mk){ks[j].p=k2;ks[j].v=Math.min(ks[j].v??1,.85)}}
+ stylePart(st,n||1);
  if(!sameSnap(before,undoSnap(true)))commitUndo(withStyle(before,from));
  saveSeq();demoMsg=false;Rn=Math.random;return true;
 }

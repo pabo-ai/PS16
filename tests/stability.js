@@ -119,6 +119,15 @@ async function deck(a){await a.tap('#bPads');await a.page.waitForFunction(()=>__
    const left=seq.events.filter(e=>e.b===.125).map(e=>e.p),quiet=seq.events.filter(e=>e.p===sn[0]&&(e.v??1)<.5).length,ghosts=seq.events.filter(e=>e.p===sn[1]).length;doUndo();const back=seq.events.length===g.length;stop();seq.events=own;
    return JSON.stringify({two:sn.length,left,rest,quiet,ghosts,back})})()`));
   ok('no old drum hits stay under a new style',r.left.join()===r.rest.join(),r.left+' | '+r.rest);ok('quiet snare hits use the second snare',r.two<2||r.quiet===0&&r.ghosts>0,JSON.stringify(r));ok('UNDO brings the old drums back',r.back)});
+ await attempt('DUBSTEP plays the kit bass',async()=>{
+  const r=JSON.parse(await ev(`(()=>{stop();const own=seq.events,auto=seq.auto,bars=seq.bars,free=pads.slice(0,16).map((p,i)=>p&&!roleOf(i)?i:-1).filter(i=>i>=0).slice(0,3),old=free.map(i=>pads[i].name);
+   free.forEach((i,k)=>pads[i].name=['GROWL','WOBBLE 1/8','BASS DROP'][k]);seq.events=[];seq.auto=[];seq.bars=2;
+   const part=()=>JSON.stringify(seq.events.filter(e=>!roleOf(e.p)).map(e=>[pads[e.p].name,e.b,e.d]));
+   runStyle('step',1);const one=part();runStyle('step',2);const two=part();setBars(4);runStyle('step',1);const four=part();setBars(2);
+   seq.events=[{p:free[0],b:1.25}];runStyle('step',3);const mine=part();doUndo();
+   stop();free.forEach((i,k)=>pads[i].name=old[k]);seq.events=own;seq.auto=auto;seq.bars=bars;return JSON.stringify({one,two,four,mine})})()`));
+  ok('the style adds growl, wobble and drop',/GROWL/.test(r.one)&&/WOBBLE/.test(r.one)&&/DROP/.test(r.one),r.one);ok('another variation, another bass line',r.two!==r.one&&/GROWL/.test(r.two));
+  ok('longer beats get bass to the end',JSON.parse(r.four).some(e=>e[1]>=8),r.four);ok('a bass line the user made stays',r.mine==='[["GROWL",1.25,null]]',r.mine)});
  await ev('undo.length=redo.length=0');
  await attempt('two fingers zoom the steps',async()=>{
   await ev(`stop();gridWindow(0,16);sqList.scrollTop=0;renderSq();undo.length=0`);
