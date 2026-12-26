@@ -71,6 +71,19 @@ async function deck(a){await a.tap('#bPads');await a.page.waitForFunction(()=>__
   await ev('view={a:0,b:dur()};drawW()');await a.touch('touchStart',[{x:box.l+60,y:lcd.t}]);await wait(600);await a.touch('touchEnd',[]);await wait(250);const e=await st();ok('a touch on the text moves nothing',same(e)&&e.s===b.s&&e.e===b.e);
  });
  await ev('closeEd();stop();undo.length=redo.length=0');
+ // ---- SHIFT + pad mutes
+ await attempt('SHIFT mutes pads',async()=>{
+  const P=n=>'#pads .pad:nth-child('+n+')',ix=n=>ev(`G(padEls.indexOf(document.querySelector('${P(n)}')))`),one=await ix(1),two=await ix(2),muted=i=>ev(`!!pads[${i}].mute`),n0=await ev('seq.events.length');
+  await tap('#bRec');await wait(100);if(!await ev('playing'))await tap('#bPlay');await wait(300);const rec=await ev('rec&&playing');
+  await tap('#bShift');await wait(60);const n1=await ev('seq.events.length');await tap(P(1));await wait(60);await tap(P(2));await wait(60);
+  ok('while recording, SHIFT then pads mutes each one',rec&&await muted(one)&&await muted(two)&&await ev('rec&&playing'),rec);
+  ok('muting records no hits and opens nothing',await ev('seq.events.length')===n1&&!await ev('ein'));
+  await wait(1500);ok('a muted pad stays silent in the beat',await ev(`![...sounding].some(v=>v.pad===${one}&&!v.done&&!v.cancelled)`));
+  await tap(P(1));await wait(60);ok('a second tap turns it back on',!await muted(one));
+  await tap('#bShift');await wait(60);const c1=await a.centre(P(1));await a.touch('touchStart',[c1]);await wait(50);const live=await ev(`!!liveV[padEls.indexOf(document.querySelector('${P(1)}'))]`);await a.touch('touchEnd',[]);await wait(40);ok('after SHIFT the pads play again',live&&!await muted(one)&&!await ev('shiftOn()'));
+  const c=await a.centre('#bShift'),d=await a.centre(P(2));await a.touch('touchStart',[{...c,id:1}]);await wait(40);await a.touch('touchStart',[{...c,id:1},{...d,id:2}]);await wait(40);await a.touch('touchEnd',[]);await wait(80);
+  ok('holding SHIFT works too and does not stick',!await muted(two)&&!await ev('shiftOn()'),await muted(two)+' '+await ev('shiftOn()'));
+  await ev('stop();rec=false;ui();undo.length=redo.length=0')});
  // ---- Recording by holding an empty pad (Chromium's test microphone beeps)
  await attempt('hold a pad to record',async()=>{
   await ev('setGrpRaw(7);ui()');await wait(200);const pad='#pads .pad:nth-child(6)',c=await a.centre(pad),i=await ev('G([...document.querySelectorAll("#pads .pad")].indexOf(document.querySelector("'+pad+'")))');

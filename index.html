@@ -2919,7 +2919,8 @@ function renderPads(){
   b.addEventListener('pointerdown',e=>{e.preventDefault();
    if(e.button!==0||!bootReady)return;
    if(!keys&&!edit&&!mixOn&&!erase&&copyFrom==null){
-    if(!ein&&shiftOn()){useShift();selPad(G(i));openIn(G(i));return}
+    // SHIFT turns the pads into mute switches until it is let go or tapped again.
+    if(!ein&&shiftOn()){shDown=0;selPad(G(i));if(pads[G(i)])togglePadMute(G(i));else msg(pname(G(i))+' EMPTY');return}
     if(!pads[G(i)]&&!playing&&!rec&&!seq.rpt&&!rptHeld){
      beginPadCapture(e,b,G(i));return;
     }
@@ -2978,7 +2979,7 @@ let msgT;
 function msg(t,keep){$('lMsg').textContent=t;clearTimeout(msgT);if(!keep)msgT=setTimeout(modeMsg,2200)}
 function modeMsg(){
  if(quick?.recording){$('lMsg').textContent='● MIC '+pname(quick.index)+' · RELEASE TO SAVE';return}
- $('lMsg').textContent=shiftOn()&&!keys&&!edit&&!mixOn?'SHIFT · TAP PAD TO EDIT':mixOn?'TAP TO HEAR · DRAG FOR LEVEL':keys?('KEYBOARD '+NOTES[seq.kr||0]+' '+SCALES[seq.ks??2][0]+(seq.ko?' OCT'+(seq.ko>0?'+':'')+seq.ko:'')):edit?'HOLD + DRAG TO SWAP':erase?'ERASE: TAP A PAD':rec?(playing?(ctx.currentTime<recFrom?'REC NEXT BAR':'● RECORDING'):'REC ARMED'):demoMsg?(kitName||'KIT'):playing?'PLAYING':'READY'}
+ $('lMsg').textContent=shiftOn()&&!keys&&!edit&&!mixOn?'TAP PADS TO MUTE':mixOn?'TAP TO HEAR · DRAG FOR LEVEL':keys?('KEYBOARD '+NOTES[seq.kr||0]+' '+SCALES[seq.ks??2][0]+(seq.ko?' OCT'+(seq.ko>0?'+':'')+seq.ko:'')):edit?'HOLD + DRAG TO SWAP':erase?'ERASE: TAP A PAD':rec?(playing?(ctx.currentTime<recFrom?'REC NEXT BAR':'● RECORDING'):'REC ARMED'):demoMsg?(kitName||'KIT'):playing?'PLAYING':'READY'}
 // Landscape: line the key columns up with the pads. The tracks these values size sit
 // beside the pads, so writing them cannot change the pads again.
 function alignKeys(pd){
@@ -3110,7 +3111,7 @@ let shiftHeld=false,shiftLatch=false,shDown=0,recFrom=0;
 const shiftOn=()=>shiftHeld||shiftLatch;
 const useShift=()=>{const s=shiftOn();if(shiftLatch){shiftLatch=false;ui()}return s};
 $('bShift').addEventListener('pointerdown',e=>{e.preventDefault();unlock();shiftHeld=true;shDown=Date.now();try{$('bShift').setPointerCapture(e.pointerId)}catch(_){}ui()});
-const shUp=()=>{if(!shiftHeld)return;shiftHeld=false;if(Date.now()-shDown<300){shiftLatch=!shiftLatch;if(shiftLatch)msg('SHIFT ON')}ui()};
+const shUp=()=>{if(!shiftHeld)return;shiftHeld=false;if(Date.now()-shDown<300){shiftLatch=!shiftLatch;if(shiftLatch)msg('TAP PADS TO MUTE')}ui()};
 $('bShift').addEventListener('pointerup',shUp);$('bShift').addEventListener('pointercancel',shUp);
 $('bShift').addEventListener('click',e=>{if(e.detail===0){shiftLatch=!shiftLatch;ui()}});
 $('bRec').onclick=()=>{const sh=useShift();
@@ -6936,7 +6937,7 @@ localVoice($('brVoice'),$('brQ'),brTell,()=>{brTell('Voice search');$('brQ').oni
  [/revers|odwr|wstecz/,4,'Select a pad → SAMPLE → REVERSE. Tap again to undo.','Wybierz pad → SAMPLE → REVERSE. Dotknij ponownie, żeby cofnąć.'],
  [/export|eksport|wav|mp3/,7,'PROJECT → WAV LOOP, WAV + TAIL or MP3 + TAIL → EXPORT → SAVE / SHARE.','W PROJECT wybierz format, potem EXPORT i SAVE / SHARE.'],
  [/together|tonac|pasuj|harmon|pitch|match|key|brzmi/,1,'Set Project key in My Sounds. Filter by Compatible. Compare MATCH KEY with ORIGINAL on short tonal sounds.','W My Sounds ustaw Project key i wybierz Compatible. Porównaj MATCH KEY i ORIGINAL na krótkim samplu melodycznym.'],
- [/mute|wycisz|odcisz/,2,'Double-tap a row name in Beat to mute or unmute. In wide mode use its speaker.','W BEAT stuknij dwa razy nazwę ścieżki. W szerokim widoku użyj głośnika.'],
+ [/mute|wycisz|odcisz/,2,'Tap SHIFT, then tap pads to mute or unmute them. Tap SHIFT again when done. In Beat, double-tap a sound name.','Stuknij SHIFT, potem pady, które chcesz wyciszyć lub włączyć. Na koniec znów SHIFT. W BEAT stuknij dwa razy nazwę dźwięku.'],
  [/old.school|retro|boom bap/,2,'Try Boom Bap in Beat with a spare group. Hold alternate hats and drag down to soften them.','W wolnej grupie spróbuj Boom Bap. Przytrzymaj co drugi hi-hat i przeciągnij w dół.'],
  [/record|nagra/,6,'REC BEAT captures pad hits. For a microphone choose SAMPLE → RECORD.','REC BEAT zapisuje uderzenia. Mikrofon znajdziesz w SAMPLE → RECORD.'],
  [/import|zip|folder|files|plik|bibliote|sample browser/,1,'KITS → IMPORT SOUNDS. AUDITION previews files without adding a pack. Tap the pad arrow to load.','KITS → IMPORT SOUNDS. AUDITION pozwala odsłuchać pliki. Strzałka ładuje dźwięk na pad.'],
