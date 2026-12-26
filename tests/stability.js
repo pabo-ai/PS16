@@ -90,6 +90,13 @@ async function deck(a){await a.tap('#bPads');await a.page.waitForFunction(()=>__
   await ev(`document.body.scrollTop=60;document.documentElement.scrollTop=60;document.body.style.height='150%';document.body.style.overflow='visible';scrollTo(0,60)`);await wait(200);
   ok('a shifted page goes back by itself',await ev('scrollY===0&&document.body.scrollTop===0'));await ev(`document.body.style.height=document.body.style.overflow='';sqList.scrollTop=0;gridWindow(0,8);renderSq()`);
  });
+ await attempt('a style replaces all drums',async()=>{
+  const r=JSON.parse(await ev(`(()=>{stop();const own=seq.events,g=pads.slice(0,16).map((p,i)=>p?i:-1).filter(i=>i>=0),drums=g.filter(i=>roleOf(i)),rest=g.filter(i=>!roleOf(i));
+   const sn=drums.filter(i=>roleOf(i)==='SNARE');seq.events=g.map(i=>({p:i,b:.125}));runStyle('boom',1);
+   const left=seq.events.filter(e=>e.b===.125).map(e=>e.p),quiet=seq.events.filter(e=>e.p===sn[0]&&(e.v??1)<.5).length,ghosts=seq.events.filter(e=>e.p===sn[1]).length;doUndo();const back=seq.events.length===g.length;stop();seq.events=own;
+   return JSON.stringify({two:sn.length,left,rest,quiet,ghosts,back})})()`));
+  ok('no old drum hits stay under a new style',r.left.join()===r.rest.join(),r.left+' | '+r.rest);ok('quiet snare hits use the second snare',r.two<2||r.quiet===0&&r.ghosts>0,JSON.stringify(r));ok('UNDO brings the old drums back',r.back)});
+ await ev('undo.length=redo.length=0');
  await attempt('undo',async()=>{
   await ev(`runStyle('boom',1)`);const one=await ev('undoSnap(true)');await ev(`runStyle('dub',3)`);const two=await ev('undoSnap(true)');
   for(let k=0;k<3;k++){await tap('#sqSty [data-s=dub]');await wait(80)}

@@ -4635,14 +4635,17 @@ function generate(st,n,from=styleSnap()){
  Rn=n?mulb(hstr(st)+n*7919):Math.random;
  const k=STY[st],rp2={};ROLES.slice(1).forEach(r=>{rp2[r]=-1;for(let i=0;i<16;i++){const gi=G(i);if(pads[gi]&&roleOf(gi)===r){rp2[r]=gi;break}}});
  const fb={GHOST:'SNARE'};
+ // Quiet hits belong on the kit's second snare, when it has one.
+ if(rp2.GHOST<0)for(let i=0;i<16;i++){const gi=G(i);if(gi!==rp2.SNARE&&pads[gi]&&roleOf(gi)==='SNARE'){rp2.GHOST=gi;break}}
  const target=r=>rp2[r]>=0?rp2[r]:fb[r]&&rp2[fb[r]]>=0?rp2[fb[r]]:-1;
  if(target('KICK')<0&&target('SNARE')<0&&target('HAT')<0&&target('CLAP')<0){
   Rn=Math.random;suggestDrums(st);return false;
  }
  finishBeatEdit();const before=undoSnap(true);
  const mk=rp2.KICK;let k2=-1;for(let i=0;i<16;i++){const gi=G(i);if(gi!==mk&&pads[gi]&&roleOf(gi)==='KICK'){k2=gi;break}}
- const used=new Set(Object.values(rp2).filter(i=>i>=0));if(k2>=0)used.add(k2);
- seq.events=seq.events.filter(e=>!used.has(e.p));
+ // A style is a whole drum part: clear every drum in the group, not only the pads it plays,
+ // or the kit's own hats and ghost notes go on underneath. Bass, keys and samples stay.
+ seq.events=seq.events.filter(e=>ownerOf(e.p)!==grp||!roleOf(e.p));
  // Tempo is project-wide. Keep the existing swing when layering groups.
  if(!seq.events.some(e=>ownerOf(e.p)!==grp))seq.swing=k.sw;
  setBpm(k.bpm);
